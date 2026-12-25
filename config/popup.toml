@@ -1,0 +1,35 @@
+#:schema /usr/share/hem/schema/popup.json
+
+# ~/.config/hem/popup.toml
+# The popup that shows for a moment when something changes.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# false turns the popup off for good. `hem silence on` does it until hem restarts.
+#enabled = true
+
+# What it shows for. output and input are the audio devices in use; locks are Caps, Num and Scroll Lock; battery is when it gets low; custom is what `hem popup` sends.
+#show = ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
+
+# What it still shows on a monitor where a window is fullscreen, such as a game or a film. [] is nothing.
+#show_in_fullscreen = ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
+
+# pill is a flat bar; vertical is an upright one, and goes well with left or right; square has a big icon. Text without a bar doesn't fit upright, so there vertical looks like pill.
+#style = "pill"    # or: vertical, square
+
+# Pixels from end to end of a popup with a bar: its height when vertical. 0 is what suits the style.
+#width = 0
+
+# Where on the screen.
+#position = "bottom"    # or: top, left, right, center, top-left, top-right, bottom-left, bottom-right
+
+# Pixels from the edge or edges it is at.
+#distance = 100
+
+# "active" is the monitor you are using, or the one whose brightness changes. "all", or a name such as "DP-1" or part of the model, also work.
+#monitor = "active"
+
+# Seconds until it disappears.
+#timeout = 1.5
+
+# Percents left at which the battery counts as low.
+#low_battery = [20, 10]

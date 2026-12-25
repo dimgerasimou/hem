@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "theme.toml",
+  "description": "Colours, as #rrggbb. A theme tool can write this file; the defaults are Catppuccin Mocha.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" }
+  },
+  "properties": {
+    "background": {
+      "$ref": "#/definitions/color",
+      "default": "#1e1e2e",
+      "description": "Behind everything."
+    },
+    "surface": {
+      "$ref": "#/definitions/color",
+      "default": "#45475a",
+      "description": "Raised parts, such as the empty part of a bar."
+    },
+    "text": {
+      "$ref": "#/definitions/color",
+      "default": "#cdd6f4",
+      "description": "Text and icons."
+    },
+    "accent": {
+      "$ref": "#/definitions/color",
+      "default": "#89b4fa",
+      "description": "What stands out, such as the filled part of a bar."
+    },
+    "border": {
+      "$ref": "#/definitions/color",
+      "default": "#b4befe",
+      "description": "The line around things."
+    },
+    "border_width": {
+      "type": "number",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Width of that line in pixels; 0 removes it."
+    },
+    "opacity": {
+      "type": "number",
+      "default": 0.85,
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Opacity of the background: 0 is clear, 1 is solid."
+    }
+  }
+}

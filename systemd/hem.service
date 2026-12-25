@@ -1,0 +1,12 @@
+[Unit]
+Description=hem desktop shell
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/hem start
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

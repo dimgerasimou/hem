@@ -1,0 +1,26 @@
+#:schema /usr/share/hem/schema/theme.json
+
+# ~/.config/hem/theme.toml
+# Colours, as #rrggbb. A theme tool can write this file; the defaults are Catppuccin Mocha.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Behind everything.
+#background = "#1e1e2e"
+
+# Raised parts, such as the empty part of a bar.
+#surface = "#45475a"
+
+# Text and icons.
+#text = "#cdd6f4"
+
+# What stands out, such as the filled part of a bar.
+#accent = "#89b4fa"
+
+# The line around things.
+#border = "#b4befe"
+
+# Width of that line in pixels; 0 removes it.
+#border_width = 2
+
+# Opacity of the background: 0 is clear, 1 is solid.
+#opacity = 0.85

@@ -1,0 +1,23 @@
+#:schema /usr/share/hem/schema/hem.json
+
+# ~/.config/hem/hem.toml
+# What every part of hem shares.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Font of all text.
+#font = "sans-serif"
+
+# Font the icons come from; it has to be a Nerd Font.
+#icon_font = "Symbols Nerd Font"
+
+# Size of everything: 0.9 is 10% smaller, 1.2 is 20% bigger.
+#scale = 1
+
+# Blur what is behind hem. How strong is up to Hyprland.
+#blur = true
+
+[names]
+# Your own names for audio devices, monitors and keyboard languages, as "found" = "shown". * stands for anything; the first match wins.
+#"*Sound_Blaster*" = "Speakers"
+#"*ULTRAGEAR*" = "LG"
+#"English (US)" = "English"

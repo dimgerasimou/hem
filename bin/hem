@@ -1,0 +1,52 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts hem, or sends a command to the one that is running.
+
+share=${HEM_SHARE:-/usr/share/hem}
+
+usage() {
+	cat <<'END'
+usage: hem start                            start the shell
+       hem volume up|down|mute|PERCENT
+       hem microphone up|down|mute|PERCENT
+       hem brightness up|down|PERCENT [MONITOR]
+       hem locks                            show a lock key that changed
+       hem dnd on|off|toggle|status
+       hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
+       hem silence on|off|toggle|status     stop all popups
+       hem popup [icon=NAME] [value=PERCENT] [TEXT]
+       hem check                            list mistakes in the settings
+       hem options [FILE]                   list every option, such as "popup"
+END
+}
+
+case ${1-} in
+'' | -h | --help | help)
+	usage
+	;;
+start)
+	exec quickshell -p "$share"
+	;;
+options)
+	if [ $# -gt 1 ]; then
+		cat "$share/examples/$2.toml"
+	else
+		cat "$share"/examples/*.toml
+	fi
+	;;
+*)
+	if ! answer=$(quickshell ipc -p "$share" call hem run "$*" 2>&1); then
+		echo "hem isn't running (hem start)" >&2
+		exit 1
+	fi
+	case $answer in
+	'error: '*)
+		printf '%s\n' "${answer#error: }" >&2
+		exit 1
+		;;
+	?*)
+		printf '%s\n' "$answer"
+		;;
+	esac
+	;;
+esac

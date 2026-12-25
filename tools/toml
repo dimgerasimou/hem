@@ -1,0 +1,26 @@
+#!/bin/sh
+# Makes src/config/toml.js from the smol-toml npm package. QML's JavaScript
+# lacks BigInt and Object.hasOwn, so those are replaced. Needs npm.
+set -eu
+
+version=1.9.1
+out=$(cd "$(dirname "$0")/.." && pwd)/src/config/toml.js
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+cd "$dir"
+
+npm install --silent smol-toml@$version esbuild@0.28.2
+echo 'export { parse } from "smol-toml"' > entry.js
+npx esbuild entry.js --bundle --format=iife \
+	--global-name=Toml --target=es2015 --supported:bigint=true \
+	--supported:class-private-field=false --log-level=error --outfile=smol.js
+sed -i -e 's/ctx\.bi === true ? 0n : 0/0/' -e 's/Object\.hasOwn(/hasOwn_(/g' smol.js
+
+{
+	echo "// smol-toml $version, https://github.com/squirrelchat/smol-toml"
+	sed -e 's/^/\/\/ /' -e 's/ *$//' node_modules/smol-toml/LICENSE
+	printf '//\n// Made by tools/toml. Do not edit.\n\n'
+	echo 'function hasOwn_(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }'
+	echo 'var BigInt = Number;'
+	cat smol.js
+} > "$out"

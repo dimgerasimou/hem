@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "popup.toml",
+  "description": "The popup that shows for a moment when something changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "false turns the popup off for good. `hem silence on` does it until hem restarts."
+    },
+    "show": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
+      },
+      "default": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"],
+      "description": "What it shows for. output and input are the audio devices in use; locks are Caps, Num and Scroll Lock; battery is when it gets low; custom is what `hem popup` sends."
+    },
+    "show_in_fullscreen": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
+      },
+      "default": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"],
+      "description": "What it still shows on a monitor where a window is fullscreen, such as a game or a film. [] is nothing."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["pill", "vertical", "square"],
+      "default": "pill",
+      "description": "pill is a flat bar; vertical is an upright one, and goes well with left or right; square has a big icon. Text without a bar doesn't fit upright, so there vertical looks like pill."
+    },
+    "width": {
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 2000,
+      "description": "Pixels from end to end of a popup with a bar: its height when vertical. 0 is what suits the style."
+    },
+    "position": {
+      "type": "string",
+      "enum": ["top", "bottom", "left", "right", "center", "top-left", "top-right", "bottom-left", "bottom-right"],
+      "default": "bottom",
+      "description": "Where on the screen."
+    },
+    "distance": {
+      "type": "integer",
+      "default": 100,
+      "minimum": 0,
+      "description": "Pixels from the edge or edges it is at."
+    },
+    "monitor": {
+      "type": "string",
+      "default": "active",
+      "description": "\"active\" is the monitor you are using, or the one whose brightness changes. \"all\", or a name such as \"DP-1\" or part of the model, also work."
+    },
+    "timeout": {
+      "type": "number",
+      "default": 1.5,
+      "minimum": 0.2,
+      "description": "Seconds until it disappears."
+    },
+    "low_battery": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99
+      },
+      "default": [20, 10],
+      "description": "Percents left at which the battery counts as low."
+    }
+  }
+}

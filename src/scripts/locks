@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Prints which lock lights are on, such as "caps=1 num=0 scroll=0". Hyprland
+# keeps the lights of all keyboards the same, so one that is on is enough.
+
+leds=${HEM_LEDS:-/sys/class/leds}
+
+for lock in caps num scroll; do
+	found='' on=0
+	for light in "$leds"/*::"$lock"lock/brightness; do
+		read -r value 2>/dev/null < "$light" || continue
+		found=1
+		[ "$value" = 0 ] || on=1
+	done
+	[ -z "$found" ] || printf '%s=%s ' "$lock" "$on"
+done
+echo

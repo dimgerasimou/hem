@@ -1,0 +1,26 @@
+#!/bin/sh
+# Makes config/*.toml, the example files, from src/schema. Needs jq.
+set -eu
+cd "$(dirname "$0")/.."
+
+for schema in src/schema/*.json; do
+	name=$(basename "$schema" .json)
+	jq -r --arg name "$name" '
+		def comment: "# " + .description;
+		def option($k):
+			"", comment,
+			"#\($k) = \(.default | tojson | gsub(",(?=[\"0-9])"; ", "))"
+			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end);
+		def table($k):
+			"", "[\($k)]",
+			(if .properties then .properties | to_entries[] | .key as $o | .value | option($o)
+			 else comment, (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | tojson)") end);
+		"#:schema /usr/share/hem/schema/\($name).json",
+		"",
+		"# ~/.config/hem/\($name).toml",
+		comment,
+		"# Everything is optional; these are the defaults. Saving applies it.",
+		(.properties | to_entries | (map(select(.value.type != "object")) + map(select(.value.type == "object")))[]
+			| .key as $k | .value | if .type == "object" then table($k) else option($k) end)
+	' "$schema" > "config/$name.toml"
+done

@@ -1,0 +1,31 @@
+#:schema /usr/share/hem/schema/controls.json
+
+# ~/.config/hem/controls.toml
+# How the commands behave, and where hem finds things.
+# Everything is optional; these are the defaults. Saving applies it.
+
+[volume]
+
+# Percent for each up or down.
+#step = 5
+
+# Highest percent the commands go to.
+#max = 100
+
+[microphone]
+
+# Percent for each up or down.
+#step = 5
+
+[brightness]
+
+# Percent for each up or down.
+#step = 5
+
+# Changes the brightness and prints the new percent. {action} is up, down or set; {monitor} is a name such as eDP-1.
+#command = "shade {action} {amount} {monitor}"
+
+[power_profile]
+
+# Empty follows power-profiles-daemon. For another program, a file that holds the name of the profile in use, such as "/run/powerprofile/last".
+#file = ""

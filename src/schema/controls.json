@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "controls.toml",
+  "description": "How the commands behave, and where hem finds things.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Percent for each up or down."
+        },
+        "max": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 1,
+          "maximum": 150,
+          "description": "Highest percent the commands go to."
+        }
+      }
+    },
+    "microphone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Percent for each up or down."
+        }
+      }
+    },
+    "brightness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "type": "integer",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Percent for each up or down."
+        },
+        "command": {
+          "type": "string",
+          "default": "shade {action} {amount} {monitor}",
+          "description": "Changes the brightness and prints the new percent. {action} is up, down or set; {monitor} is a name such as eDP-1."
+        }
+      }
+    },
+    "power_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "default": "",
+          "description": "Empty follows power-profiles-daemon. For another program, a file that holds the name of the profile in use, such as \"/run/powerprofile/last\"."
+        }
+      }
+    }
+  }
+}
