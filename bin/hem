@@ -14,6 +14,8 @@ usage: hem start                            start the shell
        hem dnd on|off|toggle|status
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups
+       hem power [open|close]               the power menu
+       hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]
        hem check                            list mistakes in the settings
        hem options [FILE]                   list every option, such as "popup"

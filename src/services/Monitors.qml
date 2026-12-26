@@ -2,7 +2,6 @@
 // Which monitor is which.
 pragma Singleton
 
-import QtQuick
 import Quickshell
 import qs.config
 

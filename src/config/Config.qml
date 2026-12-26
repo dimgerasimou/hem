@@ -15,12 +15,14 @@ Singleton {
     readonly property var hem: hemFile.values
     readonly property var theme: themeFile.values
     readonly property var popup: popupFile.values
+    readonly property var power: powerFile.values
     readonly property var controls: controlsFile.values
 
     readonly property list<ConfigFile> files: [
         ConfigFile { id: hemFile; name: "hem"; onRead: report.restart() },
         ConfigFile { id: themeFile; name: "theme"; onRead: report.restart() },
         ConfigFile { id: popupFile; name: "popup"; onRead: report.restart() },
+        ConfigFile { id: powerFile; name: "power"; onRead: report.restart() },
         ConfigFile { id: controlsFile; name: "controls"; onRead: report.restart() }
     ]
 

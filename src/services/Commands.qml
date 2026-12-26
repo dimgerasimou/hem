@@ -12,6 +12,7 @@ Singleton {
     id: root
 
     signal popup(content: var)
+    signal power(what: string)
 
     // Each gets the words after its name and returns an error, nothing, or
     // { answer } to print.
@@ -20,9 +21,10 @@ Singleton {
         microphone: words => root._level(Audio.input, Config.controls.microphone, words),
         brightness: words => root._brightness(words),
         locks: () => Locks.refresh(),
-        dnd: words => root._switch(words, DoNotDisturb.on, to => DoNotDisturb.set(to === "toggle" ? !DoNotDisturb.on : to === "on")),
-        caffeine: words => root._switch(words, Caffeine.on, to => Caffeine.set(to === "toggle" ? !Caffeine.on : to === "on")),
-        silence: words => root._switch(words, Silence.on, to => Silence.set(to === "toggle" ? !Silence.on : to === "on")),
+        dnd: words => root._switch(DoNotDisturb, words),
+        caffeine: words => root._switch(Caffeine, words),
+        silence: words => root._switch(Silence, words),
+        power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
         check: () => Config.problems.join("\n")
     })
@@ -41,13 +43,13 @@ Singleton {
         return /^\d+%?$/.test(word ?? "") ? Math.min(150, parseInt(word)) : -1;
     }
 
-    function _switch(words, on, set) {
+    function _switch(service, words) {
         const what = words[0];
         if (what === "status")
-            return { answer: on ? "on" : "off" };
-        if (what !== "on" && what !== "off" && what !== "toggle")
+            return { answer: service.on ? "on" : "off" };
+        if (!["on", "off", "toggle"].includes(what))
             return "use on, off, toggle or status";
-        set(what);
+        service.set(what === "toggle" ? !service.on : what === "on");
     }
 
     function _level(device, options, words) {
@@ -74,6 +76,13 @@ Singleton {
             Brightness.set(monitor, Math.min(100, _percent(what)));
         else
             return "use up, down or a percent, then a monitor if it isn't the active one";
+    }
+
+    function _power(what) {
+        const buttons = Object.keys(Config.power.commands);
+        if (!["open", "close", "toggle", ...buttons].includes(what))
+            return `use open, close, toggle, or ${buttons.join(", ")} to do it right away`;
+        power(what);
     }
 
     // popup [icon=NAME] [value=PERCENT] [TEXT...]

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The popup: what it shows for, and where. Something new to show is one
-// more block of Connections here and one more word for "show" in
-// src/schema/popup.json, in "show" and "show_in_fullscreen".
+// The popup: what it shows for, and where. Something new to show is one more
+// block of Connections here, and its name in src/schema/popup.json.
 
 import QtQuick
 import Quickshell
@@ -16,6 +15,9 @@ Scope {
     property var content: ({})
     property string kind: ""
     property bool visible: false
+
+    readonly property string entrance: Placement.entrance(Config.popup)
+    onEntranceChanged: Compositor.animate("hem-popup", entrance)
 
     function show(kind, what) {
         if (!Silence.on && Config.popup.show.includes(kind))

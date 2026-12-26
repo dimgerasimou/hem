@@ -1,0 +1,67 @@
+#:schema /usr/share/hem/schema/power.json
+
+# ~/.config/hem/power.toml
+# The power menu, opened with `hem power`.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# cards, circles and plain (only icons) fill the screen. dock is a small bar.
+#style = "cards"    # or: circles, plain, dock
+
+# Which buttons, in order. There is also hibernate.
+#buttons = ["lock", "logout", "suspend", "reboot", "shutdown"]
+
+# Buttons that need a second press, such as ["reboot", "shutdown"].
+#confirm = []
+
+# Above the buttons, together with the uptime; not in the dock. "" removes both.
+#greeting = "Goodbye, {name}"
+
+# Size of a button, in percent of the screen's height. 0 is what suits the style. Smaller when they don't fit.
+#size = 0
+
+# How much the background covers the screen: 0 is nothing, 1 is all. The dock uses half of it.
+#dim = 0.7
+
+# Where the dock is.
+#position = "center"    # or: top, bottom, left, right, top-left, top-right, bottom-left, bottom-right
+
+# Which way the dock goes. auto is vertical at left and right, and horizontal elsewhere.
+#orientation = "auto"    # or: horizontal, vertical
+
+# Pixels from the edge or edges the dock is at.
+#distance = 24
+
+# How the dock comes and goes. slide is from the edge it is at, grow is from its middle; the center has no edge, so there slide grows.
+#appear = "fade"    # or: slide, grow
+
+# How the choice moves to another button. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps.
+#animation = "fluid"    # or: slide, fade, none
+
+[commands]
+
+# Locks the screen.
+#lock = "loginctl lock-session"
+
+# Ends the session.
+#logout = "loginctl terminate-session $XDG_SESSION_ID"
+
+# Sleeps, and keeps everything in memory.
+#suspend = "systemctl suspend"
+
+# Turns off, and keeps everything on the disk. Needs swap.
+#hibernate = "systemctl hibernate"
+
+# Restarts the computer.
+#reboot = "systemctl reboot"
+
+# Turns the computer off.
+#shutdown = "systemctl poweroff"
+
+[keys]
+# The key of each button, a letter or a digit.
+#lock = "l"
+#logout = "e"
+#suspend = "u"
+#hibernate = "h"
+#reboot = "r"
+#shutdown = "s"

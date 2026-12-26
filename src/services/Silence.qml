@@ -2,7 +2,6 @@
 // Whether the popup is silenced, until hem restarts.
 pragma Singleton
 
-import QtQuick
 import Quickshell
 
 Singleton {

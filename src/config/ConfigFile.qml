@@ -15,7 +15,7 @@ QtObject {
     property var problems: []   // { line, message }
     signal read()
 
-    readonly property var schema: JSON.parse(schemaFile.text())
+    readonly property var schema: Check.resolved(JSON.parse(schemaFile.text()))
 
     readonly property FileView schemaFile: FileView {
         path: Quickshell.shellPath(`schema/${root.name}.json`)

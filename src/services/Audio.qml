@@ -2,7 +2,6 @@
 // Volume, microphone and the devices they belong to, from PipeWire.
 pragma Singleton
 
-import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.config

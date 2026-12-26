@@ -4,6 +4,12 @@
   "description": "The popup that shows for a moment when something changes.",
   "type": "object",
   "additionalProperties": false,
+  "definitions": {
+    "change": {
+      "type": "string",
+      "enum": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
+    }
+  },
   "properties": {
     "enabled": {
       "type": "boolean",
@@ -12,46 +18,52 @@
     },
     "show": {
       "type": "array",
-      "items": {
-        "type": "string",
-        "enum": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
-      },
+      "items": { "$ref": "#/definitions/change" },
       "default": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"],
       "description": "What it shows for. output and input are the audio devices in use; locks are Caps, Num and Scroll Lock; battery is when it gets low; custom is what `hem popup` sends."
     },
     "show_in_fullscreen": {
       "type": "array",
-      "items": {
-        "type": "string",
-        "enum": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
-      },
+      "items": { "$ref": "#/definitions/change" },
       "default": ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"],
       "description": "What it still shows on a monitor where a window is fullscreen, such as a game or a film. [] is nothing."
     },
     "style": {
       "type": "string",
-      "enum": ["pill", "vertical", "square"],
+      "enum": ["pill", "square"],
       "default": "pill",
-      "description": "pill is a flat bar; vertical is an upright one, and goes well with left or right; square has a big icon. Text without a bar doesn't fit upright, so there vertical looks like pill."
+      "description": "pill is a thin bar; square has a big icon."
     },
     "width": {
       "type": "integer",
       "default": 0,
       "minimum": 0,
       "maximum": 2000,
-      "description": "Pixels from end to end of a popup with a bar: its height when vertical. 0 is what suits the style."
+      "description": "Pixels from end to end of a popup with a bar: its height when it is vertical. 0 is what suits the style."
     },
     "position": {
       "type": "string",
-      "enum": ["top", "bottom", "left", "right", "center", "top-left", "top-right", "bottom-left", "bottom-right"],
+      "enum": ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"],
       "default": "bottom",
       "description": "Where on the screen."
+    },
+    "orientation": {
+      "type": "string",
+      "enum": ["auto", "horizontal", "vertical"],
+      "default": "auto",
+      "description": "Which way the pill goes. auto is vertical at left and right, and horizontal elsewhere. A popup with text is always horizontal."
     },
     "distance": {
       "type": "integer",
       "default": 100,
       "minimum": 0,
       "description": "Pixels from the edge or edges it is at."
+    },
+    "appear": {
+      "type": "string",
+      "enum": ["fade", "slide", "grow"],
+      "default": "fade",
+      "description": "How it comes and goes. slide is from the edge it is at, grow is from its middle; the center has no edge, so there slide grows."
     },
     "monitor": {
       "type": "string",

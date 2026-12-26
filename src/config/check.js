@@ -3,6 +3,16 @@
 // its default, and what is wrong is reported and left at its default.
 .pragma library
 
+// Puts what the schema describes only once in every place that refers to it.
+function resolved(part, schema = part) {
+    if (typeof part !== "object" || Array.isArray(part))
+        return part;
+    const out = {};
+    for (const key in part)
+        out[key] = resolved(part[key], schema);
+    return part.$ref ? Object.assign({}, schema.definitions[part.$ref.split("/").pop()], out) : out;
+}
+
 function defaults(schema) {
     if (!schema.properties)
         return schema.default ?? {};
@@ -18,23 +28,22 @@ function defaults(schema) {
 function read(schema, data, text) {
     const problems = [];
     const report = (path, message) => problems.push({ line: lineOf(text, path), message });
-    return { values: readTable(schema, data, [], schema, report), problems };
+    return { values: readTable(schema, data, [], report), problems };
 }
 
-function readTable(schema, data, path, root, report) {
+function readTable(schema, data, path, report) {
     const out = defaults(schema);
     for (const key in data) {
         const here = path.concat(key);
-        const known = schema.properties ? schema.properties[key] : schema.additionalProperties;
-        if (!known) {
+        const option = schema.properties ? schema.properties[key] : schema.additionalProperties;
+        if (!option) {
             const near = nearest(key, Object.keys(schema.properties));
             report(here, `unknown option "${key}"` + (near ? `, did you mean "${near}"?` : ""));
             continue;
         }
-        const option = known.$ref ? Object.assign({}, root.definitions[known.$ref.split("/").pop()], known) : known;
         const value = data[key];
         if (option.type === "object" && typeOf(value) === "object") {
-            out[key] = readTable(option, value, here, root, report);
+            out[key] = readTable(option, value, here, report);
             continue;
         }
         const wrong = mistake(option, value);

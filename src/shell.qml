@@ -3,11 +3,13 @@
 //   config/    the settings (options are described in schema/)
 //   services/  what the computer is doing: audio, brightness, language...
 //   popup/     what shows for a moment when something changes
+//   power/     the power menu
 //   common/    shared by everything on screen
 
 import QtQuick
 import Quickshell
 import qs.popup
+import qs.power
 import qs.services
 
 ShellRoot {
@@ -18,4 +20,5 @@ ShellRoot {
     readonly property var commands: Commands
 
     Popup {}
+    PowerMenu {}
 }

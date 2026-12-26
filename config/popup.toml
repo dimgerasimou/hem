@@ -13,17 +13,23 @@
 # What it still shows on a monitor where a window is fullscreen, such as a game or a film. [] is nothing.
 #show_in_fullscreen = ["volume", "microphone", "output", "input", "brightness", "language", "locks", "charger", "battery", "profile", "dnd", "caffeine", "custom"]
 
-# pill is a flat bar; vertical is an upright one, and goes well with left or right; square has a big icon. Text without a bar doesn't fit upright, so there vertical looks like pill.
-#style = "pill"    # or: vertical, square
+# pill is a thin bar; square has a big icon.
+#style = "pill"    # or: square
 
-# Pixels from end to end of a popup with a bar: its height when vertical. 0 is what suits the style.
+# Pixels from end to end of a popup with a bar: its height when it is vertical. 0 is what suits the style.
 #width = 0
 
 # Where on the screen.
-#position = "bottom"    # or: top, left, right, center, top-left, top-right, bottom-left, bottom-right
+#position = "bottom"    # or: center, top, left, right, top-left, top-right, bottom-left, bottom-right
+
+# Which way the pill goes. auto is vertical at left and right, and horizontal elsewhere. A popup with text is always horizontal.
+#orientation = "auto"    # or: horizontal, vertical
 
 # Pixels from the edge or edges it is at.
 #distance = 100
+
+# How it comes and goes. slide is from the edge it is at, grow is from its middle; the center has no edge, so there slide grows.
+#appear = "fade"    # or: slide, grow
 
 # "active" is the monitor you are using, or the one whose brightness changes. "all", or a name such as "DP-1" or part of the model, also work.
 #monitor = "active"

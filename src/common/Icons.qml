@@ -2,7 +2,6 @@
 // Icons by name, from the Material Design set in Nerd Fonts.
 pragma Singleton
 
-import QtQuick
 import Quickshell
 
 Singleton {
@@ -36,6 +35,12 @@ Singleton {
         "coffee": 0xf0176,
         "eye": 0xf0208,
         "eye-off": 0xf0209,
+        "lock": 0xf033e,
+        "logout": 0xf0343,
+        "suspend": 0xf0904,
+        "hibernate": 0xf0717,
+        "reboot": 0xf0709,
+        "shutdown": 0xf0425,
         "info": 0xf02fd
     })
 

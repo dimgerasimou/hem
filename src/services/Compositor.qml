@@ -28,7 +28,36 @@ Singleton {
             w.workspace === workspace && (w.lastIpcObject.fullscreen ?? 0) >= 2);
     }
 
+    // Runs a shell command outside of hem, so it goes on when hem ends with
+    // the session.
+    function run(command) {
+        Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(command)})`);
+    }
+
+    // How windows with that namespace come and go: "fade", "grow", or the edge
+    // they slide from. The compositor moves them, in step with the monitor.
+    function animate(namespace, entrance) {
+        _entrances[namespace] = entrance;
+        rules.restart();
+    }
+
     // ---- Hyprland
+
+    property var _entrances: ({})
+
+    // reading its config again makes Hyprland forget them
+    Timer {
+        id: rules
+        interval: 0
+        onTriggered: {
+            const lua = Object.entries(root._entrances).map(([namespace, entrance]) => {
+                const style = { fade: "fade", grow: "popin 0%" }[entrance] ?? `slide ${entrance}`;
+                return `hl.layer_rule({ name = "${namespace}", match = { namespace = "^${namespace}$" }, `
+                    + `animation = "${style}", ignore_alpha = 0.01 })`;
+            });
+            Quickshell.execDetached(["hyprctl", "eval", lua.join("; ")]);
+        }
+    }
 
     // Hyprland also reports a keyboard that was just plugged in or whose
     // settings were read again, so remember what each one had.
@@ -43,6 +72,8 @@ Singleton {
                 root._layout(...event.parse(2));
             else if (event.name === "fullscreen")
                 windows.restart();
+            else if (event.name === "configreloaded")
+                rules.restart();
         }
     }
 
@@ -63,7 +94,7 @@ Singleton {
     }
 
     Process {
-        running: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? true : false
+        running: true
         command: ["hyprctl", "-j", "devices"]
         stdout: StdioCollector {
             onStreamFinished: {

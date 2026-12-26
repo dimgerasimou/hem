@@ -2,7 +2,6 @@
 // The output or the input in use.
 
 import QtQuick
-import Quickshell
 import Quickshell.Services.Pipewire
 import qs.config
 

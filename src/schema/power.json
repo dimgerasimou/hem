@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "power.toml",
+  "description": "The power menu, opened with `hem power`.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "button": {
+      "type": "string",
+      "enum": ["lock", "logout", "suspend", "hibernate", "reboot", "shutdown"]
+    },
+    "key": { "type": "string", "pattern": "^[a-z0-9]$" }
+  },
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": ["cards", "circles", "plain", "dock"],
+      "default": "cards",
+      "description": "cards, circles and plain (only icons) fill the screen. dock is a small bar."
+    },
+    "buttons": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/button" },
+      "default": ["lock", "logout", "suspend", "reboot", "shutdown"],
+      "description": "Which buttons, in order. There is also hibernate."
+    },
+    "confirm": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/button" },
+      "default": [],
+      "description": "Buttons that need a second press, such as [\"reboot\", \"shutdown\"]."
+    },
+    "greeting": {
+      "type": "string",
+      "default": "Goodbye, {name}",
+      "description": "Above the buttons, together with the uptime; not in the dock. \"\" removes both."
+    },
+    "size": {
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 60,
+      "description": "Size of a button, in percent of the screen's height. 0 is what suits the style. Smaller when they don't fit."
+    },
+    "dim": {
+      "type": "number",
+      "default": 0.7,
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much the background covers the screen: 0 is nothing, 1 is all. The dock uses half of it."
+    },
+    "position": {
+      "type": "string",
+      "enum": ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"],
+      "default": "center",
+      "description": "Where the dock is."
+    },
+    "orientation": {
+      "type": "string",
+      "enum": ["auto", "horizontal", "vertical"],
+      "default": "auto",
+      "description": "Which way the dock goes. auto is vertical at left and right, and horizontal elsewhere."
+    },
+    "distance": {
+      "type": "integer",
+      "default": 24,
+      "minimum": 0,
+      "description": "Pixels from the edge or edges the dock is at."
+    },
+    "appear": {
+      "type": "string",
+      "enum": ["fade", "slide", "grow"],
+      "default": "fade",
+      "description": "How the dock comes and goes. slide is from the edge it is at, grow is from its middle; the center has no edge, so there slide grows."
+    },
+    "animation": {
+      "type": "string",
+      "enum": ["fluid", "slide", "fade", "none"],
+      "default": "fluid",
+      "description": "How the choice moves to another button. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps."
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lock": {
+          "type": "string",
+          "default": "loginctl lock-session",
+          "description": "Locks the screen."
+        },
+        "logout": {
+          "type": "string",
+          "default": "loginctl terminate-session $XDG_SESSION_ID",
+          "description": "Ends the session."
+        },
+        "suspend": {
+          "type": "string",
+          "default": "systemctl suspend",
+          "description": "Sleeps, and keeps everything in memory."
+        },
+        "hibernate": {
+          "type": "string",
+          "default": "systemctl hibernate",
+          "description": "Turns off, and keeps everything on the disk. Needs swap."
+        },
+        "reboot": {
+          "type": "string",
+          "default": "systemctl reboot",
+          "description": "Restarts the computer."
+        },
+        "shutdown": {
+          "type": "string",
+          "default": "systemctl poweroff",
+          "description": "Turns the computer off."
+        }
+      }
+    },
+    "keys": {
+      "type": "object",
+      "description": "The key of each button, a letter or a digit.",
+      "additionalProperties": false,
+      "properties": {
+        "lock": { "$ref": "#/definitions/key", "default": "l" },
+        "logout": { "$ref": "#/definitions/key", "default": "e" },
+        "suspend": { "$ref": "#/definitions/key", "default": "u" },
+        "hibernate": { "$ref": "#/definitions/key", "default": "h" },
+        "reboot": { "$ref": "#/definitions/key", "default": "r" },
+        "shutdown": { "$ref": "#/definitions/key", "default": "s" }
+      }
+    }
+  }
+}

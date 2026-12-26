@@ -1,20 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # hem
 
-PREFIX  ?= /usr
 DESTDIR ?=
 
-SHARE  := $(DESTDIR)$(PREFIX)/share/hem
-BIN    := $(DESTDIR)$(PREFIX)/bin
-UNITS  := $(DESTDIR)$(PREFIX)/lib/systemd/user
-LICDIR := $(DESTDIR)$(PREFIX)/share/licenses/hem
+SHARE  := $(DESTDIR)/usr/share/hem
+BIN    := $(DESTDIR)/usr/bin
+UNITS  := $(DESTDIR)/usr/lib/systemd/user
+LICDIR := $(DESTDIR)/usr/share/licenses/hem
 
 .PHONY: install uninstall run examples
 
 install:
 	@echo "  INSTALL  $(SHARE)"
 	@rm -rf $(SHARE)
-	@for d in . config schema services popup common; do \
+	@for d in $$(cd src && find . -type d ! -name scripts); do \
 		install -Dm644 -t $(SHARE)/$$d $$(find src/$$d -maxdepth 1 -type f); \
 	done
 	@install -Dm755 -t $(SHARE)/scripts src/scripts/*

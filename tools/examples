@@ -8,13 +8,13 @@ for schema in src/schema/*.json; do
 	jq -r --arg name "$name" '
 		def comment: "# " + .description;
 		def option($k):
-			"", comment,
+			(if .description then "", comment else empty end),
 			"#\($k) = \(.default | tojson | gsub(",(?=[\"0-9])"; ", "))"
 			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end);
 		def table($k):
-			"", "[\($k)]",
+			"", "[\($k)]", (if .description then comment else empty end),
 			(if .properties then .properties | to_entries[] | .key as $o | .value | option($o)
-			 else comment, (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | tojson)") end);
+			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | tojson)") end);
 		"#:schema /usr/share/hem/schema/\($name).json",
 		"",
 		"# ~/.config/hem/\($name).toml",
