@@ -10,8 +10,6 @@ import qs.services
 import "search.js" as Search
 
 Singleton {
-    id: root
-
     readonly property string icon: "search"
     readonly property string hint: "Search apps"
     readonly property string layout: Config.launcher.style

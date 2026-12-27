@@ -5,7 +5,6 @@ import QtQuick
 import qs.common
 import qs.config
 import qs.panels
-import qs.services
 
 FocusScope {
     id: root

@@ -9,8 +9,6 @@ import qs.config
 import "search.js" as Search
 
 Singleton {
-    id: root
-
     readonly property string icon: "mood"
     readonly property string hint: "Search emoji and symbols"
     readonly property string layout: "symbols"

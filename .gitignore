@@ -1,2 +1,4 @@
 # makepkg output
 *.pkg.tar.*
+/arch/src/
+/arch/pkg/

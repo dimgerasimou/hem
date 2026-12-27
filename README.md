@@ -36,8 +36,15 @@ settings uses hyprsunset. Copying uses `wl-copy` (wl-clipboard). Without one of 
 what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
 (libnotify).
 
+On Arch Linux, make a package, which also lists all of these:
+
 ```sh
-sudo make install
+cd arch && makepkg -fsi
+```
+
+Anywhere else, `sudo make install`. Then start it, now and at every login:
+
+```sh
 systemctl --user enable --now hem
 ```
 
