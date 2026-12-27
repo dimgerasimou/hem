@@ -14,13 +14,19 @@ Singleton {
 
     readonly property var hem: hemFile.values
     readonly property var theme: themeFile.values
+    readonly property var bar: barFile.values
     readonly property var popup: popupFile.values
     readonly property var power: powerFile.values
+    readonly property var panels: panelsFile.values
+    readonly property var sound: soundFile.values
     readonly property var controls: controlsFile.values
 
     readonly property list<ConfigFile> files: [
         ConfigFile { id: hemFile; name: "hem"; onRead: report.restart() },
         ConfigFile { id: themeFile; name: "theme"; onRead: report.restart() },
+        ConfigFile { id: barFile; name: "bar"; onRead: report.restart() },
+        ConfigFile { id: panelsFile; name: "panels"; onRead: report.restart() },
+        ConfigFile { id: soundFile; name: "sound"; onRead: report.restart() },
         ConfigFile { id: popupFile; name: "popup"; onRead: report.restart() },
         ConfigFile { id: powerFile; name: "power"; onRead: report.restart() },
         ConfigFile { id: controlsFile; name: "controls"; onRead: report.restart() }
@@ -36,16 +42,29 @@ Singleton {
         return Math.round(size * hem.scale);
     }
 
+    // Returns false, and saves nothing, when the file has mistakes: they would
+    // be lost with everything near them.
+    function saveSound(values) {
+        if (soundFile.problems.length > 0)
+            return false;
+        soundFile.write(values);
+        return true;
+    }
+
     // The user's name for something, from [names]; "found" is everything it
     // is known by, and the last one is used when nothing matches.
     function nameOf(...found) {
         for (const pattern in hem.names) {
-            const parts = pattern.split("*").map(p => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&"));
-            const matches = new RegExp(`^${parts.join(".*")}$`, "i");
-            if (found.some(f => matches.test(f)))
+            if (found.some(f => matches(pattern, f)))
                 return hem.names[pattern];
         }
         return found[found.length - 1];
+    }
+
+    // * stands for anything, ? for one character
+    function matches(pattern, text) {
+        const plain = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`^${plain.replace(/\*/g, ".*").replace(/\?/g, ".")}$`, "i").test(text);
     }
 
     // editors may save in several steps, so wait for the last one

@@ -9,11 +9,18 @@ usage() {
 usage: hem start                            start the shell
        hem volume up|down|mute|PERCENT
        hem microphone up|down|mute|PERCENT
+       hem output next|previous|list|NAME   choose where sound comes out
+       hem input next|previous|list|NAME
        hem brightness up|down|PERCENT [MONITOR]
        hem locks                            show a lock key that changed
        hem dnd on|off|toggle|status
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups
+       hem bar on|off|toggle|status
+       hem panel calendar|sound|updates     open or close it
+       hem tag next|previous|NUMBER [MONITOR]
+       hem layout next|full [MONITOR]
+       hem updates check|install|list
        hem power [open|close]               the power menu
        hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]

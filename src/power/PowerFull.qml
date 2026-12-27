@@ -71,10 +71,10 @@ Item {
                 }
             }
 
-            PowerHighlight {
+            Highlight {
                 id: highlight
                 visible: full.style !== "plain" && full.menu.at >= 0
-                menu: full.menu
+                motion: full.menu
                 from: full.menu.at * (full.size + full.gap)
                 length: full.size
                 thickness: full.size

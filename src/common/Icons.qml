@@ -1,57 +1,67 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Icons by name, from the Material Design set in Nerd Fonts.
+// The icons: Google's Material Symbols, which come with hem. Every name on
+// fonts.google.com/icons works; these are hem's own names for some.
 pragma Singleton
 
+import QtQuick
 import Quickshell
 
 Singleton {
-    readonly property var glyphs: ({
-        "volume-high": 0xf057e,
-        "volume-medium": 0xf0580,
-        "volume-low": 0xf057f,
-        "volume-off": 0xf0581,
-        "microphone": 0xf036c,
-        "microphone-off": 0xf036d,
-        "speaker": 0xf04c3,
-        "headphones": 0xf02cb,
-        "bluetooth": 0xf00af,
-        "monitor": 0xf0379,
-        "brightness": 0xf00e0,
-        "keyboard": 0xf030c,
-        "language": 0xf05ca,
-        "caps": 0xf0632,
-        "num": 0xf03a0,
-        "scroll": 0xf0e79,
-        "touchpad": 0xf07f8,
-        "charger": 0xf06a5,
-        "battery": 0xf0079,
-        "battery-low": 0xf0083,
-        "leaf": 0xf032a,
-        "scales": 0xf05d1,
-        "gamepad": 0xf0297,
-        "speedometer": 0xf04c5,
-        "bell": 0xf009a,
-        "bell-sleep": 0xf00a0,
-        "coffee": 0xf0176,
-        "eye": 0xf0208,
-        "eye-off": 0xf0209,
-        "lock": 0xf033e,
-        "logout": 0xf0343,
-        "suspend": 0xf0904,
-        "hibernate": 0xf0717,
-        "reboot": 0xf0709,
-        "shutdown": 0xf0425,
-        "info": 0xf02fd
+    readonly property string family: file.name
+
+    readonly property var names: ({
+        "volume-high": "volume_up",
+        "volume-medium": "volume_down",
+        "volume-low": "volume_mute",
+        "volume-off": "volume_off",
+        "microphone": "mic",
+        "microphone-off": "mic_off",
+        "brightness": "brightness_6",
+        "language": "translate",
+        "caps": "keyboard_capslock",
+        "num": "dialpad",
+        "scroll": "swap_vert",
+        "touchpad": "trackpad_input",
+        "charger": "bolt",
+        "battery": "battery_android_5",
+        "battery-low": "battery_alert",
+        "leaf": "eco",
+        "scales": "balance",
+        "gamepad": "sports_esports",
+        "speedometer": "speed",
+        "bell": "notifications",
+        "bell-sleep": "notifications_off",
+        "eye": "visibility",
+        "eye-off": "visibility_off",
+        "up": "arrow_upward",
+        "down": "arrow_downward",
+        "done": "check",
+        "suspend": "bedtime",
+        "hibernate": "ac_unit",
+        "reboot": "restart_alt",
+        "shutdown": "power_settings_new"
     })
 
-    // An unknown name comes back as it is, so a glyph works too.
-    function glyph(name) {
-        return name in glyphs ? String.fromCodePoint(glyphs[name]) : name;
+    // the font turns a name into its picture
+    FontLoader {
+        id: file
+        source: Quickshell.shellPath("fonts/icons.ttf")
+    }
+
+    function symbol(name) {
+        return names[name] ?? name;
     }
 
     function volume(percent, muted) {
         return muted || percent === 0 ? "volume-off"
             : percent < 34 ? "volume-low"
             : percent < 67 ? "volume-medium" : "volume-high";
+    }
+
+    function device(node) {
+        const all = `${node.name} ${node.properties["device.icon-name"] ?? ""} ${node.properties["device.form-factor"] ?? ""}`.toLowerCase();
+        return /head(phone|set)/.test(all) ? "headphones"
+            : all.includes("bluez") ? "bluetooth"
+            : all.includes("hdmi") ? "monitor" : "speaker";
     }
 }

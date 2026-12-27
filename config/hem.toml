@@ -7,7 +7,7 @@
 # Font of all text.
 #font = "sans-serif"
 
-# Font the icons come from; it has to be a Nerd Font.
+# A Nerd Font, for icons given as a character instead of a name.
 #icon_font = "Symbols Nerd Font"
 
 # Size of everything: 0.9 is 10% smaller, 1.2 is 20% bigger.
@@ -17,7 +17,6 @@
 #blur = true
 
 [names]
-# Your own names for audio devices, monitors and keyboard languages, as "found" = "shown". * stands for anything; the first match wins.
-#"*Sound_Blaster*" = "Speakers"
+# Your own names for monitors and keyboard languages, as "found" = "shown". * stands for anything, ? for one character; the first match wins.
 #"*ULTRAGEAR*" = "LG"
 #"English (US)" = "English"

@@ -1,0 +1,380 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "bar.toml",
+  "description": "The bar.\nEvery item has a section, with its click, right_click, middle_click, scroll_up and scroll_down: a command, or \"\" for nothing. The ones that start with \"hem \" start no program and are faster; {monitor} is the monitor the bar is on.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "item": {
+      "type": "string",
+      "enum": ["clock", "layout", "tags", "window", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "anyOf": [{ "$ref": "#/definitions/item" }, { "type": "array", "items": { "$ref": "#/definitions/item" } }]
+      }
+    },
+    "command": { "type": "string", "default": "" },
+    "text": { "type": "string", "enum": ["always", "hover", "never"] },
+    "height": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 200,
+      "description": "Pixels from its edge inwards; what is in it grows along."
+    },
+    "gap": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "roundness": {
+      "type": "integer",
+      "default": 100,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percent; 0 is square corners, 100 is round ends."
+    },
+    "opacity": {
+      "type": "number",
+      "default": -1,
+      "minimum": -1,
+      "maximum": 1,
+      "description": "Of the background, from 0 to 1; -1 is what theme.toml says."
+    }
+  },
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "false turns the bar off for good. `hem bar off` does it until hem restarts."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["pills", "center", "full"],
+      "default": "pills",
+      "description": "pills are several rounded pieces, center is a single one in the middle, full goes from end to end. Each has its own section below."
+    },
+    "position": {
+      "type": "string",
+      "enum": ["top", "bottom", "left", "right"],
+      "default": "top",
+      "description": "Which edge it is at. At left and right it stands, and \"left\" in the sections below is its upper end."
+    },
+    "monitor": {
+      "type": "string",
+      "default": "all",
+      "description": "\"all\", or a name such as \"DP-1\" or part of the model."
+    },
+    "animation": {
+      "type": "string",
+      "enum": ["fluid", "slide", "fade", "none"],
+      "default": "fluid",
+      "description": "How things move. fluid stretches and settles like a drop, slide goes straight there, fade lets the chosen tag disappear here and appear there, none jumps."
+    },
+    "pills": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For style = \"pills\".",
+      "properties": {
+        "left": {
+          "$ref": "#/definitions/items",
+          "default": ["clock", "layout", "tray"],
+          "description": "What is at the left, the center and the right. An inner [ ] puts items in the same pill."
+        },
+        "center": { "$ref": "#/definitions/items", "default": ["tags"] },
+        "right": {
+          "$ref": "#/definitions/items",
+          "default": ["updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+        },
+        "height": { "$ref": "#/definitions/height", "default": 42 },
+        "gap": {
+          "$ref": "#/definitions/gap",
+          "default": 10,
+          "description": "Pixels between the pills."
+        },
+        "distance": {
+          "$ref": "#/definitions/gap",
+          "default": 16,
+          "description": "Pixels from its edge of the screen."
+        },
+        "margin": {
+          "$ref": "#/definitions/gap",
+          "default": 20,
+          "description": "Pixels from the ends of the screen."
+        },
+        "roundness": { "$ref": "#/definitions/roundness" },
+        "opacity": { "$ref": "#/definitions/opacity" },
+        "border": {
+          "type": "boolean",
+          "default": true,
+          "description": "The line around each pill."
+        }
+      }
+    },
+    "center": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For style = \"center\".",
+      "properties": {
+        "items": {
+          "$ref": "#/definitions/items",
+          "default": ["clock", "tags", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
+          "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
+        },
+        "height": { "$ref": "#/definitions/height", "default": 46 },
+        "distance": {
+          "$ref": "#/definitions/gap",
+          "default": 14,
+          "description": "Pixels from its edge of the screen."
+        },
+        "roundness": { "$ref": "#/definitions/roundness" },
+        "opacity": { "$ref": "#/definitions/opacity" },
+        "border": {
+          "type": "boolean",
+          "default": true,
+          "description": "The line around it."
+        }
+      }
+    },
+    "full": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For style = \"full\".",
+      "properties": {
+        "left": {
+          "$ref": "#/definitions/items",
+          "default": ["layout", "tags", "window"],
+          "description": "What is at the left, the center and the right. Items in an inner [ ] are closer together."
+        },
+        "center": { "$ref": "#/definitions/items", "default": ["clock"] },
+        "right": {
+          "$ref": "#/definitions/items",
+          "default": ["tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+        },
+        "height": { "$ref": "#/definitions/height", "default": 40 },
+        "gap": {
+          "$ref": "#/definitions/gap",
+          "default": 8,
+          "description": "Pixels between items."
+        },
+        "margin": {
+          "$ref": "#/definitions/gap",
+          "default": 10,
+          "description": "Pixels from the ends of the screen."
+        },
+        "corners": {
+          "$ref": "#/definitions/gap",
+          "default": 20,
+          "description": "Size of the round corners below it, where the screen begins; 0 is none."
+        },
+        "opacity": { "$ref": "#/definitions/opacity" },
+        "border": {
+          "type": "boolean",
+          "default": false,
+          "description": "A line along its inner side."
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "type": "string",
+          "default": "HH:mm",
+          "description": "HH hours, h with ap for 12 hours, mm minutes, ss seconds, dddd or ddd day, d number, MMMM or MMM month, yyyy year."
+        },
+        "date": {
+          "type": "string",
+          "default": "ddd d MMM",
+          "description": "Written after it, less bright; \"\" is none. A standing bar has no room for it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel calendar {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the windows are arranged.",
+      "properties": {
+        "click": { "$ref": "#/definitions/command", "default": "hem layout next {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem layout full {monitor}" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The tags, or the workspaces. A click goes to one and a right click adds it to what is shown.",
+      "properties": {
+        "look": {
+          "type": "string",
+          "enum": ["numbers", "dots"],
+          "default": "numbers"
+        },
+        "show_empty": {
+          "type": "boolean",
+          "default": true,
+          "description": "false hides tags without windows."
+        },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "hem tag previous {monitor}" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "hem tag next {monitor}" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The title of the window in use. A standing bar leaves it out.",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "default": 360,
+          "minimum": 20,
+          "maximum": 3000,
+          "description": "Longest it gets, in pixels."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "tray": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Icons of running programs. A right click opens their menu.",
+      "properties": {}
+    },
+    "updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.",
+      "properties": {
+        "click": { "$ref": "#/definitions/command", "default": "hem panel updates {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "hem updates check" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "always",
+          "description": "When it shows the percent; hover is while the mouse is on it."
+        },
+        "microphone": {
+          "type": "string",
+          "enum": ["muted", "always", "never"],
+          "default": "muted",
+          "description": "When it shows the microphone too."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel sound {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem microphone mute" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "hem volume mute" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "hem volume up" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "hem volume down" }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "letters": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 50,
+          "description": "How many letters of the name; 0 is all of it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hyprctl switchxkblayout all next" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "hover",
+          "description": "When it shows the name of the network; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "kitty nmtui" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "bluetooth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "hover",
+          "description": "When it shows what is connected; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "battery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "percent": {
+          "type": "boolean",
+          "default": true,
+          "description": "The number in the battery."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A sun or a moon, after the colours in theme.toml.",
+      "properties": {
+        "click": { "$ref": "#/definitions/command", "default": "loom mode toggle" },
+        "right_click": { "$ref": "#/definitions/command", "default": "loom theme" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "notifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "click": { "$ref": "#/definitions/command", "default": "swaync-client -t -sw" },
+        "right_click": { "$ref": "#/definitions/command", "default": "swaync-client -d -sw" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    }
+  }
+}

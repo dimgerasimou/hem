@@ -1,0 +1,178 @@
+#:schema /usr/share/hem/schema/bar.json
+
+# ~/.config/hem/bar.toml
+# The bar.
+# Every item has a section, with its click, right_click, middle_click, scroll_up and scroll_down: a command, or "" for nothing. The ones that start with "hem " start no program and are faster; {monitor} is the monitor the bar is on.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# false turns the bar off for good. `hem bar off` does it until hem restarts.
+#enabled = true
+
+# pills are several rounded pieces, center is a single one in the middle, full goes from end to end. Each has its own section below.
+#style = "pills"    # or: center, full
+
+# Which edge it is at. At left and right it stands, and "left" in the sections below is its upper end.
+#position = "top"    # or: bottom, left, right
+
+# "all", or a name such as "DP-1" or part of the model.
+#monitor = "all"
+
+# How things move. fluid stretches and settles like a drop, slide goes straight there, fade lets the chosen tag disappear here and appear there, none jumps.
+#animation = "fluid"    # or: slide, fade, none
+
+[pills]
+# For style = "pills".
+
+# What is at the left, the center and the right. An inner [ ] puts items in the same pill.
+#left = ["clock", "layout", "tray"]
+#center = ["tags"]
+#right = ["updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+
+# Pixels from its edge inwards; what is in it grows along.
+#height = 42
+
+# Pixels between the pills.
+#gap = 10
+
+# Pixels from its edge of the screen.
+#distance = 16
+
+# Pixels from the ends of the screen.
+#margin = 20
+
+# Percent; 0 is square corners, 100 is round ends.
+#roundness = 100
+
+# Of the background, from 0 to 1; -1 is what theme.toml says.
+#opacity = -1
+
+# The line around each pill.
+#border = true
+
+[center]
+# For style = "center".
+
+# What is in it, from left to right. There is a line between items, but not inside an inner [ ].
+#items = ["clock", "tags", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]]
+
+# Pixels from its edge inwards; what is in it grows along.
+#height = 46
+
+# Pixels from its edge of the screen.
+#distance = 14
+
+# Percent; 0 is square corners, 100 is round ends.
+#roundness = 100
+
+# Of the background, from 0 to 1; -1 is what theme.toml says.
+#opacity = -1
+
+# The line around it.
+#border = true
+
+[full]
+# For style = "full".
+
+# What is at the left, the center and the right. Items in an inner [ ] are closer together.
+#left = ["layout", "tags", "window"]
+#center = ["clock"]
+#right = ["tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+
+# Pixels from its edge inwards; what is in it grows along.
+#height = 40
+
+# Pixels between items.
+#gap = 8
+
+# Pixels from the ends of the screen.
+#margin = 10
+
+# Size of the round corners below it, where the screen begins; 0 is none.
+#corners = 20
+
+# Of the background, from 0 to 1; -1 is what theme.toml says.
+#opacity = -1
+
+# A line along its inner side.
+#border = false
+
+[clock]
+
+# HH hours, h with ap for 12 hours, mm minutes, ss seconds, dddd or ddd day, d number, MMMM or MMM month, yyyy year.
+#time = "HH:mm"
+
+# Written after it, less bright; "" is none. A standing bar has no room for it.
+#date = "ddd d MMM"
+#click = "hem panel calendar {monitor}"
+
+[layout]
+# How the windows are arranged.
+#click = "hem layout next {monitor}"
+#right_click = "hem layout full {monitor}"
+
+[tags]
+# The tags, or the workspaces. A click goes to one and a right click adds it to what is shown.
+#look = "numbers"    # or: dots
+
+# false hides tags without windows.
+#show_empty = true
+#scroll_up = "hem tag previous {monitor}"
+#scroll_down = "hem tag next {monitor}"
+
+[window]
+# The title of the window in use. A standing bar leaves it out.
+
+# Longest it gets, in pixels.
+#width = 360
+
+[tray]
+# Icons of running programs. A right click opens their menu.
+
+[updates]
+# Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.
+#click = "hem panel updates {monitor}"
+#middle_click = "hem updates check"
+
+[volume]
+
+# When it shows the percent; hover is while the mouse is on it.
+#text = "always"    # or: hover, never
+
+# When it shows the microphone too.
+#microphone = "muted"    # or: always, never
+#click = "hem panel sound {monitor}"
+#right_click = "hem microphone mute"
+#middle_click = "hem volume mute"
+#scroll_up = "hem volume up"
+#scroll_down = "hem volume down"
+
+[language]
+
+# How many letters of the name; 0 is all of it.
+#letters = 2
+#click = "hyprctl switchxkblayout all next"
+
+[network]
+
+# When it shows the name of the network; hover is while the mouse is on it.
+#text = "hover"    # or: always, never
+#click = "kitty nmtui"
+
+[bluetooth]
+
+# When it shows what is connected; hover is while the mouse is on it.
+#text = "hover"    # or: always, never
+
+[battery]
+
+# The number in the battery.
+#percent = true
+
+[theme]
+# A sun or a moon, after the colours in theme.toml.
+#click = "loom mode toggle"
+#right_click = "loom theme"
+
+[notifications]
+#click = "swaync-client -t -sw"
+#right_click = "swaync-client -d -sw"

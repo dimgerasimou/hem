@@ -18,6 +18,14 @@ Singleton {
     property string language: ""
     signal languageSwitched()
 
+    // the title of the window in use, or ""
+    readonly property string windowTitle: Hyprland.activeToplevel?.title ?? ""
+
+    // What each monitor shows, by its name: { layout, tags }, and each tag
+    // is { number, selected, occupied, urgent, elsewhere }. Tags are the
+    // workspaces when the compositor has no tags; layout may be "".
+    readonly property var desks: _desks ?? _workspaces()
+
     // a key bind sent hem a command, such as "volume up"
     signal command(line: string)
 
@@ -32,6 +40,30 @@ Singleton {
     // the session.
     function run(command) {
         Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(command)})`);
+    }
+
+    function showTag(monitor, number) {
+        if (_desks)
+            _eval(`Desk.view("${monitor}", ${number})`);
+        else
+            Hyprland.dispatch(`hl.dsp.focus({ workspace = "${number}" })`);
+    }
+
+    // shows it along with the others, or no longer
+    function toggleTag(monitor, number) {
+        if (_desks)
+            _eval(`Desk.toggle("${monitor}", ${number})`);
+        else
+            showTag(monitor, number);
+    }
+
+    function nextLayout(monitor) {
+        _eval(`Desk.cycle_layout("${monitor}")`);
+    }
+
+    // one window at a time, or back
+    function toggleFullLayout(monitor) {
+        _eval(`Desk.monocle("${monitor}")`);
     }
 
     // How windows with that namespace come and go: "fade", "grow", or the edge
@@ -55,7 +87,80 @@ Singleton {
                 return `hl.layer_rule({ name = "${namespace}", match = { namespace = "^${namespace}$" }, `
                     + `animation = "${style}", ignore_alpha = 0.01 })`;
             });
-            Quickshell.execDetached(["hyprctl", "eval", lua.join("; ")]);
+            root._eval(lua.join("; "));
+        }
+    }
+
+    function _eval(lua) {
+        Quickshell.execDetached(["hyprctl", "eval", lua]);
+    }
+
+    // desk.lua (docs/desk.lua) tells what each monitor shows; without it, go by
+    // Hyprland's workspaces.
+    property var _desks: null
+
+    function _readDesks(json) {
+        let state;
+        try {
+            state = JSON.parse(json);
+        } catch (e) {
+            return;
+        }
+        const desks = {};
+        for (const m of state.monitors)
+            desks[m.name] = {
+                layout: m.layout,
+                tags: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({
+                    number: n,
+                    selected: m.selected.includes(n),
+                    occupied: m.occupied.includes(n),
+                    urgent: m.urgent.includes(n),
+                    elsewhere: m.visible.includes(n)
+                }))
+            };
+        _desks = desks;
+    }
+
+    function _workspaces() {
+        const all = Hyprland.workspaces.values.filter(w => w.id > 0);
+        const last = Math.max(5, ...all.map(w => w.id));
+        const desks = {};
+        for (const monitor of Hyprland.monitors.values)
+            desks[monitor.name] = {
+                layout: "",
+                tags: Array.from({ length: last }, (_, i) => {
+                    const workspace = all.find(w => w.id === i + 1);
+                    return {
+                        number: i + 1,
+                        selected: (workspace?.active ?? false) && workspace.monitor === monitor,
+                        occupied: (workspace?.toplevels.values.length ?? 0) > 0,
+                        urgent: workspace?.urgent ?? false,
+                        elsewhere: (workspace?.active ?? false) && workspace.monitor !== monitor
+                    };
+                })
+            };
+        return desks;
+    }
+
+    // It only tells about changes, so ask once.
+    Socket {
+        id: desk
+        path: Hyprland.requestSocketPath
+        connected: true
+        onConnectedChanged: {
+            if (connected) {
+                write("repl Desk.state()");
+                flush();
+            }
+        }
+        // the answer can come in parts
+        property string answer: ""
+        parser: SplitParser {
+            splitMarker: ""
+            onRead: part => {
+                desk.answer += part;
+                root._readDesks(desk.answer);
+            }
         }
     }
 
@@ -68,6 +173,8 @@ Singleton {
         function onRawEvent(event) {
             if (event.name === "custom" && event.data.startsWith("hem "))
                 root.command(event.data.slice(4));
+            else if (event.name === "custom" && event.data.startsWith("desk>>"))
+                root._readDesks(event.data.slice(6));
             else if (event.name === "activelayout")
                 root._layout(...event.parse(2));
             else if (event.name === "fullscreen")

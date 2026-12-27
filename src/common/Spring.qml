@@ -4,35 +4,35 @@
 
 import QtQuick
 
-FrameAnimation {
+QtObject {
+    id: root
+
     property real target
     property real value
     property real stiffness: 700
     property real damping: 1        // below 1 it swings past the target
     property bool still: false      // go there at once
 
+    property bool running: false
     property real _speed: 0
-    property double _began: 0       // when it started, in ms
-    property real _time: 0          // how far it is since, in s
-
-    onRunningChanged: {
-        _began = Date.now();
-        _time = 0;
-    }
 
     onTargetChanged: {
         if (still)
             settle();
         else
-            start();
+            running = true;
     }
 
-    onTriggered: {
-        // The first frames can come in a burst, each counted as a whole one, so
-        // never run ahead of the clock.
-        const ahead = _time - (Date.now() - _began) / 1000;
-        const time = Math.max(0, Math.min(frameTime, 0.034, 0.02 - ahead));
-        _time += time;
+    onRunningChanged: Frames.moving += running ? 1 : -1
+    Component.onDestruction: if (running) Frames.moving--
+
+    readonly property Connections _frames: Connections {
+        target: Frames
+        enabled: root.running
+        function onFrame(time) { root._move(time); }
+    }
+
+    function _move(time) {
         // small steps, so it is the same at every refresh rate
         const steps = Math.ceil(time / 0.002);
         for (let i = 0; i < steps; i++) {
@@ -44,7 +44,7 @@ FrameAnimation {
     }
 
     function settle() {
-        stop();
+        running = false;
         _speed = 0;
         value = target;
     }

@@ -13,7 +13,7 @@
     "icon_font": {
       "type": "string",
       "default": "Symbols Nerd Font",
-      "description": "Font the icons come from; it has to be a Nerd Font."
+      "description": "A Nerd Font, for icons given as a character instead of a name."
     },
     "scale": {
       "type": "number",
@@ -31,8 +31,8 @@
       "type": "object",
       "additionalProperties": { "type": "string" },
       "default": {},
-      "description": "Your own names for audio devices, monitors and keyboard languages, as \"found\" = \"shown\". * stands for anything; the first match wins.",
-      "examples": [{ "*Sound_Blaster*": "Speakers", "*ULTRAGEAR*": "LG", "English (US)": "English" }]
+      "description": "Your own names for monitors and keyboard languages, as \"found\" = \"shown\". * stands for anything, ? for one character; the first match wins.",
+      "examples": [{ "*ULTRAGEAR*": "LG", "English (US)": "English" }]
     }
   }
 }

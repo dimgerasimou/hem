@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "sound.toml",
+  "description": "Your names for sound devices and programs, which ones are hidden, and their order.\nThe sound panel writes this file: right click something there to change it. What EasyEffects adds is hidden from the start.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "default": "" },
+        "hidden": { "type": "boolean", "default": false }
+      }
+    }
+  },
+  "properties": {
+    "outputs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/entry" },
+      "default": { "easyeffects_*": { "hidden": true } },
+      "description": "By their PipeWire name, in the order you want them. * stands for anything, ? for one character.",
+      "examples": [{ "alsa_output.usb-*": { "name": "Speakers" }, "*HiFi__HDMI?__sink": { "hidden": true } }]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/entry" },
+      "default": { "easyeffects_*": { "hidden": true } },
+      "description": "The same for microphones.",
+      "examples": [{ "alsa_input.usb-*": { "name": "Desk microphone" } }]
+    },
+    "programs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/entry" },
+      "default": { "easyeffects_*": { "hidden": true } },
+      "description": "The same for programs that play something, by the name they give themselves.",
+      "examples": [{ "Firefox": { "name": "Browser" }, "speech-dispatcher*": { "hidden": true } }]
+    }
+  }
+}

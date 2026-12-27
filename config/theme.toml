@@ -16,6 +16,15 @@
 # What stands out, such as the filled part of a bar.
 #accent = "#89b4fa"
 
+# All is well, such as a charged battery.
+#good = "#a6e3a1"
+
+# Something to look at, such as a restart that is needed.
+#warning = "#f9e2af"
+
+# Something urgent, such as an empty battery.
+#error = "#f38ba8"
+
 # The line around things.
 #border = "#b4befe"
 

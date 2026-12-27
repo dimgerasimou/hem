@@ -65,7 +65,7 @@ Scope {
         function onMuteChanged() { root.volume(); }
         function onAsked() { root.volume(); }
         function onDeviceChanged() {
-            root.show("output", { icon: root.deviceIcon(Audio.output.node), text: Audio.output.name });
+            root.show("output", { icon: Icons.device(Audio.output.node), text: Audio.output.name });
         }
     }
 
@@ -176,12 +176,16 @@ Scope {
     }
 
     function volume() {
+        if (Commands.openPanel === "sound")     // it shows there
+            return;
         const o = Audio.output;
         show("volume", { icon: Icons.volume(o.percent, o.muted), value: o.percent,
             max: Math.max(100, o.max), faded: o.muted });
     }
 
     function microphone() {
+        if (Commands.openPanel === "sound")
+            return;
         const i = Audio.input;
         show("microphone", { icon: i.muted ? "microphone-off" : "microphone", value: i.percent, faded: i.muted });
     }
@@ -190,12 +194,5 @@ Scope {
         return /bat|sav|eco|quiet|silent/i.test(name) ? "leaf"
             : /gam/i.test(name) ? "gamepad"
             : /perf|turbo|fast/i.test(name) ? "speedometer" : "scales";
-    }
-
-    function deviceIcon(node) {
-        const all = `${node.name} ${node.properties["device.icon-name"] ?? ""} ${node.properties["device.form-factor"] ?? ""}`.toLowerCase();
-        return /head(phone|set)/.test(all) ? "headphones"
-            : all.includes("bluez") ? "bluetooth"
-            : all.includes("hdmi") ? "monitor" : "speaker";
     }
 }

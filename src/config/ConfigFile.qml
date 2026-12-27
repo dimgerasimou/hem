@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import "toml.js" as TomlLibrary
 import "check.js" as Check
+import "write.js" as Write
 
 QtObject {
     id: root
@@ -30,6 +31,12 @@ QtObject {
         onFileChanged: reload()
         onLoaded: root.parse(text())
         onLoadFailed: root.parse("")
+    }
+
+    function write(data) {
+        const text = Write.toml(name, data);
+        file.setText(text);
+        parse(text);
     }
 
     // A file that isn't valid TOML changes nothing until it is fixed.

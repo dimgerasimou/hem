@@ -1,25 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What marks the chosen button. When it is fluid, its front runs ahead and its
-// back follows, so it stretches and gets thinner on the way. When it fades,
-// one disappears at the last button while one appears at the next.
+// What marks the chosen one of several things. When it is fluid, its front runs
+// ahead and its back follows, so it stretches and gets thinner on the way. When
+// it fades, one disappears at the last place while one appears at the next.
 
 import QtQuick
-import qs.common
 import qs.config
 
 Item {
     id: highlight
 
-    required property var menu
+    required property var motion        // still, fluid, fades, and forward: which way it goes
     property bool vertical: false
-    required property real from         // where the chosen button starts
+    required property real from         // where the chosen one starts
     required property real length
     required property real thickness
     property real corner: thickness / 2
 
     property real _last
     onFromChanged: {
-        if (menu.fades && !menu.still) {
+        if (motion.fades && !motion.still) {
             old.begin = _last;
             old.opacity = now.opacity;
             now.opacity = 0;
@@ -47,7 +46,6 @@ Item {
         radius: Math.min(width / 2, height / 2, highlight.corner * (1 + Math.max(0, stretch)))
         color: Config.theme.accent
 
-        // how much of something it covers, 0 to 1
         function covers(centre, reach) {
             return opacity * Math.max(0, Math.min(1,
                 (Math.min(end, centre + reach) - Math.max(begin, centre - reach)) / (2 * reach)));
@@ -63,27 +61,32 @@ Item {
         end: endEdge.value
     }
 
+    // how much of something it covers, 0 to 1
+    function covers(centre: real, reach: real): real {
+        return Math.max(now.covers(centre, reach), old.covers(centre, reach));
+    }
+
     // from one colour to the other as it passes under something
     function tint(centre: real, reach: real, off: color, on: color): color {
-        const covered = Math.max(now.covers(centre, reach), old.covers(centre, reach));
+        const covered = covers(centre, reach);
         const mix = (a, b) => a + (b - a) * covered;
         return Qt.rgba(mix(off.r, on.r), mix(off.g, on.g), mix(off.b, on.b), mix(off.a, on.a));
     }
 
     component Edge: Spring {
         property bool ahead
-        still: highlight.menu.still || highlight.menu.fades
-        stiffness: !highlight.menu.fluid ? 700 : ahead ? 800 : 210
-        damping: !highlight.menu.fluid ? 1 : ahead ? 0.8 : 0.75
+        still: highlight.motion.still || highlight.motion.fades
+        stiffness: !highlight.motion.fluid ? 700 : ahead ? 800 : 210
+        damping: !highlight.motion.fluid ? 1 : ahead ? 0.8 : 0.75
     }
     Edge {
         id: beginEdge
         target: highlight.from
-        ahead: !highlight.menu.forward
+        ahead: !highlight.motion.forward
     }
     Edge {
         id: endEdge
         target: highlight.from + highlight.length
-        ahead: highlight.menu.forward
+        ahead: highlight.motion.forward
     }
 }

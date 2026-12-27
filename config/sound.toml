@@ -1,0 +1,20 @@
+#:schema /usr/share/hem/schema/sound.json
+
+# ~/.config/hem/sound.toml
+# Your names for sound devices and programs, which ones are hidden, and their order.
+# The sound panel writes this file: right click something there to change it. What EasyEffects adds is hidden from the start.
+# Everything is optional; these are the defaults. Saving applies it.
+
+[outputs]
+# By their PipeWire name, in the order you want them. * stands for anything, ? for one character.
+#"alsa_output.usb-*" = { name = "Speakers" }
+#"*HiFi__HDMI?__sink" = { hidden = true }
+
+[inputs]
+# The same for microphones.
+#"alsa_input.usb-*" = { name = "Desk microphone" }
+
+[programs]
+# The same for programs that play something, by the name they give themselves.
+#"Firefox" = { name = "Browser" }
+#"speech-dispatcher*" = { hidden = true }

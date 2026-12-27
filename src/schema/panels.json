@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "panels.toml",
+  "description": "The panels that open from the bar.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "first_day": {
+          "type": "string",
+          "enum": ["auto", "monday", "sunday"],
+          "default": "auto",
+          "description": "Where a week begins; auto is what is usual for your language."
+        },
+        "week_numbers": { "type": "boolean", "default": true }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "programs": {
+          "type": "boolean",
+          "default": true,
+          "description": "A volume for each program that plays something."
+        }
+      }
+    },
+    "updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 18,
+          "description": "How many it lists at once; you can scroll to the rest."
+        }
+      }
+    }
+  }
+}

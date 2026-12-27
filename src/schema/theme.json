@@ -4,9 +4,7 @@
   "description": "Colours, as #rrggbb. A theme tool can write this file; the defaults are Catppuccin Mocha.",
   "type": "object",
   "additionalProperties": false,
-  "definitions": {
-    "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" }
-  },
+  "definitions": { "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" } },
   "properties": {
     "background": {
       "$ref": "#/definitions/color",
@@ -27,6 +25,21 @@
       "$ref": "#/definitions/color",
       "default": "#89b4fa",
       "description": "What stands out, such as the filled part of a bar."
+    },
+    "good": {
+      "$ref": "#/definitions/color",
+      "default": "#a6e3a1",
+      "description": "All is well, such as a charged battery."
+    },
+    "warning": {
+      "$ref": "#/definitions/color",
+      "default": "#f9e2af",
+      "description": "Something to look at, such as a restart that is needed."
+    },
+    "error": {
+      "$ref": "#/definitions/color",
+      "default": "#f38ba8",
+      "description": "Something urgent, such as an empty battery."
     },
     "border": {
       "$ref": "#/definitions/color",

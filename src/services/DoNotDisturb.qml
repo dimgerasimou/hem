@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Do not disturb, which swaync keeps.
+// Do not disturb and how many notifications there are, which swaync keeps.
 pragma Singleton
 
 import QtQuick
@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property bool on: false
+    property int notifications: 0
     signal changed()
 
     property bool _known: false
@@ -29,15 +30,16 @@ Singleton {
             onRead: line => {
                 let now;
                 try {
-                    now = JSON.parse(line).dnd;
+                    now = JSON.parse(line);
                 } catch (e) {
                     return;
                 }
-                if (typeof now !== "boolean")
+                if (typeof now?.dnd !== "boolean")
                     return;
-                const different = root._known && now !== root.on;
+                const different = root._known && now.dnd !== root.on;
                 root._known = true;
-                root.on = now;
+                root.on = now.dnd;
+                root.notifications = now.count ?? 0;
                 if (different)
                     root.changed();
             }

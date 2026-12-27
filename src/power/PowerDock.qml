@@ -62,10 +62,10 @@ Item {
             anchors.fill: parent
             anchors.margins: dock.padding
 
-            PowerHighlight {
+            Highlight {
                 id: highlight
                 visible: dock.menu.at >= 0
-                menu: dock.menu
+                motion: dock.menu
                 vertical: dock.vertical
                 from: dock.along(dock.menu.at)
                 length: dock.size + (dock.vertical ? 0 : dock.nameWidth)

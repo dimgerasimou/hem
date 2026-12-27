@@ -13,17 +13,31 @@ Singleton {
 
     signal popup(content: var)
     signal power(what: string)
+    signal panel(name: string, monitor: string)
+    property string openPanel: ""
+
+    readonly property QtObject bar: QtObject {
+        property bool on: true
+        function set(to) { on = to; }
+    }
 
     // Each gets the words after its name and returns an error, nothing, or
     // { answer } to print.
     readonly property var commands: ({
         volume: words => root._level(Audio.output, Config.controls.volume, words),
         microphone: words => root._level(Audio.input, Config.controls.microphone, words),
+        output: words => root._device(Audio.outputs, Audio.output.node, words),
+        input: words => root._device(Audio.inputs, Audio.input.node, words),
         brightness: words => root._brightness(words),
         locks: () => Locks.refresh(),
         dnd: words => root._switch(DoNotDisturb, words),
         caffeine: words => root._switch(Caffeine, words),
         silence: words => root._switch(Silence, words),
+        bar: words => root._switch(root.bar, words),
+        panel: words => root._panel(words),
+        tag: words => root._tag(words),
+        layout: words => root._layout(words),
+        updates: words => root._updates(words[0]),
         power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
         check: () => Config.problems.join("\n")
@@ -66,6 +80,20 @@ Singleton {
             return "use up, down, mute or a percent";
     }
 
+    function _device(all, used, words) {
+        const what = words.join(" ");
+        const shown = all.filter(n => n === used || !SoundList.hidden(n));
+        const line = n => `${n === used ? "*" : shown.includes(n) ? " " : "-"} ${SoundList.name(n)}\t${n.name}`;
+        if (what === "list")
+            return { answer: all.map(line).join("\n") };
+        const to = what === "next" || what === "previous"
+            ? shown[(shown.indexOf(used) + (what === "next" ? 1 : -1) + shown.length) % shown.length]
+            : all.find(n => [n.name, SoundList.name(n)].some(name => name.toLowerCase() === what.toLowerCase()));
+        if (!to)
+            return "use next, previous, list or a name from the list";
+        Audio.use(to);
+    }
+
     function _brightness(words) {
         const what = words[0];
         const monitor = words[1] ?? Monitors.active;
@@ -76,6 +104,49 @@ Singleton {
             Brightness.set(monitor, Math.min(100, _percent(what)));
         else
             return "use up, down or a percent, then a monitor if it isn't the active one";
+    }
+
+    function _panel(words) {
+        if (!["calendar", "sound", "updates"].includes(words[0]))
+            return "use calendar, sound or updates, then a monitor if it isn't the active one";
+        panel(words[0], words[1] ?? Monitors.active);
+    }
+
+    function _tag(words) {
+        const what = words[0];
+        const monitor = words[1] ?? Monitors.active;
+        const tags = Compositor.desks[monitor]?.tags ?? [];
+        if (tags.some(t => t.number === Number(what))) {
+            Compositor.showTag(monitor, Number(what));
+        } else if (what === "next" || what === "previous") {
+            const shown = tags.filter(t => Config.bar.tags.show_empty || t.selected || t.occupied);
+            const at = shown.findIndex(t => t.selected) + (what === "next" ? 1 : -1);
+            if (shown.length > 1)
+                Compositor.showTag(monitor, shown[(at + shown.length) % shown.length].number);
+        } else {
+            return "use next, previous or a number, then a monitor if it isn't the active one";
+        }
+    }
+
+    function _layout(words) {
+        const monitor = words[1] ?? Monitors.active;
+        if (words[0] === "next")
+            Compositor.nextLayout(monitor);
+        else if (words[0] === "full")
+            Compositor.toggleFullLayout(monitor);
+        else
+            return "use next, or full for one window at a time, then a monitor if it isn't the active one";
+    }
+
+    function _updates(what) {
+        if (what === "check")
+            Updates.check();
+        else if (what === "install")
+            Updates.install();
+        else if (what === "list")
+            return { answer: Updates.packages.map(p => `${p.name} ${p.from} -> ${p.to}`).join("\n") };
+        else
+            return "use check, install or list";
     }
 
     function _power(what) {

@@ -1,0 +1,21 @@
+#:schema /usr/share/hem/schema/panels.json
+
+# ~/.config/hem/panels.toml
+# The panels that open from the bar.
+# Everything is optional; these are the defaults. Saving applies it.
+
+[calendar]
+
+# Where a week begins; auto is what is usual for your language.
+#first_day = "auto"    # or: monday, sunday
+#week_numbers = true
+
+[sound]
+
+# A volume for each program that plays something.
+#programs = true
+
+[updates]
+
+# How many it lists at once; you can scroll to the rest.
+#rows = 8

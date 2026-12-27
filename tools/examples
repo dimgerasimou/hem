@@ -6,16 +6,20 @@ cd "$(dirname "$0")/.."
 for schema in src/schema/*.json; do
 	name=$(basename "$schema" .json)
 	jq -r --arg name "$name" '
-		def comment: "# " + .description;
-		def option($k):
+		def comment: "# " + (.description | gsub("\n"; "\n# "));
+		def toml: if type == "object" then "{ " + (to_entries | map("\(.key) = \(.value | toml)") | join(", ")) + " }" else tojson end;
+		def option($k): if .default == "" and (.description | not) then empty else
 			(if .description then "", comment else empty end),
-			"#\($k) = \(.default | tojson | gsub(",(?=[\"0-9])"; ", "))"
-			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end);
+			"#\($k) = \(.default | tojson | gsub(",(?=[\"0-9\\[])"; ", "))"
+			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end)
+			end;
 		def table($k):
 			"", "[\($k)]", (if .description then comment else empty end),
 			(if .properties then .properties | to_entries[] | .key as $o | .value | option($o)
-			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | tojson)") end);
-		"#:schema /usr/share/hem/schema/\($name).json",
+			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | toml)") end);
+		.definitions as $defs
+		| .properties |= walk(if type == "object" and has("$ref") then $defs[."$ref" | split("/") | last] + . else . end)
+		| "#:schema /usr/share/hem/schema/\($name).json",
 		"",
 		"# ~/.config/hem/\($name).toml",
 		comment,

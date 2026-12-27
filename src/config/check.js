@@ -5,17 +5,19 @@
 
 // Puts what the schema describes only once in every place that refers to it.
 function resolved(part, schema = part) {
-    if (typeof part !== "object" || Array.isArray(part))
+    if (typeof part !== "object")
         return part;
+    if (Array.isArray(part))
+        return part.map(p => resolved(p, schema));
     const out = {};
     for (const key in part)
         out[key] = resolved(part[key], schema);
-    return part.$ref ? Object.assign({}, schema.definitions[part.$ref.split("/").pop()], out) : out;
+    return part.$ref ? Object.assign({}, resolved(schema.definitions[part.$ref.split("/").pop()], schema), out) : out;
 }
 
 function defaults(schema) {
     if (!schema.properties)
-        return schema.default ?? {};
+        return Object.assign({}, schema.default);
     const out = {};
     for (const key in schema.properties) {
         const option = schema.properties[key];
@@ -27,7 +29,10 @@ function defaults(schema) {
 // Returns { values, problems }; a problem is { line, message }.
 function read(schema, data, text) {
     const problems = [];
-    const report = (path, message) => problems.push({ line: lineOf(text, path), message });
+    const report = (path, message) => problems.push({
+        line: lineOf(text, path) || lineOf(text, path.slice(0, -1)),     // in { } it is on the line of the whole
+        message
+    });
     return { values: readTable(schema, data, [], report), problems };
 }
 
@@ -58,6 +63,8 @@ function readTable(schema, data, path, report) {
 // What is wrong with a value, or "".
 function mistake(option, value) {
     const type = typeOf(value);
+    if (option.anyOf)
+        return mistake(option.anyOf.find(o => o.type === type) ?? option.anyOf[0], value);
     const wanted = {
         string: "has to be text in quotes",
         number: "has to be a number",

@@ -3,7 +3,6 @@
 
 import QtQuick
 import Quickshell.Services.Pipewire
-import qs.config
 
 QtObject {
     id: root
@@ -14,8 +13,7 @@ QtObject {
     readonly property PwNodeAudio audio: node?.audio ?? null
     readonly property int percent: Math.round((audio?.volume ?? 0) * 100)
     readonly property bool muted: audio?.muted ?? false
-    readonly property string name: node
-        ? Config.nameOf(node.name, node.nickname, node.description || node.name) : ""
+    readonly property string name: node ? SoundList.name(node) : ""
 
     signal levelChanged()
     signal muteChanged()
