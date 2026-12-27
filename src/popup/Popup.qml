@@ -11,7 +11,10 @@ import qs.services
 Scope {
     id: root
 
-    // { icon, text, value (percent, -1 for none), max, faded, monitor }
+    required property var bar     // the Bar
+
+    // { icon, text, value (percent, -1 for none), max, faded, monitor,
+    //   adjust: the command for "up" or "down" when it is scrolled }
     property var content: ({})
     property string kind: ""
     property bool visible: false
@@ -19,8 +22,15 @@ Scope {
     readonly property string entrance: Placement.entrance(Config.popup)
     onEntranceChanged: Compositor.animate("hem-popup", entrance)
 
+    // what an open panel shows itself
+    readonly property var _seen: ({
+        sound: ["volume", "microphone"],
+        quick: ["brightness", "microphone", "profile", "dnd", "caffeine"],
+        notifications: ["dnd"]
+    })[Commands.openPanel] ?? []
+
     function show(kind, what) {
-        if (!Silence.on && Config.popup.show.includes(kind))
+        if (!Silence.on && !_seen.includes(kind) && Config.popup.show.includes(kind))
             present(kind, what);
     }
 
@@ -29,7 +39,7 @@ Scope {
             return;
         root.kind = kind;
         content = Object.assign({ icon: "info", text: "", value: -1, max: 100, faded: false,
-            monitor: Monitors.active }, what);
+            monitor: Monitors.active, adjust: null }, what);
         visible = true;
         hide.restart();
     }
@@ -39,6 +49,12 @@ Scope {
         if (kind !== "" && !Config.popup.show_in_fullscreen.includes(kind) && Compositor.isFullscreen(screen.name))
             return false;
         return wanted === "all" || Monitors.matches(screen, wanted === "active" ? content.monitor : wanted);
+    }
+
+    // true if the bar there shows it, but not under something else or a fullscreen window
+    function insideBar(screen) {
+        return bar.showsPopup(screen) && bar.noticesOn(screen).length === 0 && Commands.openPanel === ""
+            && !Compositor.isFullscreen(screen.name) && showOn(screen);
     }
 
     Timer {
@@ -52,7 +68,7 @@ Scope {
         PopupCard {
             required property var modelData
             screen: modelData
-            visible: root.visible && root.showOn(modelData)
+            visible: root.visible && root.showOn(modelData) && !root.insideBar(modelData)
             content: root.content
         }
     }
@@ -89,7 +105,8 @@ Scope {
                 // on the monitor itself there is no need to say which one
                 text: screen && Config.popup.monitor !== "active" ? Monitors.nameOf(monitor) : "",
                 value: percent,
-                monitor: screen ? monitor : Monitors.active
+                monitor: screen ? monitor : Monitors.active,
+                adjust: way => `brightness ${way} ${monitor}`
             });
         }
         function onFailed(monitor) {
@@ -115,6 +132,7 @@ Scope {
     Connections {
         target: Commands
         function onPopup(content) { root.show("custom", content); }
+        function onPanel() { root.visible = false; }
     }
 
     // The profile often follows the charger; then one popup tells both.
@@ -162,13 +180,13 @@ Scope {
         const recent = time => Date.now() - time < 3000;
         const charger = recent(_charger) && Config.popup.show.includes("charger");
         const profile = recent(_profile) && Config.popup.show.includes("profile");
-        const name = Config.nameOf(Power.profile, Power.profile.charAt(0).toUpperCase() + Power.profile.slice(1));
+        const name = Power.profileName(Power.profile);
         if (charger)
             show("charger", { icon: Power.onBattery ? "battery" : "charger",
                 text: (Power.onBattery ? "On battery" : "Plugged in") + (profile ? ` · ${name}` : ""),
                 value: Power.percent });
         else if (profile)
-            show("profile", { icon: profileIcon(Power.profile), text: name });
+            show("profile", { icon: Icons.profile(Power.profile), text: name });
     }
 
     function toggled(kind, icon, name, on) {
@@ -176,23 +194,15 @@ Scope {
     }
 
     function volume() {
-        if (Commands.openPanel === "sound")     // it shows there
-            return;
         const o = Audio.output;
         show("volume", { icon: Icons.volume(o.percent, o.muted), value: o.percent,
-            max: Math.max(100, o.max), faded: o.muted });
+            max: Math.max(100, o.max), faded: o.muted,
+            adjust: way => `volume ${way}` });
     }
 
     function microphone() {
-        if (Commands.openPanel === "sound")
-            return;
         const i = Audio.input;
-        show("microphone", { icon: i.muted ? "microphone-off" : "microphone", value: i.percent, faded: i.muted });
-    }
-
-    function profileIcon(name) {
-        return /bat|sav|eco|quiet|silent/i.test(name) ? "leaf"
-            : /gam/i.test(name) ? "gamepad"
-            : /perf|turbo|fast/i.test(name) ? "speedometer" : "scales";
+        show("microphone", { icon: i.muted ? "microphone-off" : "microphone", value: i.percent, faded: i.muted,
+            adjust: way => `microphone ${way}` });
     }
 }

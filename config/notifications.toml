@@ -1,0 +1,50 @@
+#:schema /usr/share/hem/schema/notifications.json
+
+# ~/.config/hem/notifications.toml
+# The notifications: those that just came, and which programs may send them.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# false leaves them to another program, such as swaync, once hem restarts.
+#enabled = true
+
+# Where new ones show, unless the bar is an island or a notch that shows them itself; see bar.toml.
+#position = "top-right"    # or: top, bottom, top-left, bottom-left, bottom-right
+
+# Pixels from the edges it is at.
+#distance = 20
+
+# How they come and go there; slide is from the side.
+#appear = "slide"    # or: fade, grow
+
+# "active" is the monitor you are using. "all", or a name such as "DP-1" or part of the model, also work.
+#monitor = "active"
+
+# Pixels.
+#width = 400
+
+# How many show at once; the others wait in the list.
+#most = 3
+
+# While the window you are using is fullscreen, such as a game or a film, only urgent ones show. The others go to the list.
+#quiet_in_fullscreen = true
+
+[timeout]
+# Seconds that new ones stay, unless their program says it itself. 0 is until you close them. They wait while the mouse is on them.
+#low = 5
+#normal = 10
+#urgent = 0
+
+[sound]
+
+# In percent of the volume of the computer.
+#volume = 60
+
+# For each urgency: "default" is the sound that comes with hem, "none" is silent, and anything else is a file of your own, such as "~/Music/ding.ogg".
+#low = "none"
+#normal = "none"
+#urgent = "default"
+
+[apps]
+# What is different for a program. hide: never shows; list: only in the list; silent: never a sound; sound: always a sound, hem's own if its urgency has none; urgent: as if it were urgent. The names are those that notifications have on them; * stands for anything.
+#"Spotify" = "hide"
+#"org.telegram.*" = "sound"

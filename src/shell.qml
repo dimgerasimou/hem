@@ -5,12 +5,14 @@
 //   bar/       the bar, with a file for each of its items
 //   panels/    what opens from the bar
 //   popup/     what shows for a moment when something changes
+//   notifications/    the ones that just came
 //   power/     the power menu
 //   common/    shared by everything on screen
 
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.notifications
 import qs.popup
 import qs.power
 import qs.services
@@ -22,7 +24,14 @@ ShellRoot {
     // singletons start when first used
     readonly property var commands: Commands
 
-    Bar {}
-    Popup {}
+    Bar {
+        id: bar
+        popup: popup
+    }
+    Popup {
+        id: popup
+        bar: bar
+    }
+    Notices { bar: bar }
     PowerMenu {}
 }

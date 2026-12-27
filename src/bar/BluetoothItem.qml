@@ -6,7 +6,8 @@ BarItem {
 
     readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
     readonly property var connected: Bluetooth.devices.values.filter(d => d.connected)
-    shown: adapter !== null
+    shown: adapter !== null && (options.show === "always"
+        || adapter.enabled && (options.show === "on" || connected.length > 0))
 
     BarIcon {
         bar: item.bar

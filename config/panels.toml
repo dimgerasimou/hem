@@ -15,6 +15,18 @@
 # A volume for each program that plays something.
 #programs = true
 
+[quick]
+# The quick settings.
+
+# What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs hyprsunset.
+#toggles = ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone"]
+
+# The brightness of every monitor and of the keyboard, if controls.toml can read it.
+#brightness = true
+
+# The power profiles. For anything but power-profiles-daemon, name them in controls.toml.
+#profiles = true
+
 [updates]
 
 # How many it lists at once; you can scroll to the rest.

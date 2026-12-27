@@ -18,7 +18,8 @@ Singleton {
     // everything there is, hidden or not, in the user's order
     readonly property var outputs: SoundList.sorted(_devices.filter(n => n.isSink))
     readonly property var inputs: SoundList.sorted(_devices.filter(n => !n.isSink))
-    readonly property var programs: SoundList.sorted(_nodes.filter(n => n.type === PwNodeType.AudioOutStream))
+    readonly property var programs: SoundList.sorted(_nodes.filter(n =>
+        n.type === PwNodeType.AudioOutStream && n.name !== Notifications.soundName))
 
     readonly property var _nodes: Pipewire.nodes.values.filter(n => n.audio)
     readonly property var _devices: _nodes.filter(n => !n.isStream)

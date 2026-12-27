@@ -6,6 +6,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
 import qs.config
 
 Singleton {
@@ -15,6 +16,15 @@ Singleton {
     signal power(what: string)
     signal panel(name: string, monitor: string)
     property string openPanel: ""
+    // each with the items of the bar that it belongs to
+    readonly property var panels: ({
+        calendar: ["clock"],
+        sound: ["volume"],
+        quick: ["battery", "network", "bluetooth"],
+        media: ["media"],
+        updates: ["updates"],
+        notifications: ["notifications"]
+    })
 
     readonly property QtObject bar: QtObject {
         property bool on: true
@@ -37,7 +47,12 @@ Singleton {
         panel: words => root._panel(words),
         tag: words => root._tag(words),
         layout: words => root._layout(words),
+        media: words => root._media(words[0]),
+        tray: () => ({ answer: SystemTray.items.values.map(p => [p.id, p.title].join("\t")).join("\n") }),
         updates: words => root._updates(words[0]),
+        refresh: words => CustomItems.refresh((words[0] ?? "").replace("custom.", "")) ? ""
+            : `use one of your own items on the bar: ${Config.customItems.join(", ") || "there are none"}`,
+        notifications: words => root._notifications(words[0]),
         power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
         check: () => Config.problems.join("\n")
@@ -107,8 +122,8 @@ Singleton {
     }
 
     function _panel(words) {
-        if (!["calendar", "sound", "updates"].includes(words[0]))
-            return "use calendar, sound or updates, then a monitor if it isn't the active one";
+        if (!(words[0] in panels))
+            return `use ${Object.keys(panels).join(", ")}, then a monitor if it isn't the active one`;
         panel(words[0], words[1] ?? Monitors.active);
     }
 
@@ -138,6 +153,20 @@ Singleton {
             return "use next, or full for one window at a time, then a monitor if it isn't the active one";
     }
 
+    function _media(what) {
+        const player = Media.player;
+        if (!["play", "next", "previous"].includes(what))
+            return "use play, which also pauses, next or previous";
+        if (!player)
+            return "nothing plays";
+        if (what === "play" && player.canTogglePlaying)
+            player.togglePlaying();
+        else if (what === "next" && player.canGoNext)
+            player.next();
+        else if (what === "previous" && player.canGoPrevious)
+            player.previous();
+    }
+
     function _updates(what) {
         if (what === "check")
             Updates.check();
@@ -147,6 +176,17 @@ Singleton {
             return { answer: Updates.packages.map(p => `${p.name} ${p.from} -> ${p.to}`).join("\n") };
         else
             return "use check, install or list";
+    }
+
+    function _notifications(what) {
+        if (what === "clear")
+            Notifications.clear();
+        else if (what === "close")
+            Notifications.showing.forEach(e => Notifications.putAway(e));
+        else if (what === "list")
+            return { answer: Notifications.entries.map(e => [e.app, e.title, e.body].join("\t")).join("\n") };
+        else
+            return "use clear, close or list";
     }
 
     function _power(what) {

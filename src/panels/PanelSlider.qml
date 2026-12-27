@@ -14,6 +14,7 @@ Item {
     property int value                  // in percent
     property int max: 100
     property bool muted: false
+    property int step: Config.controls.volume.step      // of the mouse wheel
     signal moved(percent: int)
     signal iconClicked()
 
@@ -113,7 +114,7 @@ Item {
 
         WheelSteps { id: steps }
         onWheel: event => {
-            const by = steps.of(event) * Config.controls.volume.step;
+            const by = steps.of(event) * slider.step;
             if (by !== 0)
                 slider.moved(Math.max(0, Math.min(slider.max, slider.shown + by)));
         }

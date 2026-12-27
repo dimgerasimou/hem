@@ -1,55 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Something that opens next to the bar, by the item it belongs to. A click
-// anywhere else, another monitor or Escape closes it.
+// A window that opens next to the bar, by the item it belongs to. Escape closes
+// it too.
 
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.common
 import qs.config
-import qs.services
 
 PanelWindow {
     id: panel
 
     required property var bar
-    property bool open: false
-    property Item button                // it opens next to this
+    property alias open: opening.open
+    property alias button: opening.button
     property real centre                // of the button, going along the bar
     default property alias content: inside.data
     required property size wanted       // of what is in it
 
     function toggle(at) {
-        const same = open && button === at;
-        if (!same) {
-            button = at;
+        if (!open || button !== at) {
             const middle = at?.mapToItem(null, at.width / 2, at.height / 2) ?? Qt.point(bar.width / 2, bar.height / 2);
-            centre = bar.vertical ? middle.y : middle.x;
+            centre = bar.offset + (bar.vertical ? middle.y : middle.x);
         }
-        open = !same;
+        opening.toggle(at);
     }
 
-    onOpenChanged: {
-        if (open) {
-            if (bar.panel)
-                bar.panel.open = false;
-            bar.panel = panel;
-        } else if (bar.panel === panel) {
-            bar.panel = null;
-        }
-    }
-    Connections {
-        target: Compositor
-        function onActiveMonitorChanged() {
-            if (Compositor.activeMonitor !== panel.bar.screen.name)
-                panel.open = false;
-        }
+    BarOpening {
+        id: opening
+        bar: panel.bar
     }
 
     // the window keeps one size, with room for whatever is in it
     readonly property int gap: Config.px(8)
     readonly property int begin: Math.max(0, Math.min(Math.round(centre - (bar.vertical ? height : width) / 2),
-        bar.length - (bar.vertical ? height : width)))
+        bar.length + 2 * bar.offset - (bar.vertical ? height : width)))
+
+    readonly property int beside: bar.reserves ? 0 : bar.room   // else the compositor does it
 
     screen: bar.screen
     visible: open
@@ -60,11 +47,13 @@ PanelWindow {
         right: bar.position === "right"
     }
     margins {
-        left: bar.vertical ? 0 : begin
-        top: bar.vertical ? begin : 0
+        left: bar.vertical ? beside : begin
+        top: bar.vertical ? begin : beside
+        right: beside
+        bottom: beside
     }
     implicitWidth: Config.px(480)
-    implicitHeight: Math.min(Config.px(800), bar.screen.height - (bar.vertical ? 0 : bar.exclusiveZone))
+    implicitHeight: Math.min(Config.px(800), bar.screen.height - (bar.vertical ? 0 : bar.room))
     color: "transparent"
     mask: Region { item: card }
     WlrLayershell.namespace: "hem-panel"
@@ -76,25 +65,6 @@ PanelWindow {
         id: blur
         item: card
         radius: card.radius
-    }
-
-    // everywhere but the bar and the panel; it never changes, so it costs nothing
-    readonly property PanelWindow elsewhere: PanelWindow {
-        screen: panel.bar.screen
-        visible: panel.open
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-        color: "transparent"
-        WlrLayershell.namespace: "hem-panel-elsewhere"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: panel.open = false
-        }
     }
 
     component Follow: BarSpring {

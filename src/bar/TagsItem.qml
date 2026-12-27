@@ -15,7 +15,7 @@ BarItem {
     readonly property int size: bar.unit(dots ? 8 : 30)
     readonly property int chosenSize: size + 2 * bar.unit(dots ? 9 : 14)
     readonly property int gap: bar.unit(dots ? 7 : 3)
-    compact: true
+    ends: bar.unit(3)
 
     // the first one, if several show; the rest are marked without moving
     readonly property int first: tags.find(t => t.selected)?.number ?? 0
@@ -39,7 +39,6 @@ BarItem {
     }
 
     Item {
-        id: all
         implicitWidth: item.bar.vertical ? item.bar.itemSize : item.gap + total
         implicitHeight: item.bar.vertical ? item.gap + total : item.bar.itemSize
         width: implicitWidth
@@ -113,13 +112,17 @@ BarItem {
                     BarText {
                         bar: item.bar
                         visible: !item.dots
+                        // it comes and goes with the room it has
+                        readonly property real room: Math.max(0, Math.min(1, (extent.value - item.gap) / item.size))
+                        scale: room
+                        opacity: room
                         // on whole pixels at rest, and between them on the way
                         readonly property real grown: (extent.value - item.gap - item.size) / 2
                         x: item.bar.vertical ? Math.round((tag.width - width) / 2)
                             : item.gap + Math.round((item.size - width) / 2) + grown
                         y: item.bar.vertical ? item.gap + Math.round((item.size - height) / 2) + grown
                             : Math.round((tag.height - height) / 2)
-                        text: tag.now.number
+                        text: item.options.labels[tag.now.number - 1] ?? tag.now.number
                         color: tag.more ? Config.theme.background
                             : highlight.tint(tag.centre, implicitWidth / 2, tag.plain, Config.theme.background)
                         font.pixelSize: item.bar.unit(14)

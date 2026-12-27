@@ -63,8 +63,13 @@ function readTable(schema, data, path, report) {
 // What is wrong with a value, or "".
 function mistake(option, value) {
     const type = typeOf(value);
-    if (option.anyOf)
-        return mistake(option.anyOf.find(o => o.type === type) ?? option.anyOf[0], value);
+    if (option.anyOf) {
+        if (option.anyOf.some(o => mistake(o, value) === ""))
+            return "";
+        const other = option.anyOf.find(o => o.examples);
+        return mistake(option.anyOf.find(o => o.type === type) ?? option.anyOf[0], value)
+            + (other ? `, or your own, such as "${other.examples[0]}"` : "");
+    }
     const wanted = {
         string: "has to be text in quotes",
         number: "has to be a number",

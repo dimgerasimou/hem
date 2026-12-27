@@ -58,6 +58,27 @@ Singleton {
             : percent < 67 ? "volume-medium" : "volume-high";
     }
 
+    function wifi(strength) {
+        return strength < 0.34 ? "wifi_1_bar" : strength < 0.67 ? "wifi_2_bar" : "wifi";
+    }
+
+    function profile(name) {
+        return /bat|sav|eco|quiet|silent/i.test(name) ? "leaf"
+            : /gam/i.test(name) ? "gamepad"
+            : /perf|turbo|fast/i.test(name) ? "speedometer" : "scales";
+    }
+
+    // by the kind that BlueZ tells
+    function bluetooth(kind) {
+        return /head(phone|set)/.test(kind) ? "headphones"
+            : /audio/.test(kind) ? "speaker"
+            : /mouse/.test(kind) ? "mouse"
+            : /keyboard/.test(kind) ? "keyboard"
+            : /gaming/.test(kind) ? "gamepad"
+            : /phone/.test(kind) ? "smartphone"
+            : /computer/.test(kind) ? "computer" : "bluetooth";
+    }
+
     function device(node) {
         const all = `${node.name} ${node.properties["device.icon-name"] ?? ""} ${node.properties["device.form-factor"] ?? ""}`.toLowerCase();
         return /head(phone|set)/.test(all) ? "headphones"

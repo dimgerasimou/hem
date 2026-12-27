@@ -6,26 +6,30 @@ daemon, popups and menus, with one look and one way to set it up.
 
 It is being built piece by piece. Done so far:
 
-- **Bar**: in three styles, at any edge: separate pills, one piece in the center, or from
-  end to end. It has the clock, tags or workspaces, layout, window title, tray, updates,
-  volume, language, network, Bluetooth, battery, theme and notifications, in any order.
-- **Panels**: open from the bar, or from a key: a calendar, the sound with every device and
-  program, and the updates.
+- **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
+  or a notch that changes its shape for the popup and the panels, or from end to end. It has
+  the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
+  language, network, Bluetooth, battery, theme and notifications, in any order, and items of
+  your own. It can hide until you need it.
+- **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
+  every device and program, what plays, the updates and the notifications.
 - **Popup**: shows for a moment when something changes: volume, microphone, audio device,
   brightness of a monitor, keyboard language, lock keys, charger, low battery, power
   profile, do not disturb, caffeine, and anything a script sends.
+- **Notifications**: they come out of the notch or the island, or show in a corner, with
+  buttons, replies and login codes to copy; the bell opens the list.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 
 ## Install
 
 Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come with hem.
-Brightness uses [shade](https://github.com/dimgerasimou/shade),
-or any command you set. Do not disturb uses swaync, the charger and battery use UPower,
-and the power profile comes from power-profiles-daemon or a file you name in `controls.toml`;
-the network uses NetworkManager and Bluetooth uses BlueZ. Updates come from `checkupdates`
-(`pacman-contrib`) and `paru`, or the commands you set there. Without one of them, only
-what belongs to it is missing. Mistakes in the settings are shown with
-`notify-send` (libnotify).
+Brightness uses [shade](https://github.com/dimgerasimou/shade), or any command you set. The
+charger and battery use UPower, and the power profile comes from power-profiles-daemon or a
+file you name in `controls.toml`; the network uses NetworkManager and Bluetooth uses BlueZ.
+Updates come from `checkupdates` (`pacman-contrib`) and `paru`, or the commands you set
+there. The night light in the quick settings uses hyprsunset. Copying a login code uses
+`wl-copy` (wl-clipboard). Without one of them, only what belongs to it is missing. Mistakes
+in the settings are shown with `notify-send` (libnotify).
 
 ```sh
 sudo make install
@@ -44,14 +48,18 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem output next`, `previous`, `list` or a name | where sound comes out; `hem input` is the same for microphones |
 | `hem brightness up`, `down` or `40`, then a monitor | the active monitor if you name none; `kbd` for the keyboard with shade |
 | `hem locks` | shows the lock key that changed |
-| `hem dnd on`, `off` or `toggle` | holds back notifications, through swaync |
+| `hem dnd on`, `off` or `toggle` | keeps notifications in the list; urgent ones still show |
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
-| `hem silence on`, `off` or `toggle` | stops all popups until you turn it off or hem restarts |
+| `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel calendar`, `sound` or `updates`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `sound`, `media`, `updates` or `notifications`, then a monitor | opens or closes that panel |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
+| `hem media play`, `next` or `previous` | for what plays; `play` also pauses |
+| `hem refresh vpn` | runs the command of your own item on the bar again |
+| `hem tray` | prints the names of the programs in the tray, to leave some out |
 | `hem updates check`, `install` or `list` | looks for updates, installs or prints them |
+| `hem notifications clear`, `close` or `list` | removes them all, only takes them off the screen, or prints them |
 | `hem power` | opens or closes the power menu |
 | `hem power lock`, `suspend`, `reboot`... | does it right away, without the menu |
 | `hem popup icon=touchpad Trackpad off` | your own text; `value=40` adds a bar |
@@ -79,8 +87,14 @@ hl.bind("XF86AudioMicMute",      hl.dsp.event("hem microphone mute"), once)
 hl.bind("XF86MonBrightnessUp",   hl.dsp.event("hem brightness up"),   held)
 hl.bind("XF86MonBrightnessDown", hl.dsp.event("hem brightness down"), held)
 
+hl.bind("XF86AudioPlay",         hl.dsp.event("hem media play"),       once)
+hl.bind("XF86AudioNext",         hl.dsp.event("hem media next"),       once)
+hl.bind("XF86AudioPrev",         hl.dsp.event("hem media previous"),   once)
+
 hl.bind("SUPER + SHIFT + Q", hl.dsp.event("hem power"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.event("hem panel sound"))
+hl.bind("SUPER + N",         hl.dsp.event("hem panel notifications"))
+hl.bind("SUPER + SHIFT + N", hl.dsp.event("hem dnd toggle"))
 
 -- only listens; the keys keep working as always
 for _, key in ipairs({ "Caps_Lock", "Num_Lock", "Scroll_Lock" }) do
@@ -102,14 +116,15 @@ applies it.
 
 | File | For |
 |---|---|
-| `hem.toml` | what everything shares: fonts, size, your names for monitors and languages |
+| `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles |
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
-| `panels.toml` | what is in the calendar, sound and updates panels |
+| `panels.toml` | what is in the panels |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
+| `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
 | `power.toml` | the power menu: its style, place, buttons, commands and keys |
-| `controls.toml` | steps and limits of volume and brightness, where the power profile and the updates come from |
-| `theme.toml` | colours; made to be written by a theme tool |
+| `controls.toml` | steps and limits of volume and brightness, where the power profile and the updates come from, how warm the night light is |
+| `theme.toml` | colors; made to be written by a theme tool |
 
 ```toml
 #:schema /usr/share/hem/schema/popup.json
@@ -119,7 +134,8 @@ show_in_fullscreen = ["volume", "battery"]
 ```
 
 `position`, `orientation`, `distance` and `appear` mean the same in every file
-that has them. There are nine positions: the center, the four sides and the four corners.
+that has them. There are nine positions: the center, the four sides and the four corners;
+notifications have no use for the center, left and right.
 `orientation = "auto"` stands things up at the left and right sides and lays them down
 elsewhere; `"horizontal"` or `"vertical"` decides it yourself. `appear` is how it comes and
 goes: `"fade"`, `"slide"` from its edge, or `"grow"`. Hyprland does the moving, as fast as
@@ -127,9 +143,9 @@ its animations `layersIn`, `layersOut` and `fadeLayers` say.
 
 ### The bar
 
-`style` chooses `"pills"`, `"center"` or `"full"`, and each has its own section, so you can
-set up all of them and switch with one word. An inner list keeps items together: in the
-same pill, or without a line between them.
+`style` chooses `"pills"`, `"center"`, `"island"`, `"notch"` or `"full"`, and each has
+its own section, so you can set up all of them and switch with one word. An inner list
+keeps items together: in the same pill, or without a line between them.
 
 ```toml
 #:schema /usr/share/hem/schema/bar.json
@@ -154,20 +170,101 @@ An item that has nothing to show, such as updates when there are none, makes roo
 others. Any item can run a command on a click or when you scroll; `hem options bar` lists
 what they do now.
 
+The island and the notch grow to show the popup and the panels, and shrink back
+afterwards. Scrolling on the popup goes on changing what it shows, and a click puts it
+away. Over a fullscreen window, or next to an open panel, the popup is where
+`popup.toml` says; `popup = false` in their section keeps it there always.
+
 The tags are Hyprland's workspaces. If your Lua config has its own tags, let
 [`docs/desk.lua`](docs/desk.lua) tell hem about them; it also provides the layout.
 
+`hide = "always"` keeps the bar out of sight until the mouse is at its edge, and
+`hide = "windows"` does so only while the tag has windows. Either way the windows get its
+room. It also comes when you open a panel, and an island or a notch for the popup and new
+notifications.
+
+#### Your own items
+
+Give an item a section with any name, and put that name on the bar:
+
+```toml
+[pills]
+left = ["clock", "custom.vpn", "custom.notes"]
+
+[custom.vpn]
+icon = "vpn_key"
+command = "nmcli -g name,type connection show --active | grep vpn | cut -d: -f1"
+every = 30
+click = "nm-connection-editor"
+
+[custom.notes]                  # without a command it is a button
+icon = "edit_note"
+click = "obsidian"
+```
+
+The last line the command prints is the text, and when it prints nothing the item goes away.
+A command that keeps running can print a new line whenever something changes, which costs
+less than `every`. `hem refresh vpn` runs it again right away, from a key bind or a script.
+
+A line can also set the icon and the color:
+
+```json
+{ "text": "72°", "icon": "thermostat", "color": "warning" }
+```
+
+### Notifications
+
+Only one program can receive notifications, so stop the one you had, such as swaync or
+dunst. hem takes over by itself once it is gone.
+
+A click on a notification goes to what it is about and to the window of its program; a right
+click or the cross removes it. It stays while the mouse is on it. With an island or a notch
+the bar shows new ones; an urgent one, which stays until you close it, moves to the corner
+after a while.
+
+The list keeps them by program until you remove them or restart the computer. While a window
+is fullscreen, or with do not disturb, they go only there, except urgent ones.
+
+```toml
+#:schema /usr/share/hem/schema/notifications.json
+
+[sound]
+normal = "default"
+urgent = "~/Music/alarm.ogg"
+
+[apps]
+"Spotify" = "hide"
+"org.telegram.*" = "urgent"
+```
+
+`hem notifications list` prints the names that programs use.
+
 ### The panels
 
-Click the clock, the volume or the updates on the bar. Escape, or a click anywhere else,
-closes the panel. In the sound panel you can drag or scroll a level, click its icon to mute
-it, and click another device to use that one; the arrow keys and Enter work too. In the
-calendar, scrolling goes through the months and a click on the name of the month comes back.
+Click the clock, the volume, the updates, the bell or what plays on the bar; the
+battery, the network and Bluetooth open the quick settings. Escape, or a click anywhere
+else, closes the panel. In the sound panel you can drag or scroll a level, click its
+icon to mute it, and click another device to use that one; the arrow keys and Enter work
+too. In the calendar, scrolling goes through the months and a click on the name of the
+month comes back.
 
 A right click on a sound device or a program lets you rename, move and hide it. An empty
 name brings its own name back, and Escape leaves the name as it was. Hidden ones are left out
 of the panel and of `hem output next`; the button at the bottom of the panel shows them, to
 bring one back the same way. hem keeps all this in `sound.toml`.
+
+The quick settings show only what this computer has. The arrow on Wi-Fi and Bluetooth,
+or a right click, opens the networks or the devices: a click connects or disconnects,
+and a new network asks for its password. The brightness button unfolds a level for every
+monitor that `brightness.read` in `controls.toml` can read. If the power profile comes
+from a file, tell hem the profiles and how to change them:
+
+```toml
+[power_profile]
+file = "/run/powerprofile/last"
+profiles = ["battery", "balanced", "gaming"]
+set = "powerprofile set {profile}"
+```
 
 ### Mistakes
 
@@ -179,17 +276,19 @@ With the first line above, an editor that has a TOML language server such as
 
 ## Adding to it
 
+`src/shell.qml` lists what is in each folder.
+
 - **An option** is described once, in `src/schema`: its type, default, limits and
   explanation. Run `make examples` afterwards.
 - **A settings file** is a new schema and two lines in `src/config/Config.qml`.
 - **Something the popup shows for** is one block in `src/popup/Popup.qml`, and its name in
   `src/schema/popup.json`.
-- **Something new on screen** gets its look from `Glass`, `Label` and `Icon` in
+- **Something new on screen** gets its look from `Glass`, `Label`, `Icon` and the others in
   `src/common`, so it matches the rest and follows the theme.
 - **An item on the bar** is one file in `src/bar`, such as `ClockItem.qml` for `"clock"`, and
   its name and section in `src/schema/bar.json`.
-- **A panel** is one file in `src/panels`, a `ContentPanel` in `src/bar/BarWindow.qml` and its
-  name in `src/services/Commands.qml`.
+- **A panel** is one file in `src/panels`, and its name in `src/bar/PanelContents.qml` and
+  `src/services/Commands.qml`.
 - **Another compositor** only concerns `src/services/Compositor.qml`: nothing else in hem
   knows about Hyprland. The top of the file lists what the rest of hem uses.
 
@@ -197,4 +296,5 @@ With the first line above, an editor that has a TOML language server such as
 
 GPL-3.0-or-later. `src/config/toml.js` is [smol-toml](https://github.com/squirrelchat/smol-toml),
 BSD-3-Clause. The icons in `src/fonts` are Google's
-[Material Symbols](https://github.com/google/material-design-icons), Apache-2.0.
+[Material Symbols](https://github.com/google/material-design-icons), Apache-2.0. The sound
+in `src/sounds` was made for hem.

@@ -15,12 +15,17 @@ usage: hem start                            start the shell
        hem locks                            show a lock key that changed
        hem dnd on|off|toggle|status
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
-       hem silence on|off|toggle|status     stop all popups
+       hem silence on|off|toggle|status     stop all popups and notifications
        hem bar on|off|toggle|status
-       hem panel calendar|sound|updates     open or close it
+       hem panel quick|calendar|sound|media|updates|notifications
+                                            open or close it
+       hem media play|next|previous         for what plays
        hem tag next|previous|NUMBER [MONITOR]
        hem layout next|full [MONITOR]
+       hem refresh NAME                     run your own item on the bar again
+       hem tray                             list the programs in the tray
        hem updates check|install|list
+       hem notifications clear|close|list   close only takes them off the screen
        hem power [open|close]               the power menu
        hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]

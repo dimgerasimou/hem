@@ -17,6 +17,6 @@
 #blur = true
 
 [names]
-# Your own names for monitors and keyboard languages, as "found" = "shown". * stands for anything, ? for one character; the first match wins.
+# Your own names for monitors, keyboard languages, layouts and power profiles, as "found" = "shown". * stands for anything, ? for one character; the first match wins.
 #"*ULTRAGEAR*" = "LG"
 #"English (US)" = "English"

@@ -15,7 +15,8 @@ for schema in src/schema/*.json; do
 			end;
 		def table($k):
 			"", "[\($k)]", (if .description then comment else empty end),
-			(if .properties then .properties | to_entries[] | .key as $o | .value | option($o)
+			(if (.additionalProperties | type) == "object" and (.examples[0] | type) == "string" then "", "#[\($k).\(.examples[0])]", (.additionalProperties.properties | to_entries[] | .key as $o | .value | option($o))
+			 elif .properties then .properties | to_entries[] | .key as $o | .value | option($o)
 			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | toml)") end);
 		.definitions as $defs
 		| .properties |= walk(if type == "object" and has("$ref") then $defs[."$ref" | split("/") | last] + . else . end)

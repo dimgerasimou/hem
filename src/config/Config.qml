@@ -18,6 +18,7 @@ Singleton {
     readonly property var popup: popupFile.values
     readonly property var power: powerFile.values
     readonly property var panels: panelsFile.values
+    readonly property var notifications: notificationsFile.values
     readonly property var sound: soundFile.values
     readonly property var controls: controlsFile.values
 
@@ -27,14 +28,22 @@ Singleton {
         ConfigFile { id: barFile; name: "bar"; onRead: report.restart() },
         ConfigFile { id: panelsFile; name: "panels"; onRead: report.restart() },
         ConfigFile { id: soundFile; name: "sound"; onRead: report.restart() },
+        ConfigFile { id: notificationsFile; name: "notifications"; onRead: report.restart() },
         ConfigFile { id: popupFile; name: "popup"; onRead: report.restart() },
         ConfigFile { id: powerFile; name: "power"; onRead: report.restart() },
         ConfigFile { id: controlsFile; name: "controls"; onRead: report.restart() }
     ]
 
+    // the items on the bar, in no order
+    readonly property var barItems: [].concat(...["left", "center", "right", "items"]
+        .map(place => [].concat(...Array.from(bar[bar.style][place] ?? []))))
+    readonly property var customItems: barItems.filter(name => name.startsWith("custom.")).map(name => name.slice(7))
+
     // every mistake as "popup.toml, line 3: ..."
     readonly property var problems: [].concat(...Array.from(files, f => f.problems.map(p =>
-        `${f.name}.toml${p.line ? ", line " + p.line : ""}: ${p.message}`)))
+        `${f.name}.toml${p.line ? ", line " + p.line : ""}: ${p.message}`)),
+        customItems.filter(name => !bar.custom[name]).map(name =>
+            `bar.toml: "custom.${name}" needs a section [custom.${name}]`))
     property string _reported: ""
 
     // pixels, after "scale"

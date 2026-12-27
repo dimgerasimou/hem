@@ -9,9 +9,13 @@ import qs.config
 
 Item {
     id: strip
-    anchors.fill: parent
 
     required property var bar
+    readonly property real shift: bar.edgeFirst ? -bar.away.value : bar.away.value
+    x: bar.vertical ? shift : 0
+    y: bar.vertical ? 0 : shift
+    width: parent.width
+    height: parent.height
     readonly property int corners: bar.corners
     readonly property int thickness: bar.thickness
     readonly property int length: bar.length
@@ -22,37 +26,27 @@ Item {
     }
     readonly property Item edge: Item {
         parent: strip.bar.contentItem
-        x: strip.bar.position === "right" ? strip.corners : 0
-        y: strip.bar.position === "bottom" ? strip.corners : 0
+        x: strip.x + (strip.bar.position === "right" ? strip.corners : 0)
+        y: strip.y + (strip.bar.position === "bottom" ? strip.corners : 0)
         width: strip.bar.vertical ? strip.thickness : strip.length
         height: strip.bar.vertical ? strip.length : strip.thickness
     }
 
-    // a square next to the strip without the circle in it
-    component Corner: Region {
-        id: corner
-        property bool last
-        readonly property int along: last ? strip.length - strip.corners : 0
-        readonly property int across: ["top", "left"].includes(strip.bar.position) ? strip.thickness : 0
-        // the circle's own square is twice as big
-        readonly property int alongCircle: last ? strip.length - 2 * strip.corners : 0
-        readonly property int acrossCircle: across > 0 ? across : -strip.corners
-
-        x: strip.bar.vertical ? across : along
-        y: strip.bar.vertical ? along : across
-        width: strip.corners
-        height: strip.corners
-        Region {
-            intersection: Intersection.Subtract
-            shape: RegionShape.Ellipse
-            x: strip.bar.vertical ? corner.acrossCircle : corner.alongCircle
-            y: strip.bar.vertical ? corner.alongCircle : corner.acrossCircle
-            width: 2 * strip.corners
-            height: 2 * strip.corners
-        }
+    component Corner: BarCorner {
+        bar: strip.bar
+        size: strip.corners
+        across: strip.shift + (strip.bar.edgeFirst ? strip.thickness : 0)
     }
-    Corner { id: firstCorner }
-    Corner { id: lastCorner; last: true }
+    Corner {
+        id: firstCorner
+        along: 0
+        after: true
+    }
+    Corner {
+        id: lastCorner
+        along: strip.length - strip.corners
+        after: false
+    }
 
     Shape {
         anchors.centerIn: parent

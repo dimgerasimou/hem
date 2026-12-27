@@ -8,8 +8,8 @@
 # false turns the bar off for good. `hem bar off` does it until hem restarts.
 #enabled = true
 
-# pills are several rounded pieces, center is a single one in the middle, full goes from end to end. Each has its own section below.
-#style = "pills"    # or: center, full
+# pills are several rounded pieces, center is a single one in the middle, island is one that changes its shape to show the popup and the panels, notch is the same but grows out of the edge, full goes from end to end. Each has its own section below.
+#style = "pills"    # or: center, island, notch, full
 
 # Which edge it is at. At left and right it stands, and "left" in the sections below is its upper end.
 #position = "top"    # or: bottom, left, right
@@ -20,11 +20,17 @@
 # How things move. fluid stretches and settles like a drop, slide goes straight there, fade lets the chosen tag disappear here and appear there, none jumps.
 #animation = "fluid"    # or: slide, fade, none
 
+# Hides the bar until the mouse is at its edge of the screen, so windows get its room. windows hides it only while the tag that shows has windows. It also comes for its panels and, with an island or a notch, for the popup and new notifications.
+#hide = "never"    # or: windows, always
+
+# Seconds it stays once the mouse is gone.
+#hide_after = 0.5
+
 [pills]
 # For style = "pills".
 
 # What is at the left, the center and the right. An inner [ ] puts items in the same pill.
-#left = ["clock", "layout", "tray"]
+#left = ["clock", "layout", "media", "tray"]
 #center = ["tags"]
 #right = ["updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
 
@@ -53,7 +59,7 @@
 # For style = "center".
 
 # What is in it, from left to right. There is a line between items, but not inside an inner [ ].
-#items = ["clock", "tags", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]]
+#items = ["clock", "tags", "media", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]]
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 46
@@ -70,13 +76,74 @@
 # The line around it.
 #border = true
 
+[island]
+# For style = "island".
+
+# What is in it, from left to right. There is a line between items, but not inside an inner [ ].
+#items = ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery"]]
+
+# What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill.
+#left = ["updates"]
+#right = ["notifications"]
+
+# It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
+#popup = true
+
+# It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back.
+#notifications = true
+
+# Pixels from its edge inwards; what is in it grows along.
+#height = 44
+
+# Pixels between it and the pills.
+#gap = 10
+
+# Pixels from its edge of the screen.
+#distance = 14
+
+# Percent; 0 is square corners, 100 is round ends.
+#roundness = 100
+
+# Of the background, from 0 to 1; -1 is what theme.toml says.
+#opacity = -1
+
+# The line around it.
+#border = true
+
+[notch]
+# For style = "notch".
+
+# What is in it, from left to right. There is a line between items, but not inside an inner [ ].
+#items = ["tags", "clock", "media", ["updates", "volume", "network", "bluetooth", "battery", "notifications"]]
+
+# It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
+#popup = true
+
+# It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back.
+#notifications = true
+
+# Pixels from its edge inwards; what is in it grows along.
+#height = 42
+
+# Size of the round corners where it meets the edge of the screen; 0 is none.
+#corners = 18
+
+# Percent; 0 is square corners, 100 is round ends.
+#roundness = 100
+
+# Of the background, from 0 to 1; -1 is what theme.toml says.
+#opacity = -1
+
+# The line around it.
+#border = false
+
 [full]
 # For style = "full".
 
 # What is at the left, the center and the right. Items in an inner [ ] are closer together.
 #left = ["layout", "tags", "window"]
 #center = ["clock"]
-#right = ["tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+#right = ["media", "tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 40
@@ -107,6 +174,9 @@
 
 [layout]
 # How the windows are arranged.
+
+# When it shows the name of the layout; hover is while the mouse is on it.
+#text = "never"    # or: always, hover
 #click = "hem layout next {monitor}"
 #right_click = "hem layout full {monitor}"
 
@@ -116,6 +186,9 @@
 
 # false hides tags without windows.
 #show_empty = true
+
+# What to write instead of the numbers, from the first tag on; a character or two.
+#labels = []
 #scroll_up = "hem tag previous {monitor}"
 #scroll_down = "hem tag next {monitor}"
 
@@ -125,11 +198,50 @@
 # Longest it gets, in pixels.
 #width = 360
 
+[media]
+# What plays music or video. Shows only when a program has something to play.
+
+# When it shows the title; hover is while the mouse is on it.
+#text = "always"    # or: hover, never
+
+# Longest the title gets, in pixels.
+#width = 180
+
+# The picture of what plays.
+#picture = true
+
+# The little bars after the title, which lie flat while it is paused.
+#bars = true
+
+# What it does while nothing plays: small is only the picture.
+#paused = "show"    # or: small, hide
+
+# Seconds it waits before that, so it stays as it is between two songs.
+#paused_after = 2
+
+# The bars move while something plays. That draws the screen all the time, which costs battery.
+#moving_bars = false
+#click = "hem panel media {monitor}"
+#right_click = "hem media next"
+#middle_click = "hem media play"
+
 [tray]
 # Icons of running programs. A right click opens their menu.
 
+# Programs to leave out, such as "steam"; * stands for anything. `hem tray` lists their names.
+#hide = []
+
+# Of the icons, in pixels on a pill 42 pixels high.
+#size = 20
+
 [updates]
 # Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.
+
+# How many there are.
+#count = true
+
+# It shows from this many on.
+#least = 1
 #click = "hem panel updates {monitor}"
 #middle_click = "hem updates check"
 
@@ -156,23 +268,70 @@
 
 # When it shows the name of the network; hover is while the mouse is on it.
 #text = "hover"    # or: always, never
-#click = "kitty nmtui"
+#click = "hem panel quick {monitor}"
+#right_click = "kitty nmtui"
 
 [bluetooth]
 
 # When it shows what is connected; hover is while the mouse is on it.
 #text = "hover"    # or: always, never
 
+# When it is there: always, while Bluetooth is on, or while something is connected.
+#show = "always"    # or: on, connected
+#click = "hem panel quick {monitor}"
+
 [battery]
 
-# The number in the battery.
+# The battery itself; false leaves only the number.
+#icon = true
+
+# The number.
 #percent = true
 
+# false writes the number beside the battery.
+#percent_inside = true
+
+# What shows while the charger is in: a bolt and the rest, only the bolt, or no bolt.
+#charging = "all"    # or: bolt, battery
+
+# Percent from which all of it goes away while the charger is in, such as 80; 0 is never.
+#hide_from = 0
+
+# When it shows the hours and minutes until it is empty or full; hover is while the mouse is on it.
+#time = "never"    # or: always, hover
+#click = "hem panel quick {monitor}"
+
 [theme]
-# A sun or a moon, after the colours in theme.toml.
+# A sun or a moon, after the colors in theme.toml.
 #click = "loom mode toggle"
 #right_click = "loom theme"
 
 [notifications]
-#click = "swaync-client -t -sw"
-#right_click = "swaync-client -d -sw"
+
+# unseen is only while there are new ones, or with do not disturb.
+#show = "always"    # or: unseen
+
+# How many are new.
+#count = true
+#click = "hem panel notifications {monitor}"
+#right_click = "hem dnd toggle"
+
+[custom]
+# Items of your own. [custom.vpn] is "custom.vpn" in the lists above; use any name.
+
+#[custom.vpn]
+
+# A name from fonts.google.com/icons, or a character from a Nerd Font.
+#icon = ""
+
+# Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { "text": "on", "icon": "vpn_key", "color": "good" }; a color is good, warning, error, accent or such as "#ff8800". Without a command it is only a button.
+#command = ""
+
+# Seconds until it runs again; 0 is never. `hem refresh vpn` runs it right away.
+#every = 0
+
+# When it shows the text; hover is while the mouse is on it.
+#text = "always"    # or: hover, never
+
+# Longest the text gets, in pixels.
+#width = 240

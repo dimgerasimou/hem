@@ -15,7 +15,7 @@ Item {
 
     readonly property var bar: side.bar
     readonly property var names: typeof modelData === "string" ? [modelData] : Array.from(modelData)
-    readonly property bool inPill: bar.style === "pills"
+    readonly property bool inPill: side.pills
 
     // It comes and goes with its items: 0 is gone, 1 is there.
     readonly property real presence: Math.min(1, inner / bar.itemSize)
@@ -62,11 +62,11 @@ Item {
         Repeater {
             model: group.names
             Loader {
-                id: loader
                 required property string modelData
                 visible: item?.present ?? false
-                // "clock" is ClockItem.qml
-                Component.onCompleted: setSource(modelData[0].toUpperCase() + modelData.slice(1) + "Item.qml",
+                // "clock" is ClockItem.qml, "custom.vpn" is CustomItem.qml
+                readonly property string kind: modelData.split(".")[0]
+                Component.onCompleted: setSource(kind[0].toUpperCase() + kind.slice(1) + "Item.qml",
                     { bar: group.bar, name: modelData })
             }
         }

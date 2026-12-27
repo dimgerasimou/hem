@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notifications.toml",
+  "description": "The notifications: those that just came, and which programs may send them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "false leaves them to another program, such as swaync, once hem restarts."
+    },
+    "position": {
+      "type": "string",
+      "enum": [
+        "top",
+        "bottom",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "default": "top-right",
+      "description": "Where new ones show, unless the bar is an island or a notch that shows them itself; see bar.toml."
+    },
+    "distance": {
+      "type": "integer",
+      "default": 20,
+      "minimum": 0,
+      "description": "Pixels from the edges it is at."
+    },
+    "appear": {
+      "type": "string",
+      "enum": [
+        "fade",
+        "slide",
+        "grow"
+      ],
+      "default": "slide",
+      "description": "How they come and go there; slide is from the side."
+    },
+    "monitor": {
+      "type": "string",
+      "default": "active",
+      "description": "\"active\" is the monitor you are using. \"all\", or a name such as \"DP-1\" or part of the model, also work."
+    },
+    "width": {
+      "type": "integer",
+      "default": 400,
+      "minimum": 250,
+      "maximum": 840,
+      "description": "Pixels."
+    },
+    "most": {
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 5,
+      "description": "How many show at once; the others wait in the list."
+    },
+    "quiet_in_fullscreen": {
+      "type": "boolean",
+      "default": true,
+      "description": "While the window you are using is fullscreen, such as a game or a film, only urgent ones show. The others go to the list."
+    },
+    "timeout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Seconds that new ones stay, unless their program says it itself. 0 is until you close them. They wait while the mouse is on them.",
+      "properties": {
+        "low": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0
+        },
+        "normal": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0
+        },
+        "urgent": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0
+        }
+      }
+    },
+    "sound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "volume": {
+          "type": "integer",
+          "default": 60,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "In percent of the volume of the computer."
+        },
+        "low": {
+          "type": "string",
+          "default": "none",
+          "description": "For each urgency: \"default\" is the sound that comes with hem, \"none\" is silent, and anything else is a file of your own, such as \"~/Music/ding.ogg\"."
+        },
+        "normal": {
+          "type": "string",
+          "default": "none"
+        },
+        "urgent": {
+          "type": "string",
+          "default": "default"
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "hide",
+          "list",
+          "silent",
+          "sound",
+          "urgent"
+        ]
+      },
+      "default": {},
+      "examples": [
+        {
+          "Spotify": "hide",
+          "org.telegram.*": "sound"
+        }
+      ],
+      "description": "What is different for a program. hide: never shows; list: only in the list; silent: never a sound; sound: always a sound, hem's own if its urgency has none; urgent: as if it were urgent. The names are those that notifications have on them; * stands for anything."
+    }
+  }
+}

@@ -4,7 +4,9 @@
 
 import QtQuick
 import QtQml.Models
+import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import qs.common
 import qs.config
 
@@ -21,7 +23,7 @@ BarPanel {
         toggle(button);
     }
 
-    wanted: Qt.size(Math.max(Config.px(180), Math.min(Config.px(420), entries.implicitWidth)) + 2 * edge,
+    wanted: Qt.size(Math.max(Config.px(180), Math.min(Config.px(420), entries.widest)) + 2 * edge,
         entries.height + 2 * edge)
 
     QsMenuOpener {
@@ -45,6 +47,7 @@ BarPanel {
 
     Column {
         id: entries
+        readonly property real widest: Math.max(...Array.from(children, c => c.implicitWidth))
         x: window.edge
         y: window.edge
         width: window.wanted.width - 2 * window.edge
@@ -124,12 +127,19 @@ BarPanel {
             name: entry.symbol
             font.pixelSize: Config.px(18)
         }
-        Image {
+        IconImage {
             x: Config.px(10)
             anchors.verticalCenter: parent.verticalCenter
             visible: entry.symbol === "" && entry.picture !== ""
             source: entry.picture
-            sourceSize: Qt.size(Config.px(18), Config.px(18))
+            implicitSize: Config.px(18)
+            // one that is only a shape gets the colour of the text
+            layer.enabled: entry.picture.includes("symbolic")
+            layer.effect: MultiEffect {
+                brightness: 1
+                colorization: 1
+                colorizationColor: Config.theme.text
+            }
         }
         Label {
             id: label

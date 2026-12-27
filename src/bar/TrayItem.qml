@@ -7,9 +7,10 @@ import qs.config
 BarItem {
     id: item
 
-    readonly property var programs: SystemTray.items.values.filter(p => p.status !== Status.Passive)
+    readonly property var programs: SystemTray.items.values.filter(p => p.status !== Status.Passive
+        && !options.hide.some(name => Config.matches(name, p.id) || Config.matches(name, p.title)))
     shown: programs.length > 0
-    compact: true
+    ends: 0
     spacing: 0
 
     Repeater {
@@ -18,8 +19,8 @@ BarItem {
             id: program
             required property SystemTrayItem modelData
 
-            width: item.bar.unit(30)
-            height: item.bar.unit(30)
+            width: item.bar.unit(Math.max(30, item.options.size + 10))
+            height: Math.min(width, item.bar.itemSize)
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             onClicked: event => {
@@ -41,7 +42,7 @@ BarItem {
             }
             IconImage {
                 anchors.centerIn: parent
-                implicitSize: item.bar.unit(20)
+                implicitSize: item.bar.unit(item.options.size)
                 source: program.modelData.icon
                 scale: program.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: 140 } }

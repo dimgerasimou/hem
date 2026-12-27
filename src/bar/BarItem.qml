@@ -15,13 +15,12 @@ Item {
     default property alias content: grid.data
 
     property bool shown: true
-    property bool compact: false                    // no room at its ends
     property alias spacing: grid.spacing
-    readonly property var options: Config.bar[name]
+    property var options: Config.bar[name]
     readonly property bool hovered: mouse.containsMouse
     readonly property bool clickable: ["click", "right_click", "middle_click"].some(c => options[c])
 
-    readonly property bool opened: bar.panel?.button === item
+    readonly property bool opened: bar.opening?.button === item
 
     Component.onCompleted: bar.items[name] = item
     Component.onDestruction: {
@@ -30,7 +29,7 @@ Item {
     }
 
     readonly property bool present: extent.value > 0.5
-    readonly property int ends: compact ? 0 : bar.unit(9)
+    property int ends: bar.unit(9)                  // the room at both
     readonly property int wanted: Math.max(bar.itemSize, Math.ceil(bar.vertical ? grid.height : grid.width) + 2 * ends)
 
     width: bar.vertical ? bar.itemSize : extent.value

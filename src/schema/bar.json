@@ -7,7 +7,10 @@
   "definitions": {
     "item": {
       "type": "string",
-      "enum": ["clock", "layout", "tags", "window", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"]
+      "anyOf": [
+        { "type": "string", "enum": ["clock", "layout", "tags", "window", "media", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
+        { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
+      ]
     },
     "items": {
       "type": "array",
@@ -51,9 +54,9 @@
     },
     "style": {
       "type": "string",
-      "enum": ["pills", "center", "full"],
+      "enum": ["pills", "center", "island", "notch", "full"],
       "default": "pills",
-      "description": "pills are several rounded pieces, center is a single one in the middle, full goes from end to end. Each has its own section below."
+      "description": "pills are several rounded pieces, center is a single one in the middle, island is one that changes its shape to show the popup and the panels, notch is the same but grows out of the edge, full goes from end to end. Each has its own section below."
     },
     "position": {
       "type": "string",
@@ -72,6 +75,18 @@
       "default": "fluid",
       "description": "How things move. fluid stretches and settles like a drop, slide goes straight there, fade lets the chosen tag disappear here and appear there, none jumps."
     },
+    "hide": {
+      "type": "string",
+      "enum": ["never", "windows", "always"],
+      "default": "never",
+      "description": "Hides the bar until the mouse is at its edge of the screen, so windows get its room. windows hides it only while the tag that shows has windows. It also comes for its panels and, with an island or a notch, for the popup and new notifications."
+    },
+    "hide_after": {
+      "type": "number",
+      "default": 0.5,
+      "minimum": 0,
+      "description": "Seconds it stays once the mouse is gone."
+    },
     "pills": {
       "type": "object",
       "additionalProperties": false,
@@ -79,7 +94,7 @@
       "properties": {
         "left": {
           "$ref": "#/definitions/items",
-          "default": ["clock", "layout", "tray"],
+          "default": ["clock", "layout", "media", "tray"],
           "description": "What is at the left, the center and the right. An inner [ ] puts items in the same pill."
         },
         "center": { "$ref": "#/definitions/items", "default": ["tags"] },
@@ -119,7 +134,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["clock", "tags", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
+          "default": ["clock", "tags", "media", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "height": { "$ref": "#/definitions/height", "default": 46 },
@@ -137,6 +152,87 @@
         }
       }
     },
+    "island": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For style = \"island\".",
+      "properties": {
+        "items": {
+          "$ref": "#/definitions/items",
+          "default": ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery"]],
+          "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
+        },
+        "left": {
+          "$ref": "#/definitions/items",
+          "default": ["updates"],
+          "description": "What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill."
+        },
+        "right": { "$ref": "#/definitions/items", "default": ["notifications"] },
+        "popup": {
+          "type": "boolean",
+          "default": true,
+          "description": "It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says."
+        },
+        "notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back."
+        },
+        "height": { "$ref": "#/definitions/height", "default": 44 },
+        "gap": {
+          "$ref": "#/definitions/gap",
+          "default": 10,
+          "description": "Pixels between it and the pills."
+        },
+        "distance": {
+          "$ref": "#/definitions/gap",
+          "default": 14,
+          "description": "Pixels from its edge of the screen."
+        },
+        "roundness": { "$ref": "#/definitions/roundness" },
+        "opacity": { "$ref": "#/definitions/opacity" },
+        "border": {
+          "type": "boolean",
+          "default": true,
+          "description": "The line around it."
+        }
+      }
+    },
+    "notch": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For style = \"notch\".",
+      "properties": {
+        "items": {
+          "$ref": "#/definitions/items",
+          "default": ["tags", "clock", "media", ["updates", "volume", "network", "bluetooth", "battery", "notifications"]],
+          "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
+        },
+        "popup": {
+          "type": "boolean",
+          "default": true,
+          "description": "It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says."
+        },
+        "notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back."
+        },
+        "height": { "$ref": "#/definitions/height", "default": 42 },
+        "corners": {
+          "$ref": "#/definitions/gap",
+          "default": 18,
+          "description": "Size of the round corners where it meets the edge of the screen; 0 is none."
+        },
+        "roundness": { "$ref": "#/definitions/roundness" },
+        "opacity": { "$ref": "#/definitions/opacity" },
+        "border": {
+          "type": "boolean",
+          "default": false,
+          "description": "The line around it."
+        }
+      }
+    },
     "full": {
       "type": "object",
       "additionalProperties": false,
@@ -150,7 +246,7 @@
         "center": { "$ref": "#/definitions/items", "default": ["clock"] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+          "default": ["media", "tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
         },
         "height": { "$ref": "#/definitions/height", "default": 40 },
         "gap": {
@@ -202,6 +298,11 @@
       "additionalProperties": false,
       "description": "How the windows are arranged.",
       "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "never",
+          "description": "When it shows the name of the layout; hover is while the mouse is on it."
+        },
         "click": { "$ref": "#/definitions/command", "default": "hem layout next {monitor}" },
         "right_click": { "$ref": "#/definitions/command", "default": "hem layout full {monitor}" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
@@ -223,6 +324,12 @@
           "type": "boolean",
           "default": true,
           "description": "false hides tags without windows."
+        },
+        "labels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "What to write instead of the numbers, from the first tag on; a character or two."
         },
         "scroll_up": { "$ref": "#/definitions/command", "default": "hem tag previous {monitor}" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "hem tag next {monitor}" }
@@ -247,17 +354,93 @@
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }
       }
     },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What plays music or video. Shows only when a program has something to play.",
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "always",
+          "description": "When it shows the title; hover is while the mouse is on it."
+        },
+        "width": {
+          "type": "integer",
+          "default": 180,
+          "minimum": 20,
+          "maximum": 3000,
+          "description": "Longest the title gets, in pixels."
+        },
+        "picture": {
+          "type": "boolean",
+          "default": true,
+          "description": "The picture of what plays."
+        },
+        "bars": {
+          "type": "boolean",
+          "default": true,
+          "description": "The little bars after the title, which lie flat while it is paused."
+        },
+        "paused": {
+          "type": "string",
+          "enum": ["show", "small", "hide"],
+          "default": "show",
+          "description": "What it does while nothing plays: small is only the picture."
+        },
+        "paused_after": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "Seconds it waits before that, so it stays as it is between two songs."
+        },
+        "moving_bars": {
+          "type": "boolean",
+          "default": false,
+          "description": "The bars move while something plays. That draws the screen all the time, which costs battery."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel media {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem media next" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "hem media play" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
     "tray": {
       "type": "object",
       "additionalProperties": false,
       "description": "Icons of running programs. A right click opens their menu.",
-      "properties": {}
+      "properties": {
+        "hide": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Programs to leave out, such as \"steam\"; * stands for anything. `hem tray` lists their names."
+        },
+        "size": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 8,
+          "maximum": 100,
+          "description": "Of the icons, in pixels on a pill 42 pixels high."
+        }
+      }
     },
     "updates": {
       "type": "object",
       "additionalProperties": false,
       "description": "Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.",
       "properties": {
+        "count": {
+          "type": "boolean",
+          "default": true,
+          "description": "How many there are."
+        },
+        "least": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "description": "It shows from this many on."
+        },
         "click": { "$ref": "#/definitions/command", "default": "hem panel updates {monitor}" },
         "right_click": { "$ref": "#/definitions/command", "default": "" },
         "middle_click": { "$ref": "#/definitions/command", "default": "hem updates check" },
@@ -314,8 +497,8 @@
           "default": "hover",
           "description": "When it shows the name of the network; hover is while the mouse is on it."
         },
-        "click": { "$ref": "#/definitions/command", "default": "kitty nmtui" },
-        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel quick {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "kitty nmtui" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }
@@ -330,7 +513,13 @@
           "default": "hover",
           "description": "When it shows what is connected; hover is while the mouse is on it."
         },
-        "click": { "$ref": "#/definitions/command", "default": "" },
+        "show": {
+          "type": "string",
+          "enum": ["always", "on", "connected"],
+          "default": "always",
+          "description": "When it is there: always, while Bluetooth is on, or while something is connected."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel quick {monitor}" },
         "right_click": { "$ref": "#/definitions/command", "default": "" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
@@ -341,12 +530,40 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "icon": {
+          "type": "boolean",
+          "default": true,
+          "description": "The battery itself; false leaves only the number."
+        },
         "percent": {
           "type": "boolean",
           "default": true,
-          "description": "The number in the battery."
+          "description": "The number."
         },
-        "click": { "$ref": "#/definitions/command", "default": "" },
+        "percent_inside": {
+          "type": "boolean",
+          "default": true,
+          "description": "false writes the number beside the battery."
+        },
+        "charging": {
+          "type": "string",
+          "enum": ["all", "bolt", "battery"],
+          "default": "all",
+          "description": "What shows while the charger is in: a bolt and the rest, only the bolt, or no bolt."
+        },
+        "hide_from": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent from which all of it goes away while the charger is in, such as 80; 0 is never."
+        },
+        "time": {
+          "$ref": "#/definitions/text",
+          "default": "never",
+          "description": "When it shows the hours and minutes until it is empty or full; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel quick {monitor}" },
         "right_click": { "$ref": "#/definitions/command", "default": "" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
@@ -356,7 +573,7 @@
     "theme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A sun or a moon, after the colours in theme.toml.",
+      "description": "A sun or a moon, after the colors in theme.toml.",
       "properties": {
         "click": { "$ref": "#/definitions/command", "default": "loom mode toggle" },
         "right_click": { "$ref": "#/definitions/command", "default": "loom theme" },
@@ -369,11 +586,67 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "click": { "$ref": "#/definitions/command", "default": "swaync-client -t -sw" },
-        "right_click": { "$ref": "#/definitions/command", "default": "swaync-client -d -sw" },
+        "show": {
+          "type": "string",
+          "enum": ["always", "unseen"],
+          "default": "always",
+          "description": "unseen is only while there are new ones, or with do not disturb."
+        },
+        "count": {
+          "type": "boolean",
+          "default": true,
+          "description": "How many are new."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel notifications {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem dnd toggle" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "custom": {
+      "type": "object",
+      "default": {},
+      "description": "Items of your own. [custom.vpn] is \"custom.vpn\" in the lists above; use any name.",
+      "examples": ["vpn"],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "icon": {
+            "type": "string",
+            "default": "",
+            "description": "A name from fonts.google.com/icons, or a character from a Nerd Font."
+          },
+          "command": {
+            "type": "string",
+            "default": "",
+            "description": "Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { \"text\": \"on\", \"icon\": \"vpn_key\", \"color\": \"good\" }; a color is good, warning, error, accent or such as \"#ff8800\". Without a command it is only a button."
+          },
+          "every": {
+            "type": "number",
+            "default": 0,
+            "minimum": 0,
+            "description": "Seconds until it runs again; 0 is never. `hem refresh vpn` runs it right away."
+          },
+          "text": {
+            "$ref": "#/definitions/text",
+            "default": "always",
+            "description": "When it shows the text; hover is while the mouse is on it."
+          },
+          "width": {
+            "type": "integer",
+            "default": 240,
+            "minimum": 20,
+            "maximum": 3000,
+            "description": "Longest the text gets, in pixels."
+          },
+          "click": { "$ref": "#/definitions/command", "default": "" },
+          "right_click": { "$ref": "#/definitions/command", "default": "" },
+          "middle_click": { "$ref": "#/definitions/command", "default": "" },
+          "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+          "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+        }
       }
     }
   }

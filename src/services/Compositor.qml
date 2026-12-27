@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
@@ -26,6 +27,21 @@ Singleton {
     // workspaces when the compositor has no tags; layout may be "".
     readonly property var desks: _desks ?? _workspaces()
 
+    // Warmer colours for the evening, from hyprsunset. It doesn't tell when it
+    // changes, so ask before showing it.
+    property bool hasNightLight: false
+    property bool nightLight: false
+
+    function readNightLight() {
+        sunset.running = true;
+    }
+
+    function setNightLight(on) {
+        nightLight = on;
+        Quickshell.execDetached(["hyprctl", "hyprsunset",
+            ...(on ? ["temperature", String(Config.controls.night_light.temperature)] : ["identity"])]);
+    }
+
     // a key bind sent hem a command, such as "volume up"
     signal command(line: string)
 
@@ -40,6 +56,17 @@ Singleton {
     // the session.
     function run(command) {
         Hyprland.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(command)})`);
+    }
+
+    // goes to a window of a program, known by any of these names
+    function focusApp(names) {
+        const short = name => name.toLowerCase().split(".").pop();
+        const window = Hyprland.toplevels.values.find(w => {
+            const app = w.wayland?.appId ?? w.lastIpcObject.class ?? "";
+            return app !== "" && names.some(n => n.toLowerCase() === app.toLowerCase() || short(n) === short(app));
+        });
+        if (window)
+            Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${window.address}" })`);
     }
 
     function showTag(monitor, number) {
@@ -88,6 +115,18 @@ Singleton {
                     + `animation = "${style}", ignore_alpha = 0.01 })`;
             });
             root._eval(lua.join("; "));
+        }
+    }
+
+    Process {
+        id: sunset
+        command: ["sh", "-c", "hyprctl hyprsunset identity get && hyprctl hyprsunset temperature"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [off, temperature] = text.trim().split("\n");
+                root.hasNightLight = parseInt(temperature) > 0;
+                root.nightLight = root.hasNightLight && off !== "true" && parseInt(temperature) < 6000;
+            }
         }
     }
 

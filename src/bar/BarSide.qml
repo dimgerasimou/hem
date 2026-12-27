@@ -9,11 +9,13 @@ Item {
     required property var bar
     required property var entries       // of the settings: names, or lists of names
     required property real along        // where it begins
-    property bool joined: false         // all in one pill, with lines in between
+    property bool joined: false         // all in one piece, with lines in between
+    property bool pills: bar.style === "pills"      // a pill for every group
+    property bool background: joined
 
-    readonly property real length: Math.max(0, row.length + (joined ? 2 * bar.padding : 0))
+    readonly property real length: row.length + (joined ? Math.min(row.length, 2 * bar.padding) : 0)
     readonly property real gap: joined ? bar.unit(11) : bar.look.gap ?? 0
-    readonly property var regions: joined ? [pill.region] : bar.style === "pills" ? groups.map(g => g.region) : []
+    readonly property var regions: background ? [pill.region] : pills ? groups.map(g => g.region) : []
 
     property var groups: []
     readonly property int first: groups.findIndex(g => g.presence > 0)
@@ -26,7 +28,7 @@ Item {
     BarPill {
         id: pill
         bar: root.bar
-        visible: root.joined && row.length > 0
+        visible: root.background && row.length > 0
         anchors.fill: parent
         offsetX: root.x
         offsetY: root.y
