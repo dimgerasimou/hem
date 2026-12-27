@@ -1,0 +1,45 @@
+#:schema /usr/share/hem/schema/launcher.json
+
+# ~/.config/hem/launcher.toml
+# The launcher, opened with `hem launcher`.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Where it opens: from the bar, or in a window of its own. auto is inside the island or notch, and in the center with other bars.
+#position = "auto"    # or: bar, center, top, bottom
+
+# How the programs look.
+#style = "list"    # or: grid
+
+# In pixels.
+#width = 540
+
+# How many lines of a list show at once. A grid is as high as that.
+#rows = 8
+
+# Programs next to each other in the grid.
+#columns = 5
+
+# How the choice moves, as in power.toml.
+#animation = "fluid"    # or: slide, fade, none
+
+# What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc.
+#sections = ["apps", "clipboard", "symbols", "calculator"]
+
+# Puts what you often choose first.
+#learn = true
+
+# Finds the buttons of the power menu too.
+#power = true
+
+# Programs to leave out, by name, such as ["Avahi *"].
+#hide = []
+
+# Runs the programs that need a terminal.
+#terminal = "kitty"
+
+# signs are arrows, math, Greek, currencies and so on. nerd_font has the icons of Nerd Fonts, which you need to have.
+#symbols = ["emoji", "signs"]
+
+[commands]
+# Your own entries, found along with the programs. The icon is any name from fonts.google.com/icons.
+#"Pick a wallpaper" = { command = "loom wallpaper", icon = "wallpaper" }

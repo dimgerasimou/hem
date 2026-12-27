@@ -15,6 +15,11 @@ Scope {
     readonly property var screens: !Config.bar.enabled ? [] : Quickshell.screens.filter(s =>
         Config.bar.monitor === "all" || Monitors.matches(s, Config.bar.monitor))
 
+    // true if panels can open from it on that monitor
+    function isOn(monitor) {
+        return Commands.bar.on && screens.some(s => s.name === monitor);
+    }
+
     function showsPopup(screen) {
         return island && Config.bar[Config.bar.style].popup && Commands.bar.on && screens.includes(screen);
     }

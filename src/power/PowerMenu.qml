@@ -23,8 +23,7 @@ Scope {
     readonly property bool still: !moved || Config.power.animation === "none"
     readonly property bool fluid: Config.power.animation === "fluid"
     readonly property bool fades: Config.power.animation === "fade"
-    readonly property var names: ({ lock: "Lock", logout: "Log out", suspend: "Suspend",
-        hibernate: "Hibernate", reboot: "Reboot", shutdown: "Shut down" })
+    readonly property var names: PowerNames.all
 
     readonly property string entrance: Config.power.style === "dock" ? Placement.entrance(Config.power) : "fade"
     onEntranceChanged: {

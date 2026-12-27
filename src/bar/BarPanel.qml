@@ -18,6 +18,8 @@ PanelWindow {
     default property alias content: inside.data
     required property size wanted       // of what is in it
 
+    property int longest: Config.px(480)
+
     function toggle(at) {
         if (!open || button !== at) {
             const middle = at?.mapToItem(null, at.width / 2, at.height / 2) ?? Qt.point(bar.width / 2, bar.height / 2);
@@ -52,7 +54,7 @@ PanelWindow {
         right: beside
         bottom: beside
     }
-    implicitWidth: Config.px(480)
+    implicitWidth: longest
     implicitHeight: Math.min(Config.px(800), bar.screen.height - (bar.vertical ? 0 : bar.room))
     color: "transparent"
     mask: Region { item: card }

@@ -17,6 +17,7 @@ Singleton {
     readonly property var bar: barFile.values
     readonly property var popup: popupFile.values
     readonly property var power: powerFile.values
+    readonly property var launcher: launcherFile.values
     readonly property var panels: panelsFile.values
     readonly property var notifications: notificationsFile.values
     readonly property var sound: soundFile.values
@@ -26,6 +27,7 @@ Singleton {
         ConfigFile { id: hemFile; name: "hem"; onRead: report.restart() },
         ConfigFile { id: themeFile; name: "theme"; onRead: report.restart() },
         ConfigFile { id: barFile; name: "bar"; onRead: report.restart() },
+        ConfigFile { id: launcherFile; name: "launcher"; onRead: report.restart() },
         ConfigFile { id: panelsFile; name: "panels"; onRead: report.restart() },
         ConfigFile { id: soundFile; name: "sound"; onRead: report.restart() },
         ConfigFile { id: notificationsFile; name: "notifications"; onRead: report.restart() },

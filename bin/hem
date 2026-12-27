@@ -19,6 +19,8 @@ usage: hem start                            start the shell
        hem bar on|off|toggle|status
        hem panel quick|calendar|sound|media|updates|notifications
                                             open or close it
+       hem launcher [apps|clipboard|symbols|calculator]
+       hem menu [-p TEXT]                   choose one of the lines from a script
        hem media play|next|previous         for what plays
        hem tag next|previous|NUMBER [MONITOR]
        hem layout next|full [MONITOR]
@@ -47,6 +49,22 @@ options)
 	else
 		cat "$share"/examples/*.toml
 	fi
+	;;
+menu)
+	prompt=
+	[ "${2-}" != -p ] || prompt=${3-}
+	folder=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/hem-menu.XXXXXX")
+	trap 'rm -rf "$folder"; kill $! 2>/dev/null' EXIT
+	trap 'exit 1' HUP INT TERM
+	cat >"$folder/lines"
+	mkfifo "$folder/answer"
+	if ! quickshell ipc -p "$share" call hem menu "$folder" "$prompt" >/dev/null 2>&1; then
+		echo "hem isn't running (hem start)" >&2
+		exit 1
+	fi
+	cat "$folder/answer" >"$folder/chosen" &
+	wait $!
+	grep . "$folder/chosen"
 	;;
 *)
 	if ! answer=$(quickshell ipc -p "$share" call hem run "$*" 2>&1); then

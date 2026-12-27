@@ -14,6 +14,8 @@ Singleton {
 
     signal popup(content: var)
     signal power(what: string)
+    signal launcher(section: string)
+    signal menu(folder: string, prompt: string)
     signal panel(name: string, monitor: string)
     property string openPanel: ""
     // each with the items of the bar that it belongs to
@@ -23,7 +25,8 @@ Singleton {
         quick: ["battery", "network", "bluetooth"],
         media: ["media"],
         updates: ["updates"],
-        notifications: ["notifications"]
+        notifications: ["notifications"],
+        launcher: []
     })
 
     readonly property QtObject bar: QtObject {
@@ -45,6 +48,7 @@ Singleton {
         silence: words => root._switch(Silence, words),
         bar: words => root._switch(root.bar, words),
         panel: words => root._panel(words),
+        launcher: words => root._launcher(words[0]),
         tag: words => root._tag(words),
         layout: words => root._layout(words),
         media: words => root._media(words[0]),
@@ -125,6 +129,13 @@ Singleton {
         if (!(words[0] in panels))
             return `use ${Object.keys(panels).join(", ")}, then a monitor if it isn't the active one`;
         panel(words[0], words[1] ?? Monitors.active);
+    }
+
+    function _launcher(section = Config.launcher.sections[0]) {
+        const sections = Array.from(Config.launcher.sections);
+        if (!sections.includes(section))
+            return `use ${sections.join(", ")}; launcher.toml has the sections`;
+        launcher(section);
     }
 
     function _tag(words) {
@@ -216,6 +227,10 @@ Singleton {
         function run(line: string): string {
             const result = root.run(line);
             return result.error ? "error: " + result.error : result.answer ?? "";
+        }
+        // for bin/hem, which has put the lines in that folder
+        function menu(folder: string, prompt: string): void {
+            root.menu(folder, prompt);
         }
     }
 

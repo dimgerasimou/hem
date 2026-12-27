@@ -2,6 +2,7 @@
 // A panel in a window of its own, opened by `hem panel`.
 
 import QtQuick
+import qs.config
 import qs.services
 
 BarPanel {
@@ -9,6 +10,7 @@ BarPanel {
 
     required property string modelData  // its name
     wanted: contents.wanted
+    longest: Config.px(modelData === "launcher" ? 700 : 480)
 
     onOpenChanged: {
         if (open)

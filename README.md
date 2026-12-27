@@ -18,6 +18,9 @@ It is being built piece by piece. Done so far:
   profile, do not disturb, caffeine, and anything a script sends.
 - **Notifications**: they come out of the notch or the island, or show in a corner, with
   buttons, replies and login codes to copy; the bell opens the list.
+- **Launcher**: finds programs and what they can do, what you copied, emoji and symbols, and
+  works out sums; it opens from the notch or the island, or in the center. Scripts can use it
+  as a menu.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 
 ## Install
@@ -26,10 +29,12 @@ Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come 
 Brightness uses [shade](https://github.com/dimgerasimou/shade), or any command you set. The
 charger and battery use UPower, and the power profile comes from power-profiles-daemon or a
 file you name in `controls.toml`; the network uses NetworkManager and Bluetooth uses BlueZ.
-Updates come from `checkupdates` (`pacman-contrib`) and `paru`, or the commands you set
-there. The night light in the quick settings uses hyprsunset. Copying a login code uses
-`wl-copy` (wl-clipboard). Without one of them, only what belongs to it is missing. Mistakes
-in the settings are shown with `notify-send` (libnotify).
+In the launcher, the clipboard needs [cliphist](https://github.com/sentriz/cliphist) and
+the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
+(`pacman-contrib`) and `paru`, or the commands you set there. The night light in the quick
+settings uses hyprsunset. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
+what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
+(libnotify).
 
 ```sh
 sudo make install
@@ -53,6 +58,8 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
 | `hem panel quick`, `calendar`, `sound`, `media`, `updates` or `notifications`, then a monitor | opens or closes that panel |
+| `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
+| `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
 | `hem media play`, `next` or `previous` | for what plays; `play` also pauses |
@@ -91,6 +98,8 @@ hl.bind("XF86AudioPlay",         hl.dsp.event("hem media play"),       once)
 hl.bind("XF86AudioNext",         hl.dsp.event("hem media next"),       once)
 hl.bind("XF86AudioPrev",         hl.dsp.event("hem media previous"),   once)
 
+hl.bind("SUPER + A",         hl.dsp.event("hem launcher"))
+hl.bind("SUPER + C",         hl.dsp.event("hem launcher clipboard"))
 hl.bind("SUPER + SHIFT + Q", hl.dsp.event("hem power"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.event("hem panel sound"))
 hl.bind("SUPER + N",         hl.dsp.event("hem panel notifications"))
@@ -118,6 +127,7 @@ applies it.
 |---|---|
 | `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles |
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
+| `launcher.toml` | the launcher: where it opens, its style, sections and your own entries |
 | `panels.toml` | what is in the panels |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
@@ -266,6 +276,31 @@ profiles = ["battery", "balanced", "gaming"]
 set = "powerprofile set {profile}"
 ```
 
+### The launcher
+
+Type to find something; the letters may be apart, so `ffx` finds Firefox. The arrows,
+or Ctrl with J and K, move, Enter chooses and Escape closes. Tab goes to the next section:
+programs, clipboard, symbols, calculator. What you often choose comes first.
+
+Among the programs you also find what they can do, such as a new private window, and the
+buttons of the power menu; the ones that end the session ask first. A sum such as `12*12` or
+`20 usd to eur` shows its result there too, and Enter copies it. In the clipboard, Shift with
+Delete removes an entry. The button below the clipboard and the calculator clears all of it,
+and so does Ctrl, Shift and Delete, pressed twice. Add entries of your own in `launcher.toml`:
+
+```toml
+[commands]
+"Pick a wallpaper" = { command = "loom wallpaper", icon = "wallpaper" }
+```
+
+`hem menu` is the same launcher for a script. What follows a tab in a line shows at its right:
+
+```sh
+where=$(printf 'Home\t~\nDownloads\t~/Downloads\n' | hem menu -p "Go to") || exit
+```
+
+The whole line is printed. If you close it without choosing, it fails.
+
 ### Mistakes
 
 A mistake shows a notification with the file and line, and that option keeps its default.
@@ -289,6 +324,8 @@ With the first line above, an editor that has a TOML language server such as
   its name and section in `src/schema/bar.json`.
 - **A panel** is one file in `src/panels`, and its name in `src/bar/PanelContents.qml` and
   `src/services/Commands.qml`.
+- **A section of the launcher** is one file in `src/launcher`, such as `Clipboard.qml`, and its
+  name in `Launch.qml` and `src/schema/launcher.json`.
 - **Another compositor** only concerns `src/services/Compositor.qml`: nothing else in hem
   knows about Hyprland. The top of the file lists what the rest of hem uses.
 
@@ -297,4 +334,6 @@ With the first line above, an editor that has a TOML language server such as
 GPL-3.0-or-later. `src/config/toml.js` is [smol-toml](https://github.com/squirrelchat/smol-toml),
 BSD-3-Clause. The icons in `src/fonts` are Google's
 [Material Symbols](https://github.com/google/material-design-icons), Apache-2.0. The sound
-in `src/sounds` was made for hem.
+in `src/sounds` was made for hem. `tools/symbols` makes `src/symbols` from
+[Emojibase](https://emojibase.dev), MIT, and the names in
+[Nerd Fonts](https://www.nerdfonts.com), MIT.

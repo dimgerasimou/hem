@@ -16,6 +16,10 @@ Item {
     required property real thickness
     property real corner: thickness / 2
 
+    // where it is on its way
+    readonly property real middle: (now.begin + now.end) / 2
+    readonly property real strength: now.opacity
+
     property real _last
     onFromChanged: {
         if (motion.fades && !motion.still) {

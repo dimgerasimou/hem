@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "launcher.toml",
+  "description": "The launcher, opened with `hem launcher`.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "position": {
+      "type": "string",
+      "enum": ["auto", "bar", "center", "top", "bottom"],
+      "default": "auto",
+      "description": "Where it opens: from the bar, or in a window of its own. auto is inside the island or notch, and in the center with other bars."
+    },
+    "style": {
+      "type": "string",
+      "enum": ["list", "grid"],
+      "default": "list",
+      "description": "How the programs look."
+    },
+    "width": {
+      "type": "integer",
+      "default": 540,
+      "minimum": 360,
+      "maximum": 640,
+      "description": "In pixels."
+    },
+    "rows": {
+      "type": "integer",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 12,
+      "description": "How many lines of a list show at once. A grid is as high as that."
+    },
+    "columns": { "type": "integer", "default": 5, "minimum": 3, "maximum": 8, "description": "Programs next to each other in the grid." },
+    "animation": {
+      "type": "string",
+      "enum": ["fluid", "slide", "fade", "none"],
+      "default": "fluid",
+      "description": "How the choice moves, as in power.toml."
+    },
+    "sections": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["apps", "clipboard", "symbols", "calculator"] },
+      "default": ["apps", "clipboard", "symbols", "calculator"],
+      "description": "What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc."
+    },
+    "learn": {
+      "type": "boolean",
+      "default": true,
+      "description": "Puts what you often choose first."
+    },
+    "power": {
+      "type": "boolean",
+      "default": true,
+      "description": "Finds the buttons of the power menu too."
+    },
+    "hide": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Programs to leave out, by name, such as [\"Avahi *\"]."
+    },
+    "terminal": {
+      "type": "string",
+      "default": "kitty",
+      "description": "Runs the programs that need a terminal."
+    },
+    "symbols": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["emoji", "signs", "nerd_font"] },
+      "default": ["emoji", "signs"],
+      "description": "signs are arrows, math, Greek, currencies and so on. nerd_font has the icons of Nerd Fonts, which you need to have."
+    },
+    "commands": {
+      "type": "object",
+      "description": "Your own entries, found along with the programs. The icon is any name from fonts.google.com/icons.",
+      "default": {},
+      "examples": [{ "Pick a wallpaper": { "command": "loom wallpaper", "icon": "wallpaper" } }],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "command": { "type": "string", "default": "" },
+          "icon": { "type": "string", "default": "terminal" }
+        }
+      }
+    }
+  }
+}

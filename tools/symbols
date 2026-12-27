@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Makes src/symbols, what the launcher finds, one per line with its name and
+other words for it. Needs en/compact.json of the npm package emojibase-data and
+glyphnames.json of Nerd Fonts:
+
+    tools/symbols compact.json glyphnames.json
+"""
+import json
+import pathlib
+import sys
+import unicodedata
+
+SIGNS = [
+    (0xA1, 0xBF), (0xD7, 0xD7), (0xF7, 0xF7), (0x2010, 0x2027), (0x2030, 0x205E),
+    (0x20A0, 0x20C0), (0x2190, 0x21FF), (0x2200, 0x22FF), (0x0391, 0x03C9),
+    (0x2070, 0x209C), (0x2100, 0x218B), (0x2300, 0x23FF), (0x2500, 0x25FF),
+    (0x2600, 0x27BF), (0x27C0, 0x27FF), (0x2900, 0x2BFF), (0x1D400, 0x1D7FF),
+]
+
+
+def save(name, lines):
+    folder = pathlib.Path(__file__).parent.parent / "src/symbols"
+    (folder / f"{name}.txt").write_text("".join("\t".join(line) + "\n" for line in lines))
+
+
+emoji = json.load(open(sys.argv[1]))
+emoji = sorted((e for e in emoji if "order" in e and e.get("group") != 2), key=lambda e: e["order"])
+save("emoji", [(e["unicode"], e["label"], " ".join(e.get("tags", []))) for e in emoji])
+
+known = {e["unicode"].rstrip("\ufe0f") for e in emoji}
+signs = [chr(c) for first, last in SIGNS for c in range(first, last + 1)]
+save("signs", [(s, unicodedata.name(s).lower(), "") for s in signs
+               if s not in known and unicodedata.name(s, "") and unicodedata.category(s) != "Cf"])
+
+glyphs = json.load(open(sys.argv[2]))
+save("nerd_font", [(g["char"], name.split("-", 1)[1].replace("_", " "), name)
+                   for name, g in glyphs.items() if name != "METADATA"])

@@ -45,14 +45,17 @@ BarBase {
             resting = true;
     }
 
-    BarSpring {
-        id: islandLength
+    // it swings less on its way back, where it is small
+    component Shape: BarSpring {
         bar: window
+        damping: !window.fluid ? 1 : window.shown === "rest" ? 0.85 : 0.75
+    }
+    Shape {
+        id: islandLength
         onRunningChanged: window.arrive()
     }
-    BarSpring {
+    Shape {
         id: islandDepth
-        bar: window
         onRunningChanged: window.arrive()
     }
 
