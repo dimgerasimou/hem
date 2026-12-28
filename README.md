@@ -9,8 +9,9 @@ It is being built piece by piece. Done so far:
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
   the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
-  language, network, Bluetooth, battery, theme, timers and notifications, in any order, and items of
-  your own. It can hide until you need it.
+  language, network, Bluetooth, battery, theme, timers and notifications, in any order, and
+  items of your own. It shows when a program listens to the microphone or sees the screen,
+  and it can hide until you need it.
 - **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
   every device and program, what plays, the updates, the notifications, and the look:
   wallpapers and themes to choose by their pictures and colors.
@@ -77,7 +78,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `notifications` or `look`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
@@ -289,6 +290,12 @@ A right click on a sound device or a program lets you rename, move and hide it. 
 name brings its own name back, and Escape leaves the name as it was. Hidden ones are left out
 of the panel and of `hem output next`; the button at the bottom of the panel shows them, to
 bring one back the same way. hem keeps all this in `sound.toml`.
+
+A yellow microphone on the bar means that a program listens to it, and a yellow screen that
+one sees your screen. The mouse on it shows which, a right click mutes the microphone, and a
+click opens a panel where you can mute it for one program. It knows what goes through
+PipeWire and the desktop portal, as calls and browsers do; not a recorder that reads the
+screen directly, nor the camera.
 
 The quick settings show only what this computer has. The arrow on Wi-Fi and Bluetooth,
 or a right click, opens the networks or the devices: a click connects or disconnects,

@@ -8,7 +8,7 @@
     "item": {
       "type": "string",
       "anyOf": [
-        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
+        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
         { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
       ]
     },
@@ -100,7 +100,7 @@
         "center": { "$ref": "#/definitions/items", "default": ["tags"] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+          "default": ["privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
         },
         "height": { "$ref": "#/definitions/height", "default": 42 },
         "gap": {
@@ -134,7 +134,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": [["clock", "timer"], "tags", "media", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
+          "default": [["clock", "timer"], "tags", "media", ["privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "height": { "$ref": "#/definitions/height", "default": 46 },
@@ -164,7 +164,7 @@
         },
         "left": {
           "$ref": "#/definitions/items",
-          "default": ["updates"],
+          "default": ["privacy", "updates"],
           "description": "What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill."
         },
         "right": { "$ref": "#/definitions/items", "default": ["notifications"] },
@@ -205,7 +205,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["tags", ["clock", "timer"], "media", ["updates", "volume", "network", "bluetooth", "battery", "notifications"]],
+          "default": ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "popup": {
@@ -246,7 +246,7 @@
         "center": { "$ref": "#/definitions/items", "default": [["clock", "timer"]] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["media", "tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+          "default": ["media", "tray", "privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
         },
         "height": { "$ref": "#/definitions/height", "default": 40 },
         "gap": {
@@ -440,6 +440,29 @@
           "maximum": 100,
           "description": "Of the icons, in pixels on a pill 42 pixels high."
         }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shows only while a program listens to the microphone or sees the screen.",
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "hover",
+          "description": "When it shows which programs; hover is while the mouse is on it."
+        },
+        "hide": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Programs to leave out, by the names in its panel; * stands for anything."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel privacy {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem microphone mute" },
+        "middle_click": { "$ref": "#/definitions/command" },
+        "scroll_up": { "$ref": "#/definitions/command" },
+        "scroll_down": { "$ref": "#/definitions/command" }
       }
     },
     "updates": {

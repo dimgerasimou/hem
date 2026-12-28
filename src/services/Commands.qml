@@ -25,6 +25,7 @@ Singleton {
         sound: ["volume"],
         quick: ["battery", "network", "bluetooth"],
         media: ["media"],
+        privacy: ["privacy", "volume"],
         updates: ["updates"],
         notifications: ["notifications"],
         look: ["theme"],

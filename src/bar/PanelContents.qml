@@ -24,7 +24,7 @@ Loader {
     x: edge
     y: edge
     active: false
-    sourceComponent: ({ calendar: calendar, timers: timers, sound: sound, quick: quick, media: media, updates: updates,
+    sourceComponent: ({ calendar: calendar, timers: timers, sound: sound, quick: quick, media: media, updates: updates, privacy: privacy,
         notifications: notifications, look: look, launcher: launcher })[name]
 
     Component { id: calendar; CalendarPanel {} }
@@ -33,6 +33,7 @@ Loader {
     Component { id: quick; QuickPanel {} }
     Component { id: media; MediaPanel {} }
     Component { id: updates; UpdatesPanel {} }
+    Component { id: privacy; PrivacyPanel {} }
     Component { id: notifications; NotificationsPanel {} }
     Component { id: look; LookPanel {} }
     Component { id: launcher; LauncherContent {} }

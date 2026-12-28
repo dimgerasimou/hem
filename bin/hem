@@ -17,7 +17,7 @@ usage: hem start                            start the shell
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups and notifications
        hem bar on|off|toggle|status
-       hem panel quick|calendar|timers|sound|media|updates|notifications|look
+       hem panel quick|calendar|timers|sound|media|updates|privacy|notifications|look
                                             open or close it
        hem launcher [apps|clipboard|symbols|calculator]
        hem menu [-p TEXT]                   choose one of the lines from a script
