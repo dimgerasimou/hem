@@ -88,7 +88,7 @@ Singleton {
         interval: 150
         onTriggered: {
             const text = root.problems.join("\n");
-            if (text === root._reported)
+            if (text === root._reported || Quickshell.env("HEM_PASSWORD"))
                 return;
             root._reported = text;
             if (text === "")

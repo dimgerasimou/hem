@@ -2,3 +2,6 @@
 *.pkg.tar.*
 /arch/src/
 /arch/pkg/
+
+# make output
+/build/

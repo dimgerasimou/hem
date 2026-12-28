@@ -40,7 +40,8 @@ the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
 settings uses hyprsunset. The look panel chooses what
 [loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
 what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
-(libnotify). The password prompt needs polkit.
+(libnotify). The password prompt needs polkit; building it also needs a C compiler and
+`pkg-config`.
 
 On Arch Linux, make a package, which also lists all of these:
 
@@ -56,7 +57,9 @@ systemctl --user enable --now hem
 
 Only one program can ask for passwords. If you have another one, such as soteria or
 polkit-gnome, stop it before hem starts, or set `enabled = false` in `password.toml`.
-`pkexec true` tries it, and `hem check` tells if polkit refused hem.
+`pkexec true` tries it, and `hem check` tells if polkit refused hem. The prompt runs in a
+program of its own, only while it asks, so your password never passes through the rest of
+hem.
 
 `make run` starts it from this folder instead, and shows changes to the code as you save.
 Stop the installed one first: `systemctl --user stop hem`.

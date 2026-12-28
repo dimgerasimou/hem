@@ -62,7 +62,7 @@ Singleton {
         notifications: words => root._notifications(words[0]),
         power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
-        check: () => [...Config.problems, Authentication.problem].filter(p => p).join("\n")
+        check: () => [...Config.problems, PasswordAgent.problem].filter(p => p).join("\n")
     })
 
     // returns { error } or { answer }

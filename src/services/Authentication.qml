@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Programs that need more rights ask for the password here, through polkit.
-// Several wait for each other.
+// What polkit asks for and what came of it, from hem-password. Only for
+// password.qml; agent/hem-password.c describes the lines they send.
 pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Services.Polkit
-import qs.config
+import Quickshell.Io
 
 Singleton {
     id: root
@@ -14,6 +13,7 @@ Singleton {
     // They stay as they were while the prompt goes away.
     property bool asking: false
     property string message
+    property string action              // what polkit calls it
     property string program             // its icon, if it has one
     property var people: []             // who may allow it, { name, known }
     property int person: 0
@@ -22,30 +22,25 @@ Singleton {
     property string said                // what came back
     property bool wrong: false          // and that it is an error
     property bool checking: false
-    signal begun()
     signal emptied()                    // begin typing again
     signal refused()
+    signal ended()
 
-    readonly property string problem: !Config.password.enabled || agent.item?.isRegistered || starting.running ? ""
-        : "password.toml: polkit refused hem. If another program asks for passwords, stop it and restart hem"
-
-    readonly property var _flow: agent.item?.flow ?? null
     property string _answer
     property bool _ready: false         // to send an answer
     property bool _answered: false
     property bool _news: false          // said something since the answer
-    property int _failures: 0           // that nobody typed anything for
 
     function answer(text) {
-        if (checking || !_flow)
+        if (checking || !asking)
             return;
         checking = true;
         _answer = text;
-        _send();
+        _sendAnswer();
     }
 
     // The question may not be there yet.
-    function _send() {
+    function _sendAnswer() {
         if (!checking || !_ready)
             return;
         const text = _answer;
@@ -53,108 +48,102 @@ Singleton {
         _ready = false;
         _answered = true;
         _news = false;
-        _flow.submit(text);
+        _send(`answer ${text}`);
     }
 
     function cancel() {
-        if (_flow)
-            _flow.cancelAuthenticationRequest();
+        _send("cancel");
     }
 
     function choose(index) {
-        if (index === person || !_flow)
+        if (index === person)
             return;
         person = index;
-        _clear();
-        _flow.selectedIdentity = _flow.identities[index];
-        emptied();
-    }
-
-    function _clear() {
         _answer = "";
+        _ready = false;
         _answered = false;
-        _failures = 0;
         _news = false;
         checking = false;
         said = "";
         wrong = false;
+        _send(`person ${index}`);
+        emptied();
     }
 
-    function _begin() {
-        _clear();
-        const identities = Array.from(_flow.identities);
-        const me = identities.findIndex(i => i.string === Quickshell.env("USER"));
-        message = _flow.message;
-        program = _flow.iconName;
-        people = identities.map(i => ({ name: i.displayName.split(",")[0] || i.string, known: i.string === Quickshell.env("USER") }));
-        person = Math.max(0, me);
-        if (me > 0)
-            _flow.selectedIdentity = _flow.identities[me];
-        _ask();
+    function _send(line) {
+        socket.write(line + "\n");
+        socket.flush();
+    }
+
+    function _read(line) {
+        const now = JSON.parse(line);
+        if (now.people)
+            _begin(now);
+        else if (now.ask !== undefined)
+            _ask(now.ask, now.visible);
+        else if (now.say !== undefined)
+            _say(now.say, now.error);
+        else if (now.failed)
+            _fail();
+        else if (now.done)
+            _end();
+    }
+
+    function _begin(request) {
+        const user = Quickshell.env("USER");
+        message = request.message;
+        action = request.action;
+        program = request.icon;
+        people = request.people.map(p => ({ name: p.name.split(",")[0] || p.user, known: p.user === user }));
+        choose(Math.max(0, people.findIndex(p => p.known)));
         asking = true;
-        begun();
     }
 
-    function _ask() {
-        _ready = _flow?.isResponseRequired ?? false;
-        if (!_ready)
-            return;
-        wants = _flow.inputPrompt.replace(/:\s*$/, "") || "Password";
-        hidden = !_flow.responseVisible;
+    function _ask(prompt, visible) {
+        wants = prompt.replace(/:\s*$/, "") || "Password";
+        hidden = !visible;
+        _ready = true;
         // it was not the last question
         if (_answered) {
             _answered = false;
             checking = false;
             emptied();
         }
-        _send();
+        _sendAnswer();
     }
 
-    on_FlowChanged: {
-        if (_flow) {
-            _begin();
-        } else {
-            _answer = "";
-            asking = false;
-        }
+    function _say(text, error) {
+        said = _news ? `${said.split("\n").pop()}\n${text}` : text;
+        _news = true;
+        wrong = error;
     }
 
-    Connections {
-        target: root._flow
-        function onIsResponseRequiredChanged() { root._ask(); }
-        function onSupplementaryMessageChanged() {
-            const text = root._flow.supplementaryMessage;
-            root.said = root._news ? `${root.said.split("\n").pop()}\n${text}` : text;
-            root._news = true;
-            root.wrong = root._flow.supplementaryIsError;
-        }
-        function onAuthenticationFailed() {
-            // it refuses without asking, and would go on forever
-            root._failures = root._answered ? 0 : root._failures + 1;
-            if (root._failures > 3) {
-                Qt.callLater(root.cancel);
-                return;
-            }
-            if (!root._answered)
-                return;
-            root._answered = false;
-            root.checking = false;
-            // the same message twice is not reported again
-            if (!root._news && !(root.wrong && root._flow.supplementaryIsError))
-                root.said = "That was wrong, try again";
-            root.wrong = true;
-            root.refused();
-        }
+    function _fail() {
+        _ready = false;
+        if (!_answered)
+            return;
+        _answered = false;
+        checking = false;
+        if (!_news)
+            said = "That was wrong, try again";
+        wrong = true;
+        refused();
     }
 
-    LazyLoader {
-        id: agent
-        active: Config.password.enabled
-        PolkitAgent { path: "/org/hem/PolkitAgent" }
+    function _end() {
+        _answer = "";
+        asking = false;
+        ended();
     }
-    Timer {
-        id: starting
-        running: Config.password.enabled
-        interval: 3000
+
+    Socket {
+        id: socket
+        path: Quickshell.env("HEM_PASSWORD")
+        connected: true
+        parser: SplitParser { onRead: line => root._read(line) }
+        onConnectedChanged: {
+            if (!connected)
+                root._end();
+        }
     }
 }

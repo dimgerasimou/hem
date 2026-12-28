@@ -4,13 +4,24 @@
 DESTDIR ?=
 
 SHARE  := $(DESTDIR)/usr/share/hem
+LIB    := $(DESTDIR)/usr/lib/hem
 BIN    := $(DESTDIR)/usr/bin
 UNITS  := $(DESTDIR)/usr/lib/systemd/user
 LICDIR := $(DESTDIR)/usr/share/licenses/hem
 
-.PHONY: install uninstall run examples
+CFLAGS ?= -O2
+POLKIT  = $(shell pkg-config --cflags --libs polkit-agent-1 gio-unix-2.0)
 
-install:
+.PHONY: all install uninstall run examples
+
+all: build/hem-password
+
+build/hem-password: agent/hem-password.c
+	@echo "  CC       $@"
+	@mkdir -p build
+	@$(CC) -std=c23 -Wall -Wextra $(CPPFLAGS) $(CFLAGS) -o $@ $< $(LDFLAGS) $(POLKIT)
+
+install: all
 	@echo "  INSTALL  $(SHARE)"
 	@rm -rf $(SHARE)
 	@for d in $$(cd src && find . -type d ! -name scripts); do \
@@ -18,17 +29,18 @@ install:
 	done
 	@install -Dm755 -t $(SHARE)/scripts src/scripts/*
 	@install -Dm644 -t $(SHARE)/examples config/*.toml
+	@install -Dm755 -t $(LIB) build/hem-password
 	@install -Dm755 -t $(BIN) bin/hem
 	@install -Dm644 -t $(UNITS) systemd/hem.service
 	@install -Dm644 LICENSE $(LICDIR)/LICENSE
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(BIN)/hem $(UNITS)/hem.service $(LICDIR)
+	@rm -rf $(SHARE) $(LIB) $(BIN)/hem $(UNITS)/hem.service $(LICDIR)
 
 # Run it from here; saving a file in src shows the change right away.
-run:
-	@HEM_DEV=1 HEM_SHARE=$(CURDIR)/src bin/hem start
+run: all
+	@HEM_DEV=1 HEM_LIB=$(CURDIR)/build HEM_SHARE=$(CURDIR)/src bin/hem start
 
 # Make config/*.toml again after changing src/schema (needs jq).
 examples:

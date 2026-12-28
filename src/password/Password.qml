@@ -5,30 +5,21 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.common
 import qs.config
 import qs.services
 
 Scope {
     id: root
 
+    // The one in use when it opened. A program that just started doesn't know it
+    // at once.
     property string monitor
-
-    readonly property string entrance: Placement.entrance({
-        position: Config.password.position, appear: Config.password.appear, orientation: "horizontal"
-    })
-    onEntranceChanged: _animate()
-    Component.onCompleted: _animate()
-    function _animate() {
-        Compositor.animate("hem-password", "fade");
-        Compositor.animate("hem-password-card", entrance);
-    }
-
-    Connections {
-        target: Authentication
-        function onBegun() {
-            root.monitor = Monitors.active;
-        }
+    readonly property string _active: Compositor.activeMonitor
+    on_ActiveChanged: monitor = monitor || _active
+    Timer {
+        running: root.monitor === ""
+        interval: 500
+        onTriggered: root.monitor = Monitors.active
     }
 
     Variants {

@@ -45,7 +45,6 @@ PanelWindow {
 
     Connections {
         target: Authentication
-        function onBegun() { field.empty(); }
         function onEmptied() { field.empty(); }
         function onRefused() {
             field.empty();
@@ -94,6 +93,14 @@ PanelWindow {
                 wrapMode: Text.Wrap
                 maximumLineCount: 6
                 elide: Text.ElideRight
+            }
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: Authentication.action
+                elide: Text.ElideMiddle
+                opacity: 0.5
+                font.pixelSize: Config.px(12)
             }
 
             Rectangle {
