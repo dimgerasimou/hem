@@ -1,0 +1,20 @@
+#:schema /usr/share/hem/schema/overview.json
+
+# ~/.config/hem/overview.toml
+# All tags with their windows, opened with `hem overview`.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Also the tags without windows, so each is always in the same place.
+#show_empty = true
+
+# Which windows keep moving. The rest show how they were when it opened, which costs less.
+#live = "chosen"    # or: all, none
+
+# The icon of its program on every window.
+#icons = true
+
+# How much the background covers the screen: 0 is nothing, 1 is all.
+#dim = 0.7
+
+# zoom starts at the tag in use and moves away until all of them show, none shows them at once.
+#animation = "zoom"    # or: none

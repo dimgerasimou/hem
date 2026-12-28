@@ -21,6 +21,7 @@ usage: hem start                            start the shell
                                             open or close it
        hem launcher [apps|clipboard|symbols|calculator]
        hem menu [-p TEXT]                   choose one of the lines from a script
+       hem overview                         all tags with their windows
        hem media play|next|previous         for what plays
        hem tag next|previous|NUMBER [MONITOR]
        hem layout next|full [MONITOR]

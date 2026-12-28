@@ -15,6 +15,7 @@ Singleton {
     signal popup(content: var)
     signal power(what: string)
     signal launcher(section: string)
+    signal overview()
     signal menu(folder: string, prompt: string)
     signal panel(name: string, monitor: string)
     property string openPanel: ""
@@ -52,6 +53,7 @@ Singleton {
         bar: words => root._switch(root.bar, words),
         panel: words => root._panel(words),
         launcher: words => root._launcher(words[0]),
+        overview: () => root.overview(),
         tag: words => root._tag(words),
         layout: words => root._layout(words),
         media: words => root._media(words[0]),

@@ -5,6 +5,7 @@
 //   bar/       the bar, with a file for each of its items
 //   panels/    what opens from the bar
 //   launcher/  finds programs, symbols, what was copied and so on
+//   overview/  all tags with their windows
 //   popup/     what shows for a moment when something changes
 //   notifications/    the ones that just came
 //   power/     the power menu
@@ -16,6 +17,7 @@ import Quickshell
 import qs.bar
 import qs.launcher
 import qs.notifications
+import qs.overview
 import qs.popup
 import qs.power
 import qs.services
@@ -38,5 +40,6 @@ ShellRoot {
     }
     Notices { bar: bar }
     Launcher { bar: bar }
+    Overview {}
     PowerMenu {}
 }

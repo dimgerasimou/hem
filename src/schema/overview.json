@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "overview.toml",
+  "description": "All tags with their windows, opened with `hem overview`.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "show_empty": {
+      "type": "boolean",
+      "default": true,
+      "description": "Also the tags without windows, so each is always in the same place."
+    },
+    "live": {
+      "type": "string",
+      "enum": ["chosen", "all", "none"],
+      "default": "chosen",
+      "description": "Which windows keep moving. The rest show how they were when it opened, which costs less."
+    },
+    "icons": {
+      "type": "boolean",
+      "default": true,
+      "description": "The icon of its program on every window."
+    },
+    "dim": {
+      "type": "number",
+      "default": 0.7,
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How much the background covers the screen: 0 is nothing, 1 is all."
+    },
+    "animation": {
+      "type": "string",
+      "enum": ["zoom", "none"],
+      "default": "zoom",
+      "description": "zoom starts at the tag in use and moves away until all of them show, none shows them at once."
+    }
+  }
+}

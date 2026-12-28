@@ -66,12 +66,70 @@ Singleton {
             return app !== "" && names.some(n => n.toLowerCase() === app.toLowerCase() || short(n) === short(app));
         });
         if (window)
-            Hyprland.dispatch(`hl.dsp.focus({ window = "address:0x${window.address}" })`);
+            Hyprland.dispatch(_focus(window.address));
     }
 
-    function showTag(monitor, number) {
+    // The windows that belong to a monitor, in the order they are on it: { address,
+    // title, app, tag, x, y, width, height, floating, recent, urgent, picture }.
+    // The place is in parts of the monitor, recent is 0 for the last one used, and
+    // picture is for a ScreencopyView.
+    function windowsOn(monitor) {
+        const desk = Hyprland.monitors.values.find(m => m.name === monitor);
+        const slot = _slotOf(desk?.activeWorkspace);
+        return Hyprland.toplevels.values.filter(w => w.lastIpcObject.at && w.workspace?.id > 0 && _slotOf(w.workspace) === slot)
+            .map(w => {
+                const at = w.lastIpcObject;
+                const on = w.monitor ?? desk;
+                const turned = (on.lastIpcObject.transform ?? 0) % 2 === 1;
+                const width = (turned ? on.height : on.width) / on.scale;
+                const height = (turned ? on.width : on.height) / on.scale;
+                return {
+                    address: w.address,
+                    title: w.title,
+                    app: w.wayland?.appId || at.class,
+                    tag: w.workspace.id - slot * 10,
+                    x: (at.at[0] - on.x) / width,
+                    y: (at.at[1] - on.y) / height,
+                    width: Math.max(1, at.size[0]) / width,
+                    height: Math.max(1, at.size[1]) / height,
+                    floating: at.floating,
+                    recent: at.focusHistoryID,
+                    urgent: w.urgent,
+                    picture: w.wayland
+                };
+            })
+            .sort((a, b) => a.x - b.x || a.y - b.y || (a.address < b.address ? -1 : 1));
+    }
+
+    // asks where they are, which windowsOn then tells
+    function readWindows() {
+        Hyprland.refreshToplevels();
+    }
+
+    // goes to the tag, and to that window unless it is ""
+    function showWindow(monitor, tag, address) {
+        if (!desks[monitor]?.tags.find(t => t.number === tag)?.selected)
+            showTag(monitor, tag, address);
+        else if (address)
+            Hyprland.dispatch(_focus(address));
+        else
+            Hyprland.dispatch(`hl.dsp.focus({ monitor = "${monitor}" })`);
+    }
+
+    function moveWindow(monitor, address, tag) {
+        const slot = _slotOf(Hyprland.monitors.values.find(m => m.name === monitor)?.activeWorkspace);
+        Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${slot * 10 + tag}", window = "address:0x${address}", follow = false })`);
+    }
+
+    function closeWindow(address) {
+        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:0x${address}" })`);
+    }
+
+    function showTag(monitor, number, address = "") {
         if (_desks)
-            _eval(`Desk.view("${monitor}", ${number})`);
+            _eval(`Desk.view("${monitor}", ${number})` + (address ? `; hl.dispatch(${_focus(address)})` : ""));
+        else if (address)
+            Hyprland.dispatch(_focus(address));
         else
             Hyprland.dispatch(`hl.dsp.focus({ workspace = "${number}" })`);
     }
@@ -101,6 +159,15 @@ Singleton {
     }
 
     // ---- Hyprland
+
+    function _focus(address) {
+        return `hl.dsp.focus({ window = "address:0x${address}" })`;
+    }
+
+    // With docs/desk.lua, workspace 23 can be tag 3 of the second monitor.
+    function _slotOf(workspace) {
+        return _desks && workspace?.id > 10 ? Math.floor(workspace.id / 10) : 0;
+    }
 
     property var _entrances: ({})
 
@@ -216,7 +283,7 @@ Singleton {
                 root._readDesks(event.data.slice(6));
             else if (event.name === "activelayout")
                 root._layout(...event.parse(2));
-            else if (event.name === "fullscreen")
+            else if (["fullscreen", "openwindow", "closewindow", "movewindowv2", "changefloatingmode"].includes(event.name))
                 windows.restart();
             else if (event.name === "configreloaded")
                 rules.restart();
@@ -232,7 +299,7 @@ Singleton {
         languageSwitched();
     }
 
-    // the event doesn't say which window, so read them again
+    // these events don't say where the windows are now
     Timer {
         id: windows
         interval: 50

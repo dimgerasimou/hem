@@ -25,6 +25,8 @@ It is being built piece by piece. Done so far:
 - **Launcher**: finds programs and what they can do, what you copied, emoji and symbols, and
   works out sums; it opens from the notch or the island, or in the center. Scripts can use it
   as a menu.
+- **Overview**: every tag as a small screen with its windows, to go to one or to move a window
+  to another tag.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 - **Password prompt**: asks when a program needs more rights, through polkit. It shows the
   keyboard language and Caps Lock, and says why a password was refused.
@@ -81,6 +83,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
+| `hem overview` | opens or closes the overview of all tags and windows |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
 | `hem media play`, `next` or `previous` | for what plays; `play` also pauses |
@@ -125,6 +128,7 @@ hl.bind("XF86AudioPrev",         hl.dsp.event("hem media previous"),   once)
 
 hl.bind("SUPER + A",         hl.dsp.event("hem launcher"))
 hl.bind("SUPER + C",         hl.dsp.event("hem launcher clipboard"))
+hl.bind("SUPER + O",         hl.dsp.event("hem overview"))
 hl.bind("SUPER + SHIFT + Q", hl.dsp.event("hem power"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.event("hem panel sound"))
 hl.bind("SUPER + N",         hl.dsp.event("hem panel notifications"))
@@ -158,6 +162,7 @@ applies it.
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
+| `overview.toml` | the overview: which tags, which windows keep moving, and how much the screen darkens |
 | `power.toml` | the power menu: its style, place, buttons, commands and keys |
 | `password.toml` | the prompt for your password: its place, how it appears and how much the screen darkens |
 | `controls.toml` | steps and limits of volume and brightness, where the power profile and the updates come from, how warm the night light is |
@@ -356,6 +361,20 @@ where=$(printf 'Home\t~\nDownloads\t~/Downloads\n' | hem menu -p "Go to") || exi
 ```
 
 The whole line is printed. If you close it without choosing, it fails.
+
+### The overview
+
+Every monitor shows its tags as small screens. A click on a window goes to it, and one
+beside the windows to that tag. Drag a window to another tag to move it there, also
+to one of another monitor, and close it with the middle button. Escape, or a click outside, closes the overview.
+
+The arrows go from tag to tag, Tab from window to window, Enter goes there, Delete closes
+the window, and a digit goes right to that tag.
+
+Windows are where they are on the tag. If one covers another there, as in a layout that
+shows one at a time, they are side by side instead. The one you choose keeps moving, and the
+rest are pictures from when it opened; `live` in `overview.toml` changes that. Scratchpads
+are not in it.
 
 ### Mistakes
 
