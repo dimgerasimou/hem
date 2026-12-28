@@ -12,7 +12,8 @@ It is being built piece by piece. Done so far:
   language, network, Bluetooth, battery, theme and notifications, in any order, and items of
   your own. It can hide until you need it.
 - **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
-  every device and program, what plays, the updates and the notifications.
+  every device and program, what plays, the updates, the notifications, and the look:
+  wallpapers and themes to choose by their pictures and colors.
 - **Popup**: shows for a moment when something changes: volume, microphone, audio device,
   brightness of a monitor, keyboard language, lock keys, charger, low battery, power
   profile, do not disturb, caffeine, and anything a script sends.
@@ -32,7 +33,8 @@ file you name in `controls.toml`; the network uses NetworkManager and Bluetooth 
 In the launcher, the clipboard needs [cliphist](https://github.com/sentriz/cliphist) and
 the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
 (`pacman-contrib`) and `paru`, or the commands you set there. The night light in the quick
-settings uses hyprsunset. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
+settings uses hyprsunset. The look panel chooses what
+[loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
 what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
 (libnotify).
 
@@ -64,7 +66,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `sound`, `media`, `updates` or `notifications`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `sound`, `media`, `updates`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
@@ -259,7 +261,8 @@ urgent = "~/Music/alarm.ogg"
 ### The panels
 
 Click the clock, the volume, the updates, the bell or what plays on the bar; the
-battery, the network and Bluetooth open the quick settings. Escape, or a click anywhere
+battery, the network and Bluetooth open the quick settings, and a right click on the sun
+or moon the look. Escape, or a click anywhere
 else, closes the panel. In the sound panel you can drag or scroll a level, click its
 icon to mute it, and click another device to use that one; the arrow keys and Enter work
 too. In the calendar, scrolling goes through the months and a click on the name of the
@@ -282,6 +285,12 @@ file = "/run/powerprofile/last"
 profiles = ["battery", "balanced", "gaming"]
 set = "powerprofile set {profile}"
 ```
+
+The look panel shows the wallpapers, the themes and the accents that loom lists, and a click
+uses one right away. It stays open, so you can try several. The switch at the top goes
+between dark and light, each with its own wallpaper and themes, and every variant of a theme
+keeps its own accent. What doesn't fit is at the side: scroll or drag to get there. The
+arrows, Tab and Enter work too.
 
 ### The launcher
 

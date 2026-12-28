@@ -17,7 +17,8 @@ depends=(
 	wireplumber
 )
 makedepends=(git)
-# shade, for the brightness, has no package: https://github.com/dimgerasimou/shade
+# Without a package: shade for the brightness, and loom for the look panel
+# (https://github.com/dimgerasimou)
 optdepends=(
 	'bluez: Bluetooth'
 	'bluez-utils: turn on Bluetooth that is blocked'

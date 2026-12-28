@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The wallpaper, the theme and its accent, chosen by how they look. It stays
+// open, to try several.
+
+import QtQuick
+import Quickshell.Widgets
+import qs.common
+import qs.config
+import qs.services
+
+PanelContent {
+    id: panel
+
+    readonly property int across: Config.px(620)
+    readonly property var options: Config.panels.look
+
+    // some have two names, such as peach and orange
+    readonly property var accents: Look.accents.filter((a, i, all) => a.name === Look.accent
+        || a.color !== all.find(b => b.name === Look.accent)?.color && all.findIndex(b => b.color === a.color) === i)
+        .sort((a, b) => hue(a) - hue(b))
+    function hue(accent) {
+        const color = Qt.color(accent.color);
+        return (color.hsvHue + 0.05) % 1;       // so red comes first
+    }
+    function capital(text) {
+        return text.charAt(0).toUpperCase() + text.slice(1).replace(/[-_]/g, " ");
+    }
+
+    function file(path) {
+        return !path ? "" : "file://" + path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function reset() {
+        part = "";
+        keys = false;
+        fresh = true;
+        Look.read();
+        begin();
+    }
+
+    // begins at the ones in use, also once loom has told them
+    property bool fresh: true
+    function begin() {
+        wallpapers.begin();
+        themes.begin();
+    }
+    Connections {
+        target: Look
+        function onWallpapersChanged() {
+            if (panel.fresh)
+                Qt.callLater(panel.begin);
+            panel.fresh = false;
+        }
+        function onModeChanged() {
+            panel.fresh = true;
+            Qt.callLater(panel.begin);
+        }
+    }
+
+    // ---- the keys
+
+    readonly property var parts: ({
+        mode: { count: 2, lines: 1, used: Look.mode === "dark" ? 0 : 1, pick: i => Look.setMode(["dark", "light"][i]) },
+        wallpapers: { count: wallpapers.count, lines: wallpapers.lines, used: wallpapers.used, pick: i => wallpapers.pick(i) },
+        themes: { count: themes.count, lines: themes.lines, used: themes.used, pick: i => themes.pick(i) },
+        accents: { count: accents.length, lines: 1, used: accents.findIndex(a => a.name === Look.accent),
+            pick: i => Look.setAccent(accents[i].name) }
+    })
+    property string part: ""            // which the keys are in; none until one is pressed
+    property int at: 0
+    property bool keys: false           // used last, not the mouse
+    readonly property string active: keys ? part : ""
+
+    // the part the keys are in stands out
+    component Shade: NumberAnimation { duration: Config.bar.animation === "none" ? 0 : 150 }
+    function shade(name) {
+        return active === "" || active === name ? 1 : 0.4;
+    }
+    HoverHandler {
+        property point before
+        onPointChanged: {
+            const now = point.scenePosition;
+            if (now.x !== before.x || now.y !== before.y)
+                panel.keys = false;
+            before = now;
+        }
+    }
+
+    function go(to, index) {
+        part = to;
+        at = Math.max(0, Math.min(parts[to].count - 1, index));
+        if (to === "wallpapers")
+            wallpapers.show(at);
+        else if (to === "themes")
+            themes.show(at);
+    }
+    function jump(by) {
+        const there = Object.keys(parts).filter(name => parts[name].count > 0);
+        const to = there[(there.indexOf(part) + by + there.length) % there.length];
+        go(to, parts[to].used);
+    }
+
+    Keys.onPressed: event => {
+        const arrows = [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down];
+        const forward = event.key === Qt.Key_Tab;
+        if (part === "" && (forward || arrows.includes(event.key))) {
+            const first = parts.wallpapers.count > 0 ? "wallpapers" : "mode";
+            go(first, parts[first].used);
+        } else if (forward || event.key === Qt.Key_Backtab) {
+            jump(forward ? 1 : -1);
+        } else if (arrows.includes(event.key)) {
+            const here = parts[part];
+            const line = at % here.lines;
+            if (event.key === Qt.Key_Left && at >= here.lines)
+                go(part, at - here.lines);
+            else if (event.key === Qt.Key_Right && Math.floor(at / here.lines) < Math.floor((here.count - 1) / here.lines))
+                go(part, at + here.lines);
+            else if (event.key === Qt.Key_Up)
+                line > 0 ? go(part, at - 1) : jump(-1);
+            else if (event.key === Qt.Key_Down)
+                line < here.lines - 1 && at < here.count - 1 ? go(part, at + 1) : jump(1);
+        } else if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key) && part !== "") {
+            if (!event.isAutoRepeat)
+                parts[part].pick(at);
+        } else {
+            return;
+        }
+        keys = true;
+        event.accepted = true;
+    }
+
+    // ---- what it shows
+
+    Item {
+        width: panel.across
+        height: Config.px(38)
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            x: Config.px(4)
+            text: "Look"
+            font.pixelSize: Config.px(16)
+        }
+        PanelSwitch {
+            visible: Look.themes.length > 0
+            anchors.right: parent.right
+            width: Config.px(220)
+            implicitHeight: Config.px(38)
+            choices: [{ key: "dark", icon: "dark_mode", title: "Dark" }, { key: "light", icon: "light_mode", title: "Light" }]
+            chosen: Look.mode
+            opacity: panel.shade("mode")
+            Behavior on opacity { Shade {} }
+            focused: panel.active === "mode" ? panel.at : -1
+            onPicked: mode => Look.setMode(mode)
+        }
+    }
+
+    LookGrid {
+        id: wallpapers
+        visible: count > 0
+        width: panel.across
+        entries: Look.wallpapers
+        columns: 3
+        rows: panel.options.wallpaper_rows
+        tileHeight: Math.round(tileWidth * 9 / 16)
+        used: Look.wallpapers.findIndex(w => w.path === Look.wallpaper)
+        opacity: panel.shade("wallpapers")
+        Behavior on opacity { Shade {} }
+        keys: panel.keys
+        focused: panel.active === "wallpapers" ? panel.at : -1
+        onPicked: index => Look.setWallpaper(entries[index].path)
+
+        delegate: LookTile {
+            id: wallpaper
+            grid: wallpapers
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: wallpapers.corner
+                color: Qt.alpha(Config.theme.text, 0.1)
+
+                Image {
+                    id: picture
+                    anchors.fill: parent
+                    source: panel.file(wallpaper.entry?.path)
+                    sourceSize: Qt.size(2 * wallpapers.tileWidth, 2 * wallpapers.tileHeight)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: status === Image.Ready ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                }
+                Rectangle {
+                    y: parent.height - height
+                    width: parent.width
+                    height: Config.px(26)
+                    color: Qt.alpha(Config.theme.background, 0.8)
+                    opacity: wallpaper.pointed ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Label {
+                        anchors.fill: parent
+                        anchors.leftMargin: Config.px(10)
+                        anchors.rightMargin: Config.px(10)
+                        verticalAlignment: Text.AlignVCenter
+                        text: wallpaper.entry?.name.replace(/\.\w+$/, "") ?? ""
+                        elide: Text.ElideMiddle
+                        font.pixelSize: Config.px(12)
+                    }
+                }
+            }
+        }
+    }
+
+    LookGrid {
+        id: themes
+        visible: count > 0
+        width: panel.across
+        entries: Look.variants
+        columns: 3
+        rows: panel.options.theme_rows
+        tileHeight: Config.px(78)
+        used: Look.variant
+        opacity: panel.shade("themes")
+        Behavior on opacity { Shade {} }
+        keys: panel.keys
+        focused: panel.active === "themes" ? panel.at : -1
+        onPicked: index => Look.setVariant(entries[index])
+
+        delegate: LookTile {
+            id: theme
+            grid: themes
+            readonly property var colors: entry?.colors ?? null
+            readonly property color ink: colors?.fg ?? Config.theme.text
+
+            ClippingRectangle {
+                anchors.fill: parent
+                radius: themes.corner
+                color: theme.colors?.bg ?? Config.theme.background
+
+                Image {
+                    anchors.fill: parent
+                    visible: theme.colors === null
+                    source: visible ? panel.file(Look.wallpaper) : ""
+                    sourceSize: Qt.size(2 * wallpapers.tileWidth, 2 * wallpapers.tileHeight)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: 0.4
+                }
+                Label {
+                    id: name
+                    x: Config.px(12)
+                    y: Config.px(10)
+                    width: parent.width - x - Config.px(theme.used ? 32 : 12)
+                    text: panel.capital(theme.entry?.name || theme.entry?.title || "")
+                    color: theme.ink
+                    elide: Text.ElideRight
+                    font.pixelSize: Config.px(14)
+                }
+                Label {
+                    x: name.x
+                    y: Config.px(29)
+                    width: parent.width - 2 * x
+                    text: theme.entry?.generated ? "From its colors" : theme.entry?.title ?? ""
+                    color: theme.ink
+                    opacity: 0.7
+                    elide: Text.ElideRight
+                    font.pixelSize: Config.px(11)
+                }
+                Row {
+                    x: name.x
+                    y: Config.px(54)
+                    spacing: Config.px(4)
+                    Repeater {
+                        model: theme.colors ? ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"] : []
+                        Rectangle {
+                            required property string modelData
+                            width: Config.px(11)
+                            height: width
+                            radius: width / 2
+                            color: theme.colors?.[modelData] ?? "transparent"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Row {
+        visible: panel.accents.length > 0
+        opacity: panel.shade("accents")
+        Behavior on opacity { Shade {} }
+        anchors.horizontalCenter: parent.horizontalCenter
+        Repeater {
+            model: panel.accents.length
+            MouseArea {
+                id: dot
+                required property int index
+                readonly property var accent: panel.accents[index] ?? null
+                readonly property bool used: accent?.name === Look.accent
+                readonly property bool focused: panel.active === "accents" && panel.at === index
+                width: Math.min(Config.px(40), panel.across / panel.accents.length)
+                height: Config.px(36)
+                hoverEnabled: true
+                onClicked: Look.setAccent(accent.name)
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Config.px(34)
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.color: dot.focused ? Config.theme.text : dot.accent?.color ?? "transparent"
+                    border.width: themes.line
+                    visible: scale > 0.7
+                    scale: dot.used || dot.focused ? 1 : 0.7
+                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Config.px(22)
+                    height: width
+                    radius: width / 2
+                    color: dot.accent?.color ?? "transparent"
+                    scale: dot.containsMouse && !dot.used && !panel.keys || dot.focused ? 1.2 : 1
+                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                }
+            }
+        }
+    }
+
+    Row {
+        visible: Look.problem !== ""
+        spacing: Config.px(8)
+        Icon {
+            name: "warning"
+            color: Config.theme.warning
+            font.pixelSize: Config.px(18)
+        }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, panel.across - Config.px(30))
+            text: Look.problem
+            color: Config.theme.warning
+            elide: Text.ElideRight
+            font.pixelSize: Config.px(13)
+        }
+    }
+}

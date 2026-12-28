@@ -25,7 +25,7 @@ Loader {
     y: edge
     active: false
     sourceComponent: ({ calendar: calendar, sound: sound, quick: quick, media: media, updates: updates,
-        notifications: notifications, launcher: launcher })[name]
+        notifications: notifications, look: look, launcher: launcher })[name]
 
     Component { id: calendar; CalendarPanel {} }
     Component { id: sound; SoundPanel {} }
@@ -33,6 +33,7 @@ Loader {
     Component { id: media; MediaPanel {} }
     Component { id: updates; UpdatesPanel {} }
     Component { id: notifications; NotificationsPanel {} }
+    Component { id: look; LookPanel {} }
     Component { id: launcher; LauncherContent {} }
 
     Binding {

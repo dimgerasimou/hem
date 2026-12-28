@@ -27,6 +27,13 @@
 # The power profiles. For anything but power-profiles-daemon, name them in controls.toml.
 #profiles = true
 
+[look]
+# The wallpapers and themes of loom.
+
+# How many rows of wallpapers it has. The ones that don't fit are to the side.
+#wallpaper_rows = 2
+#theme_rows = 3
+
 [updates]
 
 # How many it lists at once; you can scroll to the rest.

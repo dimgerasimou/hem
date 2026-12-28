@@ -26,6 +26,7 @@ Singleton {
         media: ["media"],
         updates: ["updates"],
         notifications: ["notifications"],
+        look: ["theme"],
         launcher: []
     })
 

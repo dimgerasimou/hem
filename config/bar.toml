@@ -304,7 +304,7 @@
 [theme]
 # A sun or a moon, after the colors in theme.toml.
 #click = "loom mode toggle"
-#right_click = "loom theme"
+#right_click = "hem panel look {monitor}"
 
 [notifications]
 

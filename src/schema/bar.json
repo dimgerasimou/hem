@@ -576,7 +576,7 @@
       "description": "A sun or a moon, after the colors in theme.toml.",
       "properties": {
         "click": { "$ref": "#/definitions/command", "default": "loom mode toggle" },
-        "right_click": { "$ref": "#/definitions/command", "default": "loom theme" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem panel look {monitor}" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }
