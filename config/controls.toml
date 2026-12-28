@@ -41,5 +41,5 @@
 
 [night_light]
 
-# In kelvin, through hyprsunset; less is warmer.
+# In kelvin; less is warmer.
 #temperature = 3600

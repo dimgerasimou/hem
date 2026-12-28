@@ -40,11 +40,14 @@ Singleton {
 
     property var plugins: null      // the Plugins, once they have started
 
+    property string compositorProblem: ""
+
     // every mistake as "popup.toml, line 3: ..."
     readonly property var problems: [].concat(...Array.from(files, f => describe(f)),
         customItems.filter(name => !bar.custom[name]).map(name =>
             `bar.toml: "custom.${name}" needs a section [custom.${name}]`),
         unknownItems.map(name => `bar.toml: there is no item "${name}"; there are ${knownItems.join(", ")}`),
+        compositorProblem || [],
         plugins?.problems ?? [])
     onProblemsChanged: report.restart()
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// hem: a desktop shell for Hyprland. Each part has its own folder:
+// hem: a desktop shell. Each part has its own folder:
 //   config/    the settings (options are described in schema/)
 //   services/  what the computer is doing: audio, brightness, language...
 //   bar/       the bar, with a file for each of its items

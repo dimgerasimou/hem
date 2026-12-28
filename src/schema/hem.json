@@ -25,7 +25,7 @@
     "blur": {
       "type": "boolean",
       "default": true,
-      "description": "Blur what is behind hem. How strong is up to Hyprland."
+      "description": "Blur what is behind hem. How strong is up to the compositor."
     },
     "disabled_plugins": {
       "type": "array",

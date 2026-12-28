@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "mistake.js" as File
 
 Scope {
     id: root
@@ -42,7 +43,7 @@ Scope {
 
     function start() {
         const main = Qt.createComponent(`file://${path}/Plugin.qml`);
-        const wrong = mistake(main);
+        const wrong = File.mistake(main, path);
         if (wrong)
             return wrong;
         const made = main.createObject(root);
@@ -53,7 +54,7 @@ Scope {
         const parts = [...made.items.map(name => fileOf(name, "Item")),
             ...Object.keys(made.panels).map(name => fileOf(name, "Panel"))];
         for (const part of parts) {
-            const wrong = mistake(Qt.createComponent(part));
+            const wrong = File.mistake(Qt.createComponent(part), path);
             if (wrong) {
                 made.destroy();
                 return wrong;
@@ -61,11 +62,6 @@ Scope {
         }
         plugin = made;
         return "";
-    }
-
-    function mistake(component) {
-        return component.status === Component.Ready ? ""
-            : component.errorString().trim().split("\n").pop().trim().replace(`file://${path}/`, "") || "can't be read";
     }
 
     FileView {

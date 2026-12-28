@@ -251,7 +251,7 @@
 
 # How many letters of the name; 0 is all of it.
 #letters = 2
-#click = "hyprctl switchxkblayout all next"
+#click = "hem language next"
 
 [network]
 

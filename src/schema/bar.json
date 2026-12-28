@@ -459,7 +459,7 @@
           "maximum": 50,
           "description": "How many letters of the name; 0 is all of it."
         },
-        "click": { "$ref": "#/definitions/command", "default": "hyprctl switchxkblayout all next" },
+        "click": { "$ref": "#/definitions/command", "default": "hem language next" },
         "right_click": { "$ref": "#/definitions/command", "default": "" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },

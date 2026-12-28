@@ -16,6 +16,7 @@ BarItem {
     readonly property int chosenSize: size + 2 * bar.unit(dots ? 9 : 14)
     readonly property int gap: bar.unit(dots ? 7 : 3)
     ends: bar.unit(3)
+    shown: tags.length > 0
 
     // the first one, if several show; the rest are marked without moving
     readonly property int first: tags.find(t => t.selected)?.number ?? 0

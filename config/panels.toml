@@ -18,7 +18,7 @@
 [quick]
 # The quick settings.
 
-# What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs hyprsunset.
+# What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs Hyprland with hyprsunset.
 #toggles = ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone"]
 
 # The brightness of every monitor and of the keyboard, if controls.toml can read it.

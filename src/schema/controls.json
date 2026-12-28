@@ -92,7 +92,7 @@
           "default": 3600,
           "minimum": 1000,
           "maximum": 6000,
-          "description": "In kelvin, through hyprsunset; less is warmer."
+          "description": "In kelvin; less is warmer."
         }
       }
     }

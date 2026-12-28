@@ -34,6 +34,7 @@ It is being built piece by piece. Done so far:
 ## Install
 
 Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come with hem.
+Other compositors work in part; see [Another compositor](#another-compositor).
 Brightness uses [shade](https://github.com/dimgerasimou/shade), or any command you set. The
 charger and battery use UPower, and the power profile comes from power-profiles-daemon or a
 file you name in `controls.toml`; the network uses NetworkManager and Bluetooth uses BlueZ.
@@ -84,6 +85,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
+| `hem language next` | the next language of the keyboard |
 | `hem overview` | opens or closes the overview of all tags and windows |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
@@ -388,6 +390,7 @@ with it:
 
 | Plugin | Adds | On the bar |
 |---|---|---|
+| `hyprland` | what hem knows about Hyprland | |
 | `launcher` | programs, clipboard, symbols, calculator: `hem launcher`, `hem menu` | |
 | `look` | wallpapers and themes of loom, `hem panel look` | `theme` |
 | `overview` | all tags with their windows, `hem overview` | |
@@ -408,7 +411,7 @@ items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "
 right_click = "hem panel timers {monitor}"
 ```
 
-Each has a settings file like the rest of hem, named after the plugin, such as `timers.toml`.
+All but `hyprland` have a settings file like the rest of hem, named after the plugin, such as `timers.toml`.
 
 Put a plugin of your own, or one you got from somebody, in `~/.config/hem/plugins` and restart
 hem. If it has a mistake, hem leaves it out, says why and goes on.
@@ -492,6 +495,53 @@ A plugin can use everything hem has: `qs.common` for the look, `qs.config` for t
 and the colors, `qs.services` for the computer. An item, a panel or a command with the name of
 one of hem's replaces it.
 
+### Another compositor
+
+What hem asks of Hyprland is all in the `hyprland` plugin. hem picks the plugin that is named
+like the compositor that runs, which is `echo $XDG_CURRENT_DESKTOP` in lower case, and uses the
+`Compositor.qml` in it. If there is none, tags, layouts, languages, the overview, the night
+light and the animations of the windows are missing, and the rest works, as long as the
+compositor has the layer-shell protocol.
+
+This is `~/.config/hem/plugins/sway/Compositor.qml`, which adds the workspaces of sway. The
+folder needs a `Plugin.qml` only if it adds something else too.
+
+```qml
+import Quickshell.I3
+import qs.plugins
+
+PluginCompositor {
+    activeMonitor: I3.focusedMonitor?.name ?? ""
+    desks: {
+        const desks = {};
+        for (const monitor of I3.monitors.values)
+            desks[monitor.name] = {
+                layout: "",
+                tags: [1, 2, 3, 4, 5].map(number => {
+                    const workspace = I3.workspaces.values.find(w => w.number === number);
+                    const here = workspace?.monitor === monitor;
+                    return {
+                        number: number,
+                        occupied: workspace !== undefined,
+                        selected: here && workspace.active,
+                        elsewhere: !here && (workspace?.active ?? false),
+                        urgent: workspace?.urgent ?? false
+                    };
+                })
+            };
+        return desks;
+    }
+
+    function showTag(monitor, number) {
+        I3.dispatch(`workspace number ${number}`);
+    }
+}
+```
+
+`src/plugins/PluginCompositor.qml` lists what else it can have; leave out what it can't do.
+
+### Giving it to others
+
 To package a plugin, install its folder into `/usr/share/hem/plugins`, and let the package
 depend on hem. What plugins can use may still change from one version of hem to the next.
 
@@ -513,8 +563,8 @@ depend on hem. What plugins can use may still change from one version of hem to 
   `src/services/Commands.qml`.
 - **A section of the launcher** is one file in `src/plugins/launcher`, such as `Clipboard.qml`, and its
   name in `Launch.qml`, `qmldir` and `options.json`.
-- **Another compositor** only concerns `src/services/Compositor.qml`: nothing else in hem
-  knows about Hyprland. The top of the file lists what the rest of hem uses.
+- **Something hem asks of the compositor** is in `src/plugins/PluginCompositor.qml`,
+  `src/services/Compositor.qml` and `src/plugins/hyprland`; nothing else knows about Hyprland.
 
 ## License
 

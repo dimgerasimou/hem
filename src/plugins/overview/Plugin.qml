@@ -2,9 +2,12 @@
 // All tags with their windows.
 
 import qs.plugins
+import qs.services
 
 Plugin {
-    commands: ({ overview: () => overview.toggle() })
+    commands: ({ 
+        overview: () => Object.keys(Compositor.desks).length > 0 ? overview.toggle() : "hem doesn't know the tags of this compositor"
+     })
 
     Overview { id: overview }
 }

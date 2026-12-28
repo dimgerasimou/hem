@@ -13,7 +13,7 @@
 # Size of everything: 0.9 is 10% smaller, 1.2 is 20% bigger.
 #scale = 1
 
-# Blur what is behind hem. How strong is up to Hyprland.
+# Blur what is behind hem. How strong is up to the compositor.
 #blur = true
 
 # Plugins to leave out, by the names of their folders, such as ["look"].

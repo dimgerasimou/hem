@@ -13,6 +13,7 @@ usage: hem start                            start the shell
        hem output next|previous|list|NAME   choose where sound comes out
        hem input next|previous|list|NAME
        hem brightness up|down|PERCENT [MONITOR]
+       hem language next                    of the keyboard
        hem locks                            show a lock key that changed
        hem dnd on|off|toggle|status
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
@@ -65,7 +66,14 @@ start)
 	HEM_PLUGINS=$(for file in "$share"/plugins/*/Plugin.qml "$config"/plugins/*/Plugin.qml; do
 		[ ! -e "$file" ] || echo "${file%/Plugin.qml}"
 	done)
-	export HEM_PLUGINS
+	# XDG_CURRENT_DESKTOP is such as "Hyprland" or "sway:wlroots"
+	HEM_COMPOSITOR=
+	for name in $(printf '%s' "${XDG_CURRENT_DESKTOP-}" | tr 'A-Z:' 'a-z '); do
+		for file in "$config/plugins/$name/Compositor.qml" "$share/plugins/$name/Compositor.qml"; do
+			[ -n "$HEM_COMPOSITOR" ] || [ ! -e "$file" ] || HEM_COMPOSITOR=$file
+		done
+	done
+	export HEM_PLUGINS HEM_COMPOSITOR
 	exec quickshell -p "$share"
 	;;
 options)

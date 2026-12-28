@@ -46,6 +46,7 @@ Singleton {
         output: words => root._device(Audio.outputs, Audio.output.node, words),
         input: words => root._device(Audio.inputs, Audio.input.node, words),
         brightness: words => root._brightness(words),
+        language: words => words[0] === "next" ? Compositor.nextLanguage() : "use next",
         locks: () => Locks.refresh(),
         dnd: words => root._switch(DoNotDisturb, words),
         caffeine: words => root._switch(Caffeine, words),
@@ -60,7 +61,7 @@ Singleton {
             : `use one of your own items on the bar: ${Config.customItems.join(", ") || "there are none"}`,
         notifications: words => root._notifications(words[0]),
         popup: words => root._popup(words),
-        check: () => [...Config.problems, ...Plugins.worries].join("\n")
+        check: () => [...Config.problems, ...Plugins.worries, Compositor.problem].filter(p => p).join("\n")
     }, Plugins.commands)
 
     // returns { error } or { answer }
