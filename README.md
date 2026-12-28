@@ -101,6 +101,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem power` | opens or closes the power menu |
 | `hem power lock`, `suspend`, `reboot`... | does it right away, without the menu |
 | `hem popup icon=touchpad Trackpad off` | your own text; `value=40` adds a bar |
+| `hem settings`, or with `bar`, `popup`, `launcher`... | opens the [settings window](#the-settings-window), at that page |
 | `hem check` | lists mistakes in your settings |
 | `hem options popup` | lists the options of a file, or of all of them |
 
@@ -181,6 +182,21 @@ notifications have no use for the center, left and right.
 elsewhere; `"horizontal"` or `"vertical"` decides it yourself. `appear` is how it comes and
 goes: `"fade"`, `"slide"` from its edge, or `"grow"`. Hyprland does the moving, as fast as
 its animations `layersIn`, `layersOut` and `fadeLayers` say.
+
+### The settings window
+
+`hem settings` shows every option there is, those of plugins too, and changes these same
+files. You can use both: the window shows what you change in a file, and leaves your comments
+and the order of the lines as they are.
+
+- It writes only the line of the option you change, which you see at the bottom. The arrow next
+  to a name takes that line out again, so the default counts.
+- **Undo**, or Ctrl+Z, takes back the last change, and the ones before it. Ctrl+F searches all
+  options.
+- A file with a mistake that keeps it from being read is not changed until you correct it. The
+  same goes for one that says `# Written by` at its top, since a theme tool would write over it.
+
+It is a program of its own, so it uses nothing while it is closed.
 
 ### The bar
 
@@ -397,6 +413,7 @@ with it:
 | `password` | the password prompt, when a program needs more rights | |
 | `power` | `hem power`, and its buttons in the launcher | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` |
+| `settings` | the settings window, `hem settings` | |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` |
 | `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` |
 
@@ -485,6 +502,9 @@ section with the name of an item is for that item: what a click does, and so on.
   }
 }
 ```
+
+They get a page in the settings window by themselves. `description` explains an option there,
+and `"name"` and `"icon"` next to the first `"type"` are for the page itself.
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
 the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`. For the

@@ -1,6 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "sound.toml",
+  "name": "Sound devices",
+  "icon": "speaker",
   "description": "Your names for sound devices and programs, which ones are hidden, and their order.\nThe sound panel writes this file: right click something there to change it. What EasyEffects adds is hidden from the start.",
   "type": "object",
   "additionalProperties": false,

@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "overview.toml",
+  "icon": "grid_view",
   "description": "All tags with their windows, opened with `hem overview`.",
   "type": "object",
   "additionalProperties": false,

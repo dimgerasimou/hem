@@ -16,6 +16,10 @@ QtObject {
     property var values: Check.defaults(schema)
     property var problems: []   // { line, message }
 
+    property string text: ""
+    property var data: ({})     // what the file says, without the defaults
+    property bool broken: false // it isn't valid TOML
+
     readonly property var schema: Check.resolved(JSON.parse(schemaFile.text()))
 
     readonly property FileView schemaFile: FileView {
@@ -34,21 +38,28 @@ QtObject {
     }
 
     function write(data) {
-        const text = Write.toml(name, data);
+        save(Write.toml(name, data));
+    }
+
+    function save(text) {
         file.setText(text);
         parse(text);
     }
 
     // A file that isn't valid TOML changes nothing until it is fixed.
     function parse(text) {
+        root.text = text;
         let data;
         try {
             data = TomlLibrary.Toml.parse(text);
         } catch (e) {
             const reason = e.message.split("\n")[0].replace("Invalid TOML document: ", "");
+            broken = true;
             problems = [{ line: e.line ?? 0, message: `can't be read: ${reason}` }];
             return;
         }
+        broken = false;
+        root.data = data;
         const result = Check.read(schema, data, text);
         values = result.values;
         problems = result.problems;

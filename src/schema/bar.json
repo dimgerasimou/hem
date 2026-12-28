@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "bar.toml",
+  "icon": "toolbar",
   "description": "The bar.\nEvery item has a section, with its click, right_click, middle_click, scroll_up and scroll_down: a command, or \"\" for nothing. The ones that start with \"hem \" start no program and are faster; {monitor} is the monitor the bar is on.",
   "type": "object",
   "additionalProperties": false,

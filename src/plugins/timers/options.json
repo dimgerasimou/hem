@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "timers.toml",
+  "icon": "timer",
   "description": "The timers, started with `hem timer 10m Tea`, in the launcher or in their panel.",
   "type": "object",
   "additionalProperties": false,

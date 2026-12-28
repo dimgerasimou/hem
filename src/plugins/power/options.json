@@ -1,6 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "power.toml",
+  "name": "Power menu",
+  "icon": "power_settings_new",
   "description": "The power menu, opened with `hem power`.",
   "type": "object",
   "additionalProperties": false,

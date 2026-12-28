@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "controls.toml",
+  "icon": "instant_mix",
   "description": "How the commands behave, and where hem finds things.",
   "type": "object",
   "additionalProperties": false,

@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// `hem settings`: a window to change everything in ~/.config/hem.
+
+import Quickshell
+import Quickshell.Io
+import qs.plugins
+import qs.services
+
+Plugin {
+    commands: ({ settings: words => open(words[0] ?? "") })
+
+    function open(page) {
+        if (window.running) {
+            Quickshell.execDetached(["quickshell", "ipc", "-p", window.program, "call", "settings", "open", page]);
+            Compositor.focusApp(["hem-settings"]);
+            return;
+        }
+        window.page = page;
+        window.running = true;
+    }
+
+    // a program of its own, so nothing of it stays after it closes
+    Process {
+        id: window
+        readonly property string program: Quickshell.shellPath("program.qml")
+        property string page
+        command: ["quickshell", "-p", program]
+        environment: ({
+            HEM_PROGRAM: `${Plugins.folders.settings}/Settings.qml`,
+            HEM_PAGE: page,
+            QS_APP_ID: "hem-settings"
+        })
+        stderr: SplitParser { onRead: line => console.warn(line) }
+    }
+}

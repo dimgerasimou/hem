@@ -1,6 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "password.toml",
+  "name": "Password prompt",
+  "icon": "lock",
   "description": "The prompt for your password, when a program needs more rights.",
   "type": "object",
   "additionalProperties": false,

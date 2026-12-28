@@ -23,13 +23,13 @@ Singleton {
 
     readonly property list<ConfigFile> files: [
         ConfigFile { id: hemFile; name: "hem" },
-        ConfigFile { id: themeFile; name: "theme" },
         ConfigFile { id: barFile; name: "bar" },
+        ConfigFile { id: popupFile; name: "popup" },
+        ConfigFile { id: notificationsFile; name: "notifications" },
         ConfigFile { id: panelsFile; name: "panels" },
         ConfigFile { id: soundFile; name: "sound" },
-        ConfigFile { id: notificationsFile; name: "notifications" },
-        ConfigFile { id: popupFile; name: "popup" },
-        ConfigFile { id: controlsFile; name: "controls" }
+        ConfigFile { id: controlsFile; name: "controls" },
+        ConfigFile { id: themeFile; name: "theme" }
     ]
 
     // the items on the bar, in no order

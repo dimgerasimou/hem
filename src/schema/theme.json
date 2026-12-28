@@ -1,6 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "theme.toml",
+  "name": "Colors",
+  "icon": "colors",
   "description": "Colours, as #rrggbb. A theme tool can write this file; the defaults are Catppuccin Mocha.",
   "type": "object",
   "additionalProperties": false,

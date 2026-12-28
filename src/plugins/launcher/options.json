@@ -1,6 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "launcher.toml",
+  "icon": "search",
   "description": "The launcher, opened with `hem launcher`.",
   "type": "object",
   "additionalProperties": false,

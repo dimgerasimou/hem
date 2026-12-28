@@ -86,13 +86,14 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Config.px(7)
                     Icon {
+                        visible: name !== ""
                         name: choice.modelData.icon
                         color: choice.ink
                         font.pixelSize: Config.px(19)
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, choice.width - Config.px(40))
+                        width: Math.min(implicitWidth, choice.width - Config.px(choice.modelData.icon ? 40 : 14))
                         text: choice.modelData.title
                         color: choice.ink
                         elide: Text.ElideRight
