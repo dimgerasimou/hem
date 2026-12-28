@@ -1,7 +1,7 @@
 #:schema /usr/share/hem/schema/controls.json
 
 # ~/.config/hem/controls.toml
-# How the commands behave, and where hem finds things.
+# How the commands behave, and which plugins they use.
 # Everything is optional; these are the defaults. Saving applies it.
 
 [volume]
@@ -22,22 +22,13 @@
 # Percent for each up or down.
 #step = 5
 
-# Changes the brightness and prints the new percent. {action} is up, down or set; {monitor} is a name such as eDP-1.
-#command = "shade {action} {amount} {monitor}"
-
-# Prints the percent without changing it, for the quick settings.
-#read = "shade get {monitor}"
+# The plugin that changes it, by its name. auto is the first that works on this computer.
+#plugin = "auto"
 
 [power_profile]
 
-# Empty follows power-profiles-daemon. For another program, a file that holds the name of the profile in use, such as "/run/powerprofile/last".
-#file = ""
-
-# With a file, the profiles to choose from in the quick settings, such as ["battery", "balanced", "gaming"].
-#profiles = []
-
-# With a file, the command that changes the profile, such as "powerprofile set {profile}".
-#set = ""
+# The plugin they come from, by its name. auto is the first that works on this computer.
+#plugin = "auto"
 
 [night_light]
 

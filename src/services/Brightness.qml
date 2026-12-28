@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Brightness of any monitor, through the command in controls.toml.
+// Brightness of any monitor, through a plugin.
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.config
+import qs.plugins
 
 Singleton {
     id: root
@@ -15,6 +15,12 @@ Singleton {
 
     // percent, by monitor, of those that were read or changed
     property var levels: ({})
+
+    readonly property var _from: Plugins.brightness
+    on_FromChanged: {
+        _read = {};
+        levels = {};
+    }
 
     // What is still to do for each monitor: { step }, { set } or { read }. External
     // monitors take a while to answer, so the steps of a held key add up
@@ -61,15 +67,17 @@ Singleton {
             _next();
             return;
         }
-        const fill = {
-            action: "set" in job ? "set" : job.step > 0 ? "up" : "down",
-            amount: Math.min(100, Math.abs(job.set ?? job.step)),
-            monitor: monitor
-        };
+        const command = !_from ? [] : job.read ? _from.read(monitor)
+            : _from.change(monitor, "set" in job ? "set" : job.step > 0 ? "up" : "down", Math.min(100, Math.abs(job.set ?? job.step)));
+        if (command.length === 0) {
+            if (!job.read)
+                failed(monitor);
+            _next();
+            return;
+        }
         process.monitor = monitor;
         process.reads = job.read ?? false;
-        process.command = Config.controls.brightness[process.reads ? "read" : "command"].split(/\s+/).filter(w => w !== "")
-            .map(word => word.replace(/\{(\w+)\}/g, (all, key) => fill[key] ?? all));
+        process.command = command.map(String);
         process.running = true;
     }
 

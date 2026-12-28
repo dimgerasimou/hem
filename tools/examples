@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 for schema in src/schema/*.json src/plugins/*/options.json; do
+	[ "$(jq '.properties | length' "$schema")" != 0 ] || continue
 	name=$(basename "${schema%/options.json}" .json)
 	jq -r --arg name "$name" --arg schema "${schema#src/}" '
 		def comment: "# " + (.description | gsub("\n"; "\n# "));

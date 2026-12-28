@@ -48,12 +48,12 @@
         "brightness": {
           "type": "boolean",
           "default": true,
-          "description": "The brightness of every monitor and of the keyboard, if controls.toml can read it."
+          "description": "The brightness of every monitor and of the keyboard, as far as it can be read."
         },
         "profiles": {
           "type": "boolean",
           "default": true,
-          "description": "The power profiles. For anything but power-profiles-daemon, name them in controls.toml."
+          "description": "The power profiles."
         }
       }
     }

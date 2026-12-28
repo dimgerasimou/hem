@@ -35,9 +35,10 @@ It is being built piece by piece. Done so far:
 
 Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come with hem.
 Other compositors work in part; see [Another compositor](#another-compositor).
-Brightness uses [shade](https://github.com/dimgerasimou/shade), or any command you set. The
-charger and battery use UPower, and the power profile comes from power-profiles-daemon or a
-file you name in `controls.toml`; the network uses NetworkManager and Bluetooth uses BlueZ.
+Brightness uses [shade](https://github.com/dimgerasimou/shade), and the power profiles come from
+power-profiles-daemon or [powerprofile](https://github.com/dimgerasimou/powerprofile); a
+[plugin](#making-one) can use something else for either. The charger and battery use UPower,
+the network uses NetworkManager and Bluetooth uses BlueZ.
 In the launcher, the clipboard needs [cliphist](https://github.com/sentriz/cliphist) and
 the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
 (`pacman-contrib`) and `paru`, or the commands you set there. The night light in the quick
@@ -165,7 +166,7 @@ applies it.
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
-| `controls.toml` | steps and limits of volume and brightness, where the power profile comes from, how warm the night light is |
+| `controls.toml` | steps and limits of volume and brightness, which plugin changes the brightness and the power profile, how warm the night light is |
 | `theme.toml` | colors; made to be written by a theme tool |
 | `launcher.toml`, `power.toml`... | a [plugin](#plugins), by its name |
 
@@ -335,14 +336,21 @@ reads the screen directly, nor the camera.
 The quick settings show only what this computer has. The arrow on Wi-Fi and Bluetooth,
 or a right click, opens the networks or the devices: a click connects or disconnects,
 and a new network asks for its password. The brightness button unfolds a level for every
-monitor that `brightness.read` in `controls.toml` can read. If the power profile comes
-from a file, tell hem the profiles and how to change them:
+monitor whose brightness can be read.
+
+The brightness and the power profiles come from plugins. hem uses the first one that works on
+this computer; name one in `controls.toml` to use that:
 
 ```toml
 [power_profile]
-file = "/run/powerprofile/last"
+plugin = "powerprofile"
+```
+
+With `powerprofile`, all of its profiles are there to choose from, or those you name in
+`powerprofile.toml`:
+
+```toml
 profiles = ["battery", "balanced", "gaming"]
-set = "powerprofile set {profile}"
 ```
 
 The look panel opens with `hem panel look`, or a right click on its sun or moon if the bar
@@ -430,8 +438,11 @@ with it:
 | `overview` | all tags with their windows, `hem overview` | |
 | `password` | the password prompt, when a program needs more rights | |
 | `power` | `hem power`, and its buttons in the launcher | |
+| `power-profiles-daemon` | the power profiles of that daemon, which has to run | |
+| `powerprofile` | the power profiles of powerprofile | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` |
 | `settings` | the settings window, `hem settings` | |
+| `shade` | the brightness of monitors and the keyboard, through shade | |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` |
 | `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` |
 
@@ -446,7 +457,8 @@ items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "
 right_click = "hem panel timers {monitor}"
 ```
 
-All but `hyprland` have a settings file like the rest of hem, named after the plugin, such as `timers.toml`.
+Those with options have a settings file like the rest of hem, named after the plugin, such as
+`timers.toml`.
 
 Put a plugin of your own, or one you got from somebody, in `~/.config/hem/plugins` and restart
 hem. If it has a mistake, hem leaves it out, says why and goes on.
@@ -531,6 +543,28 @@ A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list
 the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`. For the
 launcher, `entries` is what it also finds, as in `src/plugins/power`, and `find` what it shows
 first for what you type, as in `src/plugins/timers`.
+
+The brightness and the power profiles come from a plugin too, so hem can use any program for
+them. This is all of `~/.config/hem/plugins/backlight/Plugin.qml`, for the screen of a laptop
+with `brightnessctl`:
+
+```qml
+import qs.plugins
+
+Plugin {
+    brightness: PluginBrightness {
+        function read(monitor) {
+            return monitor.startsWith("eDP") ? ["sh", "-c", "brightnessctl -m | cut -d, -f4"] : [];
+        }
+        function change(monitor, action, amount) {
+            const to = { up: `+${amount}%`, down: `${amount}%-`, set: `${amount}%` }[action];
+            return monitor.startsWith("eDP") ? ["sh", "-c", `brightnessctl -m set ${to} | cut -d, -f4`] : [];
+        }
+    }
+}
+```
+
+`src/plugins/PluginBrightness.qml` and `src/plugins/PluginProfiles.qml` tell what each part is.
 
 A plugin can use everything hem has: `qs.common` for the look, `qs.config` for the settings
 and the colors, `qs.services` for the computer. An item, a panel or a command with the name of

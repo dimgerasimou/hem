@@ -4,9 +4,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
+import qs.plugins
 
 Singleton {
     id: root
@@ -19,8 +19,7 @@ Singleton {
 
     // the power profile in use, and all there are
     property string profile: ""
-    readonly property var profiles: _file !== "" ? Config.controls.power_profile.profiles
-        : _names.slice(0, PowerProfiles.hasPerformanceProfile ? 3 : 2)
+    readonly property var profiles: Array.from(Plugins.profiles?.names ?? [])
 
     signal chargerChanged()
     signal batteryLow()
@@ -46,10 +45,7 @@ Singleton {
         interval: Config.bar.animation === "none" ? 0 : 600
         onTriggered: {
             patience.restart();
-            if (root._file !== "")
-                Compositor.run(Config.controls.power_profile.set.replace(/\{profile\}/g, root.wanted));
-            else
-                PowerProfiles.profile = root._names.indexOf(root.wanted);
+            Plugins.profiles?.use(root.wanted);
         }
     }
 
@@ -73,18 +69,19 @@ Singleton {
             batteryLow();
     }
 
-    readonly property string _file: Config.controls.power_profile.file
-    readonly property var _names: ["Power saver", "Balanced", "Performance"]       // the daemon's
-    readonly property string _daemon: _file !== "" ? "" : _names[PowerProfiles.profile]
-    on_DaemonChanged: _switchTo(_daemon)
-    Component.onCompleted: _switchTo(_daemon)
+    readonly property var _now: ({ from: Plugins.profiles, name: Plugins.profiles?.used ?? "" })
+    property var _from: null
+    on_NowChanged: _switch()
+    Component.onCompleted: _switch()
 
-    function _switchTo(name) {
+    function _switch() {
+        const { from, name } = _now;
         if (name === wanted)
             wanted = "";
-        if (name === "" || name === profile)
+        const first = profile === "" || from !== _from;
+        _from = from;
+        if (name === profile)
             return;
-        const first = profile === "";
         profile = name;
         if (_started && !first)
             profileSwitched();
@@ -95,13 +92,5 @@ Singleton {
         interval: 2000
         running: true
         onTriggered: root._started = true
-    }
-
-    FileView {
-        path: root._file
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root._switchTo(text().trim())     // empty while it is being written
     }
 }

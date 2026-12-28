@@ -1,0 +1,8 @@
+#:schema /usr/share/hem/plugins/powerprofile/options.json
+
+# ~/.config/hem/powerprofile.toml
+# The power profiles of powerprofile.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# The ones to choose from, such as ["battery", "balanced", "gaming"]. [] is all of them.
+#profiles = []

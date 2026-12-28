@@ -23,8 +23,9 @@ Plugin {
         Quickshell.execDetached(["quickshell", "ipc", "-p", window.program, "call", "settings", what, text]);
     }
 
-    // only a plugin that runs knows its items
-    readonly property string pluginItems: JSON.stringify(Plugins.running.map(p => ({ plugin: p.name, items: p.plugin.items })))
+    // only a plugin that runs knows what it has
+    readonly property string pluginItems: JSON.stringify(Plugins.running.map(p => ({ plugin: p.name, items: p.plugin.items,
+        gives: ["profiles", "brightness"].filter(part => p.plugin[part] !== null) })))
     onPluginItemsChanged: if (window.running) tell("items", pluginItems)
 
     // a program of its own, so nothing of it stays after it closes

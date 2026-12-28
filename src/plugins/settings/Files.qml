@@ -17,7 +17,7 @@ Singleton {
     readonly property var pages: [...Array.from(Config.files, f => _page(f, false)),
         { name: "plugins", title: "Plugins", label: "On and off", icon: "toggle_on", about: "What hem does beyond the bar and its panels.",
             plugin: false, file: Config.files[0], switches: true },
-        ...folders.instances.filter(f => f.file).map(f => _page(f.file, true))]
+        ...folders.instances.filter(f => f.file && Object.keys(f.file.schema.properties).length > 0).map(f => _page(f.file, true))]
 
     function page(name) {
         return pages.find(p => p.name === name) ?? null;
@@ -56,11 +56,11 @@ Singleton {
     // what turns them on and off. This one can't turn itself off.
     readonly property var switches: mains.instances.filter(m => m.text() !== "" && m.modelData !== "settings").map(m => {
         const name = m.modelData;
-        const own = page(name);
+        const schema = folders.instances.find(f => f.modelData === name)?.file?.schema;
         return {
             path: [name],
-            title: own?.title ?? nice(name),
-            schema: { type: "boolean", description: own?.about ?? "" },
+            title: schema?.name || nice(name),
+            schema: { type: "boolean", description: schema?.description ?? "" },
             get: () => !disabled.includes(name),
             set: on => root.set({ file: Config.files[0], path: ["disabled_plugins"],
                 schema: Config.files[0].schema.properties.disabled_plugins },
@@ -119,7 +119,12 @@ Singleton {
     function inside(file, path, schema) {
         // "On and off" stands in for disabled_plugins
         return Object.entries(schema.properties ?? {}).filter(([key]) => key !== "disabled_plugins").map(([key, option]) =>
-            ({ file, path: [...path, key], schema: option }));
+            ({ file, path: [...path, key], schema: option.from ? _oneOf(option) : option }));
+    }
+    // the plugins to choose from
+    function _oneOf(option) {
+        const there = JSON.parse(pluginItems).filter(p => p.gives.includes(option.from)).map(p => p.plugin);
+        return Object.assign({}, option, { enum: ["auto", ...there] });
     }
     function isSection(option) {
         return option.schema.type === "object" && option.schema.properties !== undefined;

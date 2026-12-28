@@ -31,6 +31,23 @@ Singleton {
     readonly property var worries: running.map(p => p.plugin.problem).filter(p => p)
     readonly property var commands: Object.assign({}, ...running.map(p => p.plugin.commands))
 
+    // The profiles or the brightness: from the plugin that controls.toml names, or
+    // from the first that works.
+    readonly property var profiles: _chosen("profiles", Config.controls.power_profile.plugin)
+    readonly property var brightness: _chosen("brightness", Config.controls.brightness.plugin)
+    function giving(part) {
+        return running.filter(p => p.plugin[part] !== null);
+    }
+    function _chosen(part, name) {
+        return giving(part).map(p => p.plugin[part])
+            .find((made, i) => name === "auto" ? made.works : giving(part)[i].name === name) ?? null;
+    }
+    function _missing(part, name, what) {
+        const there = giving(part).map(p => p.name);
+        return name === "auto" || there.includes(name) ? []
+            : [`controls.toml: there is no plugin "${name}" for ${what}; there are ${["auto", ...there].join(", ")}`];
+    }
+
     function itemFile(name) {
         return running.find(p => p.plugin.items.includes(name))?.fileOf(name, "Item") ?? "";
     }
@@ -55,6 +72,8 @@ Singleton {
 
     readonly property var problems: [
         ...disabled.filter(name => !folders[name]).map(name => `hem.toml: there is no plugin "${name}" to disable`),
+        ..._missing("profiles", Config.controls.power_profile.plugin, "the power profiles"),
+        ..._missing("brightness", Config.controls.brightness.plugin, "the brightness"),
         ...[].concat(...loader.instances.map(p => p.problem !== "" ? [`plugin "${p.name}": ${p.problem}`]
             : p.file ? Config.describe(p.file) : []))
     ]

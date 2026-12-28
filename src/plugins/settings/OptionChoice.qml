@@ -9,8 +9,13 @@ import qs.panels
 OptionControl {
     id: root
     readonly property var all: option.schema.enum
-    readonly property real each: Math.max(...all.map(e => letters.advanceWidth(Files.nice(String(e))))) + Config.px(42)
+    readonly property real each: Math.max(...all.map(e => letters.advanceWidth(word(e)))) + Config.px(42)
     readonly property bool fits: each * all.length + Config.px(8) <= Math.min(room, Config.px(460))
+
+    // the name of a plugin stays as it is
+    function word(e) {
+        return option.schema.from && e !== "auto" ? e : Files.nice(String(e));
+    }
 
     implicitWidth: shown.width
     implicitHeight: shown.height
@@ -38,7 +43,7 @@ OptionControl {
         PanelSwitch {
             width: root.each * root.all.length + Config.px(8)
             height: Config.px(38)
-            choices: root.all.map(e => ({ key: String(e), icon: "", title: Files.nice(String(e)) }))
+            choices: root.all.map(e => ({ key: String(e), icon: "", title: word(e) }))
             chosen: String(root.value)
             focused: root.activeFocus ? at : -1
             onPicked: key => root.set(root.all.find(e => String(e) === key))
@@ -48,7 +53,7 @@ OptionControl {
         id: apart
         Chips {
             width: root.room
-            words: root.all.map(e => ({ key: e, title: Files.nice(String(e)), chosen: e === root.value }))
+            words: root.all.map(e => ({ key: e, title: word(e), chosen: e === root.value }))
             onPicked: key => root.set(key)
         }
     }

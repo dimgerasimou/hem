@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "controls.toml",
   "icon": "instant_mix",
-  "description": "How the commands behave, and where hem finds things.",
+  "description": "How the commands behave, and which plugins they use.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -50,15 +50,11 @@
           "maximum": 50,
           "description": "Percent for each up or down."
         },
-        "command": {
+        "plugin": {
           "type": "string",
-          "default": "shade {action} {amount} {monitor}",
-          "description": "Changes the brightness and prints the new percent. {action} is up, down or set; {monitor} is a name such as eDP-1."
-        },
-        "read": {
-          "type": "string",
-          "default": "shade get {monitor}",
-          "description": "Prints the percent without changing it, for the quick settings."
+          "default": "auto",
+          "from": "brightness",
+          "description": "The plugin that changes it, by its name. auto is the first that works on this computer."
         }
       }
     },
@@ -66,22 +62,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "file": {
+        "plugin": {
           "type": "string",
-          "default": "",
-          "description": "Empty follows power-profiles-daemon. For another program, a file that holds the name of the profile in use, such as \"/run/powerprofile/last\"."
-        },
-        "profiles": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": [],
-          "description": "With a file, the profiles to choose from in the quick settings, such as [\"battery\", \"balanced\", \"gaming\"].",
-          "ordered": true
-        },
-        "set": {
-          "type": "string",
-          "default": "",
-          "description": "With a file, the command that changes the profile, such as \"powerprofile set {profile}\"."
+          "default": "auto",
+          "from": "profiles",
+          "description": "The plugin they come from, by its name. auto is the first that works on this computer."
         }
       }
     },

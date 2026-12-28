@@ -21,6 +21,10 @@ Scope {
     property var entries: []
     property var find: typed => []
 
+    // where the power profiles come from, and what changes the brightness
+    property PluginProfiles profiles: null
+    property PluginBrightness brightness: null
+
     // what `hem check` tells, if something doesn't work
     property string problem: ""
 }
