@@ -19,6 +19,7 @@
     "theme_rows": { "type": "integer", "default": 3, "minimum": 1, "maximum": 5 },
     "theme": {
       "type": "object",
+      "icon": "dark_mode",
       "additionalProperties": false,
       "description": "A sun or a moon, after the colors in theme.toml. To have it, add \"theme\" to the bar in bar.toml.",
       "properties": {

@@ -276,6 +276,7 @@
     },
     "clock": {
       "type": "object",
+      "icon": "schedule",
       "additionalProperties": false,
       "properties": {
         "time": {
@@ -297,6 +298,7 @@
     },
     "layout": {
       "type": "object",
+      "icon": "view_quilt",
       "additionalProperties": false,
       "description": "How the windows are arranged.",
       "properties": {
@@ -314,6 +316,7 @@
     },
     "tags": {
       "type": "object",
+      "icon": "tag",
       "additionalProperties": false,
       "description": "The tags, or the workspaces. A click goes to one and a right click adds it to what is shown.",
       "properties": {
@@ -339,6 +342,7 @@
     },
     "window": {
       "type": "object",
+      "icon": "web_asset",
       "additionalProperties": false,
       "description": "The title of the window in use. A standing bar leaves it out.",
       "properties": {
@@ -358,6 +362,7 @@
     },
     "media": {
       "type": "object",
+      "icon": "music_note",
       "additionalProperties": false,
       "description": "What plays music or video. Shows only when a program has something to play.",
       "properties": {
@@ -409,6 +414,7 @@
     },
     "tray": {
       "type": "object",
+      "icon": "more_horiz",
       "additionalProperties": false,
       "description": "Icons of running programs. A right click opens their menu.",
       "properties": {
@@ -429,6 +435,7 @@
     },
     "volume": {
       "type": "object",
+      "icon": "volume_up",
       "additionalProperties": false,
       "properties": {
         "text": {
@@ -451,6 +458,7 @@
     },
     "language": {
       "type": "object",
+      "icon": "translate",
       "additionalProperties": false,
       "properties": {
         "letters": {
@@ -469,6 +477,7 @@
     },
     "network": {
       "type": "object",
+      "icon": "wifi",
       "additionalProperties": false,
       "properties": {
         "text": {
@@ -485,6 +494,7 @@
     },
     "bluetooth": {
       "type": "object",
+      "icon": "bluetooth",
       "additionalProperties": false,
       "properties": {
         "text": {
@@ -507,6 +517,7 @@
     },
     "battery": {
       "type": "object",
+      "icon": "battery_5_bar",
       "additionalProperties": false,
       "properties": {
         "icon": {
@@ -551,6 +562,7 @@
     },
     "notifications": {
       "type": "object",
+      "icon": "notifications",
       "additionalProperties": false,
       "properties": {
         "show": {

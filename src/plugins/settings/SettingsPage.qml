@@ -20,21 +20,43 @@ Item {
     function _sections(file) {
         const options = Files.inside(file, [], file.schema);
         const parts = options.filter(o => Files.isSection(o));
+        if (byHand.item)
+            return _bar(file, options, parts);
         return [
             _section(file.name, "", "", options.filter(o => !Files.isSection(o)), false),
             ...parts.map(o => _section(`${file.name}.${o.path[0]}`, Files.nice(o.path[0]), o.schema.description ?? "",
                 Files.inside(file, o.path, o.schema), parts.length > 5))
         ].filter(s => s.options.length > 0);
     }
+    // under the board: the chosen item, the style, and the rest
+    function _bar(file, options, parts) {
+        const item = Files.item(byHand.item.chosen);
+        const style = parts.find(o => o.path[0] === byHand.item.style);
+        const shown = !item.section ? [] : [_section(`board.${item.name}`, item.title, item.section.schema.description ?? "",
+            Files.inside(item.section.file, item.section.path, item.section.schema), false)];
+        if (item.name.startsWith("custom."))
+            shown.forEach(s => {
+                [...s.options, ...s.clicks].forEach(o => o.inEntry = true);
+                s.remove = () => byHand.item.remove(item.name);
+            });
+        return [
+            ...shown.filter(s => s.options.length + s.clicks.length > 0),
+            _section(`board.${style.path[0]}`, `${Files.nice(style.path[0])} style`, "",
+                Files.inside(file, style.path, style.schema).filter(o => o.schema.type !== "array"), false),
+            _section("board", "The bar itself", "",
+                options.filter(o => !Files.isSection(o) && o.path[0] !== "style" && o.path[0] !== "custom"), false)
+        ];
+    }
     function _section(key, title, about, options, closed) {
         return { key, title, about, closed,
             options: options.filter(o => !Files.isClick(o)), clicks: options.filter(o => Files.isClick(o)) };
     }
     function _found(options) {
-        return Files.pages.map(p => ({
-            key: `search.${p.name}`, title: p.title, about: "", closed: false, clicks: [],
-            options: options.filter(o => o.file === p.file).slice(0, 40)
-        })).filter(s => s.options.length > 0);
+        return Files.pages.map(p => {
+            const found = options.filter(o => o.file === p.file).slice(0, 40);
+            const key = `search.${p.name} ${found.map(o => o.path.join(".")).join(" ")}`;
+            return { key, title: p.title, about: "", closed: false, options: found, clicks: [] };
+        }).filter(s => s.options.length > 0);
     }
     readonly property int _count: sections.reduce((n, s) => n + s.options.length, 0)
 
@@ -99,6 +121,17 @@ Item {
                         : notice.problems.join("\n") + (root.now.file.broken ? "\nCorrect this in the file first. Until then nothing here can change it." : "")
                     font.pixelSize: Config.px(13)
                 }
+            }
+
+            // what one of hem's files has at the top of its page
+            Loader {
+                id: byHand
+                active: root.typed === "" && root.page === "bar"
+                visible: active
+                width: parent.width
+                enabled: !(root.now?.file.broken ?? false)
+                opacity: enabled ? 1 : 0.5
+                sourceComponent: BarBoard { file: Files.page("bar").file }
             }
 
             Repeater {

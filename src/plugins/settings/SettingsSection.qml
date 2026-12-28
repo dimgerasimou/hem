@@ -21,9 +21,23 @@ Column {
         width: parent.width
         height: Config.px(8)
     }
-    Label {
+    Item {
         visible: root.section.title !== "" && !root.section.closed
-        text: root.section.title
+        width: parent.width
+        height: title.height
+        Label {
+            id: title
+            text: root.section.title
+        }
+        SettingsButton {
+            visible: root.section.remove !== undefined
+            anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+            }
+            icon: "delete"
+            onClicked: root.section.remove()
+        }
     }
     Label {
         visible: root.section.about !== "" && !root.section.closed

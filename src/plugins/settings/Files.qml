@@ -45,6 +45,30 @@ Singleton {
         return file.text.split("\n").slice(0, 5).find(l => /^# Written by /.test(l))?.slice(2) ?? "";
     }
 
+    // ---- the items of the bar, each { name, title, icon, section }
+
+    readonly property var items: {
+        const own = page("bar").file;
+        const made = (name, title, file, path, icon) => {
+            const section = path.reduce((all, key) => all?.properties?.[key] ?? all?.additionalProperties, file?.schema);
+            return { name, title, icon: section?.icon || icon, section: section ? { file, path, schema: section } : null };
+        };
+        const plugins = JSON.parse(Quickshell.env("HEM_ITEMS") || "[]");
+        return [
+            ...Array.from(Config.hemItems, name => made(name, nice(name), own, [name], "extension")),
+            ...[].concat(...plugins.map(({ plugin, items }) => {
+                const from = page(plugin);
+                return items.map(name => made(name, nice(name), from?.file, [name], from?.icon ?? "extension"));
+            })),
+            ...Object.keys(own.values.custom).map(name => made(`custom.${name}`, name, own, ["custom", name],
+                own.values.custom[name].icon || "terminal"))
+        ];
+    }
+    function item(name) {
+        return items.find(i => i.name === name)
+            ?? { name, title: name.replace(/^custom\./, ""), icon: "help", section: null };
+    }
+
     // ---- options, each { file, path, schema }
 
     function inside(file, path, schema) {
@@ -94,20 +118,30 @@ Singleton {
     readonly property bool canUndo: _done.length > 0
 
     function set(option, value) {
-        const usual = option.schema.default;
-        const isUsual = !option.own && usual !== undefined && JSON.stringify(value) === JSON.stringify(usual);
-        change(option, isUsual ? undefined : value);
+        setAll([{ option, value }]);
+    }
+    function change(option, value) {
+        changeAll([{ option, value }]);
     }
 
-    function change(option, value) {
-        const { file, path } = option;
-        // an entry of the user's own goes away with its last line
-        if (value === undefined && option.inEntry && isLast(option))
-            value = option.schema.default;
+    // several options of one file, as one change
+    function setAll(changes) {
+        changeAll(changes.map(({ option, value }) => {
+            const usual = option.schema?.default;
+            const isUsual = !option.own && usual !== undefined && JSON.stringify(value) === JSON.stringify(usual);
+            // an entry of the user's own goes away with its last line
+            return { option, value: isUsual && !(option.inEntry && isLast(option)) ? undefined : value };
+        }));
+    }
+    function changeAll(changes) {
+        if (changes.length === 0)
+            return;
+        const file = changes[0].option.file;
         const before = file.text;
-        let after;
+        let after = before || `#:schema ${file.schemaPath}\n`;
         try {
-            after = Edit.edited(before || `#:schema ${file.schemaPath}\n`, path, value);
+            for (const { option, value } of changes)
+                after = Edit.edited(after, option.path, value);
         } catch (e) {
             _say(`${file.name}.toml: ${e.message}`, true);
             return;
@@ -117,16 +151,19 @@ Singleton {
         file.save(after);
 
         // a slider on its way is one change
-        const key = [file.name, ...path].join("\n");
+        const key = [file.name, ...changes.map(c => c.option.path.join("\n"))].join("\n");
         const last = _done[_done.length - 1];
         const time = Date.now();
         const goesOn = last?.key === key && last.after === before && time - last.time < 700;
         _done = [..._done.slice(goesOn ? 0 : -99, goesOn ? -1 : undefined),
             { file, before: goesOn ? last.before : before, after, key, time }];
-
+        _say(`${file.name}.toml: ${changes.map(_told).join(",  ")}`);
+    }
+    function _told({ option, value }) {
+        const path = option.path;
         const section = path.length > 1 ? `[${path.slice(0, -1).join(".")}] ` : "";
         const name = path[path.length - 1];
-        _say(`${file.name}.toml: ${section}` + (value === undefined ? `${name} is not in it any more` : `${name} = ${Edit.toml(value)}`));
+        return section + (value === undefined ? `${name} is not in it any more` : `${name} = ${Edit.toml(value)}`);
     }
 
     function undo() {

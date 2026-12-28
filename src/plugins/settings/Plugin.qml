@@ -28,6 +28,8 @@ Plugin {
         environment: ({
             HEM_PROGRAM: `${Plugins.folders.settings}/Settings.qml`,
             HEM_PAGE: page,
+            // only a plugin that runs knows its items
+            HEM_ITEMS: JSON.stringify(Plugins.running.map(p => ({ plugin: p.name, items: p.plugin.items }))),
             QS_APP_ID: "hem-settings"
         })
         stderr: SplitParser { onRead: line => console.warn(line) }
