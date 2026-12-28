@@ -6,6 +6,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.plugins
+import qs.services
 import "duration.js" as Duration
 
 Singleton {
@@ -68,7 +70,7 @@ Singleton {
     }
 
     function snooze(entry) {
-        entry.ends = Date.now() + Config.timers.snooze * 60000;
+        entry.ends = Date.now() + Plugins.options.timers.snooze * 60000;
         _quiet(entry);
         _changed();
     }
@@ -124,10 +126,10 @@ Singleton {
             body: late ? `It was over at ${Qt.formatDateTime(new Date(entry.ends), "HH:mm")}` : `Set for ${goal(entry)}`,
             own: [
                 { identifier: "stop", text: "Stop", invoke: () => root.remove(entry) },
-                { identifier: "snooze", text: `${Config.timers.snooze} more min`, invoke: () => root.snooze(entry) }
+                { identifier: "snooze", text: `${Plugins.options.timers.snooze} more min`, invoke: () => root.snooze(entry) }
             ]
         });
-        sounding = Config.timers.ring > 0;
+        sounding = Plugins.options.timers.ring > 0;
         if (sounding)
             enough.restart();
     }
@@ -145,18 +147,18 @@ Singleton {
 
     property bool sounding: false
     readonly property bool _loud: sounding && ringing.length > 0
-        && !(Config.timers.muted === "silent" && Audio.output.muted)
+        && !(Plugins.options.timers.muted === "silent" && Audio.output.muted)
     on_LoudChanged: _alsoSpeakers = false
     Timer {
         id: enough
-        interval: Config.timers.ring * 60000
+        interval: Plugins.options.timers.ring * 60000
         onTriggered: root.sounding = false
     }
 
     readonly property bool _headphones: /head(phone|set)|earbud|bluez/i.test(`${Audio.output.node?.name} ${Audio.output.node?.description}`)
     property bool _alsoSpeakers: false
     Timer {
-        interval: Config.timers.speakers_after * 1000
+        interval: Plugins.options.timers.speakers_after * 1000
         running: root._loud && root._headphones && interval > 0
         onTriggered: root._alsoSpeakers = true
     }

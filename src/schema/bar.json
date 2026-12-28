@@ -8,8 +8,8 @@
     "item": {
       "type": "string",
       "anyOf": [
-        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "notifications"] },
-        { "type": "string", "pattern": "^[a-z_]+$", "description": "An item of a plugin, such as theme from the look plugin." },
+        { "type": "string", "enum": ["clock", "layout", "tags", "window", "media", "tray", "volume", "language", "network", "bluetooth", "battery", "notifications"] },
+        { "type": "string", "pattern": "^[a-z_]+$", "description": "An item of a plugin, such as updates." },
         { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
       ]
     },
@@ -95,13 +95,13 @@
       "properties": {
         "left": {
           "$ref": "#/definitions/items",
-          "default": [["clock", "timer"], "layout", "media", "tray"],
+          "default": ["clock", "layout", "media", "tray"],
           "description": "What is at the left, the center and the right. An inner [ ] puts items in the same pill."
         },
         "center": { "$ref": "#/definitions/items", "default": ["tags"] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
+          "default": [["volume", "language", "network", "bluetooth", "battery"], "notifications"]
         },
         "height": { "$ref": "#/definitions/height", "default": 42 },
         "gap": {
@@ -135,7 +135,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": [["clock", "timer"], "tags", "media", ["privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
+          "default": ["clock", "tags", "media", ["volume", "language", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "height": { "$ref": "#/definitions/height", "default": 46 },
@@ -160,12 +160,12 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["tags", ["clock", "timer"], "media", ["volume", "network", "bluetooth", "battery"]],
+          "default": ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "left": {
           "$ref": "#/definitions/items",
-          "default": ["privacy", "updates"],
+          "default": [],
           "description": "What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill."
         },
         "right": { "$ref": "#/definitions/items", "default": ["notifications"] },
@@ -206,7 +206,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "network", "bluetooth", "battery", "notifications"]],
+          "default": ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "popup": {
@@ -244,10 +244,10 @@
           "default": ["layout", "tags", "window"],
           "description": "What is at the left, the center and the right. Items in an inner [ ] are closer together."
         },
-        "center": { "$ref": "#/definitions/items", "default": [["clock", "timer"]] },
+        "center": { "$ref": "#/definitions/items", "default": ["clock"] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["media", "tray", "privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
+          "default": ["media", "tray", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
         },
         "height": { "$ref": "#/definitions/height", "default": 40 },
         "gap": {
@@ -288,24 +288,7 @@
           "description": "Written after it, less bright; \"\" is none. A standing bar has no room for it."
         },
         "click": { "$ref": "#/definitions/command", "default": "hem panel calendar {monitor}" },
-        "right_click": { "$ref": "#/definitions/command", "default": "hem panel timers {monitor}" },
-        "middle_click": { "$ref": "#/definitions/command", "default": "" },
-        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
-        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
-      }
-    },
-    "timer": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The next timer. Shows only while there is one; a right click on the clock opens the timers too.",
-      "properties": {
-        "text": {
-          "$ref": "#/definitions/text",
-          "default": "always",
-          "description": "When it shows the time that is left; hover is while the mouse is on it."
-        },
-        "click": { "$ref": "#/definitions/command", "default": "hem panel timers {monitor}" },
-        "right_click": { "$ref": "#/definitions/command", "default": "hem timer pause" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }
@@ -441,52 +424,6 @@
           "maximum": 100,
           "description": "Of the icons, in pixels on a pill 42 pixels high."
         }
-      }
-    },
-    "privacy": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Shows only while a program listens to the microphone or sees the screen.",
-      "properties": {
-        "text": {
-          "$ref": "#/definitions/text",
-          "default": "hover",
-          "description": "When it shows which programs; hover is while the mouse is on it."
-        },
-        "hide": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": [],
-          "description": "Programs to leave out, by the names in its panel; * stands for anything."
-        },
-        "click": { "$ref": "#/definitions/command", "default": "hem panel privacy {monitor}" },
-        "right_click": { "$ref": "#/definitions/command", "default": "hem microphone mute" },
-        "middle_click": { "$ref": "#/definitions/command" },
-        "scroll_up": { "$ref": "#/definitions/command" },
-        "scroll_down": { "$ref": "#/definitions/command" }
-      }
-    },
-    "updates": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.",
-      "properties": {
-        "count": {
-          "type": "boolean",
-          "default": true,
-          "description": "How many there are."
-        },
-        "least": {
-          "type": "integer",
-          "default": 1,
-          "minimum": 1,
-          "description": "It shows from this many on."
-        },
-        "click": { "$ref": "#/definitions/command", "default": "hem panel updates {monitor}" },
-        "right_click": { "$ref": "#/definitions/command", "default": "" },
-        "middle_click": { "$ref": "#/definitions/command", "default": "hem updates check" },
-        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
-        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
       }
     },
     "volume": {

@@ -20,9 +20,7 @@ Singleton {
     readonly property var launcher: launcherFile.values
     readonly property var panels: panelsFile.values
     readonly property var notifications: notificationsFile.values
-    readonly property var overview: overviewFile.values
     readonly property var password: passwordFile.values
-    readonly property var timers: timersFile.values
     readonly property var sound: soundFile.values
     readonly property var controls: controlsFile.values
 
@@ -34,10 +32,8 @@ Singleton {
         ConfigFile { id: panelsFile; name: "panels" },
         ConfigFile { id: soundFile; name: "sound" },
         ConfigFile { id: notificationsFile; name: "notifications" },
-        ConfigFile { id: timersFile; name: "timers" },
         ConfigFile { id: passwordFile; name: "password" },
         ConfigFile { id: popupFile; name: "popup" },
-        ConfigFile { id: overviewFile; name: "overview" },
         ConfigFile { id: powerFile; name: "power" },
         ConfigFile { id: controlsFile; name: "controls" }
     ]

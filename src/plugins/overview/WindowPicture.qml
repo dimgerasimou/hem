@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.common
 import qs.config
+import qs.plugins
 
 ClippingRectangle {
     id: root
@@ -38,6 +39,6 @@ ClippingRectangle {
         id: picture
         anchors.fill: parent
         captureSource: root.entry?.picture ?? null
-        live: Config.overview.live === "all" || Config.overview.live === "chosen" && root.chosen
+        live: Plugins.options.overview.live === "all" || Plugins.options.overview.live === "chosen" && root.chosen
     }
 }

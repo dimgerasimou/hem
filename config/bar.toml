@@ -30,9 +30,9 @@
 # For style = "pills".
 
 # What is at the left, the center and the right. An inner [ ] puts items in the same pill.
-#left = [["clock", "timer"], "layout", "media", "tray"]
+#left = ["clock", "layout", "media", "tray"]
 #center = ["tags"]
-#right = ["privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
+#right = [["volume", "language", "network", "bluetooth", "battery"], "notifications"]
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 42
@@ -59,7 +59,7 @@
 # For style = "center".
 
 # What is in it, from left to right. There is a line between items, but not inside an inner [ ].
-#items = [["clock", "timer"], "tags", "media", ["privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]]
+#items = ["clock", "tags", "media", ["volume", "language", "network", "bluetooth", "battery", "notifications"]]
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 46
@@ -80,10 +80,10 @@
 # For style = "island".
 
 # What is in it, from left to right. There is a line between items, but not inside an inner [ ].
-#items = ["tags", ["clock", "timer"], "media", ["volume", "network", "bluetooth", "battery"]]
+#items = ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery"]]
 
 # What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill.
-#left = ["privacy", "updates"]
+#left = []
 #right = ["notifications"]
 
 # It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
@@ -114,7 +114,7 @@
 # For style = "notch".
 
 # What is in it, from left to right. There is a line between items, but not inside an inner [ ].
-#items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "network", "bluetooth", "battery", "notifications"]]
+#items = ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery", "notifications"]]
 
 # It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
 #popup = true
@@ -142,8 +142,8 @@
 
 # What is at the left, the center and the right. Items in an inner [ ] are closer together.
 #left = ["layout", "tags", "window"]
-#center = [["clock", "timer"]]
-#right = ["media", "tray", "privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
+#center = ["clock"]
+#right = ["media", "tray", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 40
@@ -171,15 +171,6 @@
 # Written after it, less bright; "" is none. A standing bar has no room for it.
 #date = "ddd d MMM"
 #click = "hem panel calendar {monitor}"
-#right_click = "hem panel timers {monitor}"
-
-[timer]
-# The next timer. Shows only while there is one; a right click on the clock opens the timers too.
-
-# When it shows the time that is left; hover is while the mouse is on it.
-#text = "always"    # or: hover, never
-#click = "hem panel timers {monitor}"
-#right_click = "hem timer pause"
 
 [layout]
 # How the windows are arranged.
@@ -242,28 +233,6 @@
 
 # Of the icons, in pixels on a pill 42 pixels high.
 #size = 20
-
-[privacy]
-# Shows only while a program listens to the microphone or sees the screen.
-
-# When it shows which programs; hover is while the mouse is on it.
-#text = "hover"    # or: always, never
-
-# Programs to leave out, by the names in its panel; * stands for anything.
-#hide = []
-#click = "hem panel privacy {monitor}"
-#right_click = "hem microphone mute"
-
-[updates]
-# Shows only when there are updates, or when an update of the kernel needs a restart. controls.toml says how they are found.
-
-# How many there are.
-#count = true
-
-# It shows from this many on.
-#least = 1
-#click = "hem panel updates {monitor}"
-#middle_click = "hem updates check"
 
 [volume]
 

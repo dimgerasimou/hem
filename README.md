@@ -9,7 +9,7 @@ It is being built piece by piece. Done so far:
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
   the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
-  language, network, Bluetooth, battery, theme, timers and notifications, in any order, and
+  language, network, Bluetooth, battery and notifications, in any order, what plugins add, and
   items of your own. It shows when a program listens to the microphone or sees the screen,
   and it can hide until you need it.
 - **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
@@ -158,16 +158,14 @@ applies it.
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
 | `launcher.toml` | the launcher: where it opens, its style, sections and your own entries |
 | `panels.toml` | what is in the panels |
-| `look.toml` | the look panel, and its sun or moon for the bar |
-| `timers.toml` | how timers ring, how loud, and the buttons in their panel |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
-| `overview.toml` | the overview: which tags, which windows keep moving, and how much the screen darkens |
 | `power.toml` | the power menu: its style, place, buttons, commands and keys |
 | `password.toml` | the prompt for your password: its place, how it appears and how much the screen darkens |
-| `controls.toml` | steps and limits of volume and brightness, where the power profile and the updates come from, how warm the night light is |
+| `controls.toml` | steps and limits of volume and brightness, where the power profile comes from, how warm the night light is |
 | `theme.toml` | colors; made to be written by a theme tool |
+| `timers.toml`, `updates.toml`... | a [plugin](#plugins), by its name |
 
 ```toml
 #:schema /usr/share/hem/schema/popup.json
@@ -199,7 +197,7 @@ position = "top"        # at "left" or "right" it stands
 [pills]
 left = ["clock", "layout", "tray"]
 center = ["tags"]
-right = ["updates", ["volume", "language", "network", "battery"], ["theme", "notifications"]]
+right = ["updates", ["volume", "language", "network", "battery"], "notifications"]
 
 [tags]
 look = "dots"
@@ -209,8 +207,7 @@ date = "dddd d MMMM"
 click = "gnome-calendar"
 ```
 
-An item that has nothing to show, such as updates when there are none, makes room for the
-others. Any item can run a command on a click or when you scroll; `hem options bar` lists
+An item that has nothing to show, such as the battery without one, makes room for the others. Any item can run a command on a click or when you scroll; `hem options bar` lists
 what they do now.
 
 The island and the notch grow to show the popup and the panels, and shrink back
@@ -285,8 +282,7 @@ urgent = "~/Music/alarm.ogg"
 ### The panels
 
 Click the clock, the volume, the updates, the bell or what plays on the bar; the
-battery, the network and Bluetooth open the quick settings, and a right click on the clock
-the timers. Escape, or a click anywhere
+battery, the network and Bluetooth open the quick settings. Escape, or a click anywhere
 else, closes the panel. In the sound panel you can drag or scroll a level, click its
 icon to mute it, and click another device to use that one; the arrow keys and Enter work
 too. In the calendar, scrolling goes through the months and a click on the name of the
@@ -297,11 +293,11 @@ name brings its own name back, and Escape leaves the name as it was. Hidden ones
 of the panel and of `hem output next`; the button at the bottom of the panel shows them, to
 bring one back the same way. hem keeps all this in `sound.toml`.
 
-A yellow microphone on the bar means that a program listens to it, and a yellow screen that
-one sees your screen. The mouse on it shows which, a right click mutes the microphone, and a
-click opens a panel where you can mute it for one program. It knows what goes through
-PipeWire and the desktop portal, as calls and browsers do; not a recorder that reads the
-screen directly, nor the camera.
+With `"privacy"` on the bar, a yellow microphone means that a program listens to it, and a
+yellow screen that one sees your screen. The mouse on it shows which, a right click mutes the
+microphone, and a click opens a panel where you can mute it for one program. It knows what
+goes through PipeWire and the desktop portal, as calls and browsers do; not a recorder that
+reads the screen directly, nor the camera.
 
 The quick settings show only what this computer has. The arrow on Wi-Fi and Bluetooth,
 or a right click, opens the networks or the devices: a click connects or disconnects,
@@ -325,10 +321,10 @@ arrows, Tab and Enter work too.
 
 ### Timers
 
-A right click on the clock opens them. Type how long and maybe a name: `10m Tea`, `1h30m`, or
-a time of the day such as `14:30 Call`. The launcher understands the same, and `timer 10` is
-ten minutes there. While there is one, the bar shows what is left of the next: a click opens
-the panel and a right click pauses it.
+`hem panel timers` opens them. Type how long and maybe a name: `10m Tea`, `1h30m`, or a time
+of the day such as `14:30 Call`. The launcher understands the same, and `timer 10` is ten
+minutes there. With `"timer"` on the bar, it shows what is left of the next one, while there
+is one: a click opens the panel and a right click pauses it.
 
 A timer rings until you stop it or give it some more minutes, for five minutes at most, and
 stays on the screen after that. It shows with do not disturb and over fullscreen windows. Its
@@ -368,7 +364,8 @@ The whole line is printed. If you close it without choosing, it fails.
 
 Every monitor shows its tags as small screens. A click on a window goes to it, and one
 beside the windows to that tag. Drag a window to another tag to move it there, also
-to one of another monitor, and close it with the middle button. Escape, or a click outside, closes the overview.
+to one of another monitor, and close it with the middle button. Escape, or a click outside,
+closes the overview.
 
 The arrows go from tag to tag, Tab from window to window, Enter goes there, Delete closes
 the window, and a digit goes right to that tag.
@@ -388,24 +385,40 @@ With the first line above, an editor that has a TOML language server such as
 
 ## Plugins
 
-A plugin is a folder that adds to hem: items on the bar, panels, commands, windows. The look
-panel is one. Put yours, or one you got from somebody, in `~/.config/hem/plugins` and restart
-hem. It has a settings file like the rest, named after its folder. If a plugin has a mistake,
-hem leaves it out, says why and goes on.
+A plugin is a folder that adds to hem: items on the bar, panels, commands, windows. These come
+with it:
 
-The bar has no item of a plugin until you put it there, in `bar.toml`. The look panel brings
-`"theme"`, a sun or a moon:
+| Plugin | Adds | On the bar |
+|---|---|---|
+| `look` | wallpapers and themes of loom, `hem panel look` | `theme` |
+| `overview` | all tags with their windows, `hem overview` | |
+| `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` |
+| `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` |
+| `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` |
+
+The bar has their items once you put them there, in `bar.toml`. They can also open from an
+item of hem's:
 
 ```toml
 [notch]
-items = ["tags", "clock", ["volume", "battery", "theme", "notifications"]]
+items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "battery", "theme", "notifications"]]
+
+[clock]
+right_click = "hem panel timers {monitor}"
 ```
+
+Each has a settings file like the rest of hem, named after the plugin, such as `timers.toml`.
+
+Put a plugin of your own, or one you got from somebody, in `~/.config/hem/plugins` and restart
+hem. If it has a mistake, hem leaves it out, says why and goes on.
 
 To leave a plugin out, also one that comes with hem, name it in `hem.toml`:
 
 ```toml
 disabled_plugins = ["look"]
 ```
+
+What it is busy with, such as a timer, goes on until hem restarts.
 
 A plugin runs as a part of hem and can do anything you can, so only use those you trust.
 
@@ -470,8 +483,8 @@ section with the name of an item is for that item: what a click does, and so on.
 ```
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
-the bar it opens. A window goes inside `Plugin { }`. `src/plugins/look` has all but a command
-and a window. A plugin can use everything hem has: `qs.common` for the look, `qs.config` for
+the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`, and `find`
+adds to what the launcher finds, as in `src/plugins/timers`. A plugin can use everything hem has: `qs.common` for the look, `qs.config` for
 the settings and the colors, `qs.services` for the computer. An item, a panel or a command
 with the name of one of hem's replaces it.
 
@@ -504,6 +517,6 @@ depend on hem. What plugins can use may still change from one version of hem to 
 GPL-3.0-or-later. `src/config/toml.js` is [smol-toml](https://github.com/squirrelchat/smol-toml),
 BSD-3-Clause. The icons in `src/fonts` are Google's
 [Material Symbols](https://github.com/google/material-design-icons), Apache-2.0. The sound
-in `src/sounds` was made for hem. `tools/symbols` makes `src/symbols` from
+in `src/sounds` and the one of the timers were made for hem. `tools/symbols` makes `src/symbols` from
 [Emojibase](https://emojibase.dev), MIT, and the names in
 [Nerd Fonts](https://www.nerdfonts.com), MIT.

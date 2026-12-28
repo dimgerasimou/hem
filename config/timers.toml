@@ -1,4 +1,4 @@
-#:schema /usr/share/hem/schema/timers.json
+#:schema /usr/share/hem/plugins/timers/options.json
 
 # ~/.config/hem/timers.toml
 # The timers, started with `hem timer 10m Tea`, in the launcher or in their panel.
@@ -24,3 +24,11 @@
 
 # Seconds until it also rings on the speakers of the computer, if headphones are in use; 0 is never.
 #speakers_after = 20
+
+[timer]
+# The next timer. It shows only while there is one. To have it, add "timer" to the bar in bar.toml.
+
+# When it shows the time that is left; hover is while the mouse is on it.
+#text = "always"    # or: hover, never
+#click = "hem panel timers {monitor}"
+#right_click = "hem timer pause"

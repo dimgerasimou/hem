@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "updates.toml",
+  "description": "The packages that can be updated: a panel, and an item for the bar.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "command": { "type": "string" }
+  },
+  "properties": {
+    "check": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["checkupdates", "paru -Qua"],
+      "description": "Commands that list updates, a line for each. checkupdates is in pacman-contrib."
+    },
+    "every": {
+      "type": "integer",
+      "default": 60,
+      "minimum": 5,
+      "description": "Minutes between checks. It also checks after pacman did something."
+    },
+    "install": {
+      "type": "string",
+      "default": "kitty --hold paru -Syu",
+      "description": "What `hem updates install` runs."
+    },
+    "rows": {
+      "type": "integer",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 18,
+      "description": "How many the panel lists at once; you can scroll to the rest."
+    },
+    "updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "It shows only when there are updates, or when an update of the kernel needs a restart. To have it, add \"updates\" to the bar in bar.toml.",
+      "properties": {
+        "count": {
+          "type": "boolean",
+          "default": true,
+          "description": "How many there are."
+        },
+        "least": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "description": "It shows from this many on."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel updates {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "hem updates check" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    }
+  }
+}

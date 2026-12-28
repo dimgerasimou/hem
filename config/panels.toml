@@ -26,8 +26,3 @@
 
 # The power profiles. For anything but power-profiles-daemon, name them in controls.toml.
 #profiles = true
-
-[updates]
-
-# How many it lists at once; you can scroll to the rest.
-#rows = 8

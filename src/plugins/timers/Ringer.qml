@@ -6,13 +6,15 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.config
+import qs.plugins
+import qs.services
 
 QtObject {
     id: ringer
 
     required property PwNode node
     required property bool on
-    readonly property var options: Config.timers
+    readonly property var options: Plugins.options.timers
     // null until its volume is known
     readonly property PwNodeAudio audio: node?.ready ? node.audio : null
 
@@ -47,7 +49,7 @@ QtObject {
         const part = Math.min(1, options.volume / 100 / Math.max(0.01, _playing.audio.volume));
         player.command = ["pw-play", "--target", _playing.name, "--volume", String(Math.pow(part, 3)),
             "-P", `{ node.name = ${Notifications.soundName}, media.role = Alarm, state.restore-props = false, node.dont-move = true }`,
-            options.sound === "default" ? Quickshell.shellPath("sounds/timer.ogg") : options.sound.replace(/^~/, Quickshell.env("HOME"))];
+            options.sound === "default" ? `${Plugins.folders.timers}/timer.ogg` : options.sound.replace(/^~/, Quickshell.env("HOME"))];
         player.running = true;
     }
 

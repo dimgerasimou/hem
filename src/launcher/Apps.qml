@@ -5,6 +5,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.config
+import qs.plugins
 import qs.power
 import qs.services
 import "search.js" as Search
@@ -68,9 +69,6 @@ Singleton {
         const found = Search.best(_programs.concat(_commands, _actions, _power), typed, Launch.bonuses(), 100);
         const sum = Config.launcher.sections.includes("calculator") && Calculator.looksLikeOne(typed)
             ? Calculator.answer(typed) : null;
-        const timer = Timers.parse(typed.replace(/^\s*timer\s+/i, ""), /^\s*timer\s/i.test(typed));
-        const first = [timer ? { key: "", title: `Timer ${timer.at ? "until" : "for"} ${Timers.goal(timer)}`, note: timer.name, icon: "timer",
-            run: () => Commands.startTimer(timer) } : null, sum];
-        return [...first.filter(e => e), ...found];
+        return [...Plugins.find(typed), ...sum ? [sum] : [], ...found];
     }
 }

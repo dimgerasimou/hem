@@ -54,19 +54,6 @@
           "description": "The power profiles. For anything but power-profiles-daemon, name them in controls.toml."
         }
       }
-    },
-    "updates": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "rows": {
-          "type": "integer",
-          "default": 8,
-          "minimum": 1,
-          "maximum": 18,
-          "description": "How many it lists at once; you can scroll to the rest."
-        }
-      }
     }
   }
 }

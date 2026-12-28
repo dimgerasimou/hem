@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import qs.common
 import qs.config
+import qs.plugins
 import qs.services
 import "arrange.js" as Arrange
 
@@ -20,9 +21,9 @@ Item {
     readonly property bool sized: Math.abs(width - screen.width) < 2 && Math.abs(height - screen.height) < 2
     onSizedChanged: Qt.callLater(() => ready = true)
 
-    readonly property bool still: Config.overview.animation === "none"
+    readonly property bool still: Plugins.options.overview.animation === "none"
     readonly property var tags: (Compositor.desks[monitor]?.tags ?? []).filter(t =>
-        Config.overview.show_empty || t.selected || t.occupied || t.urgent || t.elsewhere)
+        Plugins.options.overview.show_empty || t.selected || t.occupied || t.urgent || t.elsewhere)
     readonly property var windows: Compositor.windowsOn(monitor)
 
     property int tag: 0             // the chosen one, 0 is none

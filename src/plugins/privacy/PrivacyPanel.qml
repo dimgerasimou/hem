@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.common
 import qs.config
+import qs.panels
 import qs.services
 
 PanelContent {

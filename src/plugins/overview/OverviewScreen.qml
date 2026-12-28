@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.plugins
 
 Scope {
     id: root
@@ -22,7 +23,7 @@ Scope {
             left: true
             right: true
         }
-        color: Qt.alpha(Config.theme.background, Config.overview.dim)
+        color: Qt.alpha(Config.theme.background, Plugins.options.overview.dim)
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "hem-overview"

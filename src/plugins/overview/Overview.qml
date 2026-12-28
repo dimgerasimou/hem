@@ -59,11 +59,6 @@ Scope {
         onTriggered: go()
     }
 
-    Connections {
-        target: Commands
-        function onOverview() { root.toggle(); }
-    }
-
     Variants {
         model: root.open ? Quickshell.screens : []
         OverviewScreen {

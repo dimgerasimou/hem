@@ -15,4 +15,7 @@ Scope {
     // { name: words => ... } is `hem name word word`; it returns an error, nothing,
     // or { answer } to print
     property var commands: ({})
+
+    // what the launcher shows first for what is typed: entries as in Launch.qml
+    property var find: typed => []
 }

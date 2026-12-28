@@ -43,14 +43,3 @@
 
 # In kelvin, through hyprsunset; less is warmer.
 #temperature = 3600
-
-[updates]
-
-# Commands that list updates, a line for each. checkupdates is in pacman-contrib.
-#check = ["checkupdates", "paru -Qua"]
-
-# Minutes between checks. hem also checks after pacman did something.
-#every = 60
-
-# What `hem updates install` runs.
-#install = "kitty --hold paru -Syu"

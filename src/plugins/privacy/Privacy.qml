@@ -7,6 +7,8 @@ pragma Singleton
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.config
+import qs.plugins
+import qs.services
 
 Singleton {
     id: root
@@ -31,7 +33,7 @@ Singleton {
     readonly property var _showing: Pipewire.linkGroups.values.filter(l => l.target && _screens.includes(l.source))
 
     function _nodes(nodes) {
-        return _unique(nodes).filter(n => !Config.bar.privacy.hide.some(p => Config.matches(p, name(n))));
+        return _unique(nodes).filter(n => !Plugins.options.privacy.hide.some(p => Config.matches(p, name(n))));
     }
 
     function _unique(list) {

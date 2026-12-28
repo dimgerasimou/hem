@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "privacy.toml",
+  "description": "Tells when a program listens to the microphone or sees the screen: a panel, and an item for the bar.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "command": { "type": "string" }
+  },
+  "properties": {
+    "hide": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Programs to leave out, by the names in the panel; * stands for anything."
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "It shows only while a program does. To have it, add \"privacy\" to the bar in bar.toml.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "enum": ["always", "hover", "never"],
+          "default": "hover",
+          "description": "When it shows which programs; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel privacy {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem microphone mute" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    }
+  }
+}

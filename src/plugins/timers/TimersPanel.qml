@@ -5,7 +5,8 @@ import QtQuick
 import Quickshell
 import qs.common
 import qs.config
-import qs.services
+import qs.panels
+import qs.plugins
 
 PanelContent {
     id: panel
@@ -34,7 +35,7 @@ PanelContent {
 
     Row {
         id: presets
-        readonly property var all: Array.from(Config.timers.presets).map(p => Timers.parse(p, true)).filter(p => p)
+        readonly property var all: Array.from(Plugins.options.timers.presets).map(p => Timers.parse(p, true)).filter(p => p)
         visible: all.length > 0
         spacing: Config.px(6)
         Repeater {

@@ -6,7 +6,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.config
+import qs.plugins
+import qs.services
 
 Singleton {
     id: root
@@ -17,7 +18,7 @@ Singleton {
     property var checked: null      // when
     readonly property alias checking: process.running
 
-    readonly property var _options: Config.controls.updates
+    readonly property var _options: Plugins.options.updates
     on_OptionsChanged: later.restart()
 
     function check() {

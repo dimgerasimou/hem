@@ -4,6 +4,9 @@
   "description": "The timers, started with `hem timer 10m Tea`, in the launcher or in their panel.",
   "type": "object",
   "additionalProperties": false,
+  "definitions": {
+    "command": { "type": "string" }
+  },
   "properties": {
     "presets": {
       "type": "array",
@@ -46,6 +49,24 @@
       "default": 20,
       "minimum": 0,
       "description": "Seconds until it also rings on the speakers of the computer, if headphones are in use; 0 is never."
+    },
+    "timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The next timer. It shows only while there is one. To have it, add \"timer\" to the bar in bar.toml.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "enum": ["always", "hover", "never"],
+          "default": "always",
+          "description": "When it shows the time that is left; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel timers {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem timer pause" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
     }
   }
 }

@@ -1,4 +1,4 @@
-#:schema /usr/share/hem/schema/overview.json
+#:schema /usr/share/hem/plugins/overview/options.json
 
 # ~/.config/hem/overview.toml
 # All tags with their windows, opened with `hem overview`.

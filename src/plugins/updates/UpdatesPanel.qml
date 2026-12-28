@@ -3,7 +3,8 @@ import QtQuick
 import Quickshell
 import qs.common
 import qs.config
-import qs.services
+import qs.panels
+import qs.plugins
 
 PanelContent {
     id: panel
@@ -63,7 +64,7 @@ PanelContent {
         readonly property int row: Config.px(32)
         visible: panel.count > 0
         width: panel.across
-        height: row * Math.min(count, Config.panels.updates.rows)
+        height: row * Math.min(count, Plugins.options.updates.rows)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: Updates.packages

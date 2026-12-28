@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Widgets
 import qs.common
 import qs.config
+import qs.plugins
 import qs.services
 
 Item {
@@ -73,7 +74,7 @@ Item {
     }
 
     IconImage {
-        visible: Config.overview.icons && picture.shown && !item.chosen
+        visible: Plugins.options.overview.icons && picture.shown && !item.chosen
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Config.px(8)

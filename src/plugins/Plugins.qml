@@ -38,6 +38,17 @@ Singleton {
         return from ? Qt.createComponent(from.fileOf(name, "Panel")) : null;
     }
 
+    function find(typed) {
+        return [].concat(...running.map(p => {
+            try {
+                return p.plugin.find(typed);
+            } catch (e) {
+                console.warn(`plugin "${p.name}": ${e.message}`);
+                return [];
+            }
+        }));
+    }
+
     readonly property var problems: [
         ...disabled.filter(name => !folders[name]).map(name => `hem.toml: there is no plugin "${name}" to disable`),
         ...[].concat(...loader.instances.map(p => p.problem !== "" ? [`plugin "${p.name}": ${p.problem}`]

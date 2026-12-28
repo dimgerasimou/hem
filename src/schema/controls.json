@@ -95,29 +95,6 @@
           "description": "In kelvin, through hyprsunset; less is warmer."
         }
       }
-    },
-    "updates": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "check": {
-          "type": "array",
-          "items": { "type": "string" },
-          "default": ["checkupdates", "paru -Qua"],
-          "description": "Commands that list updates, a line for each. checkupdates is in pacman-contrib."
-        },
-        "every": {
-          "type": "integer",
-          "default": 60,
-          "minimum": 5,
-          "description": "Minutes between checks. hem also checks after pacman did something."
-        },
-        "install": {
-          "type": "string",
-          "default": "kitty --hold paru -Syu",
-          "description": "What `hem updates install` runs."
-        }
-      }
     }
   }
 }

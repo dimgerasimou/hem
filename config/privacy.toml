@@ -1,0 +1,16 @@
+#:schema /usr/share/hem/plugins/privacy/options.json
+
+# ~/.config/hem/privacy.toml
+# Tells when a program listens to the microphone or sees the screen: a panel, and an item for the bar.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Programs to leave out, by the names in the panel; * stands for anything.
+#hide = []
+
+[privacy]
+# It shows only while a program does. To have it, add "privacy" to the bar in bar.toml.
+
+# When it shows which programs; hover is while the mouse is on it.
+#text = "hover"    # or: always, never
+#click = "hem panel privacy {monitor}"
+#right_click = "hem microphone mute"
