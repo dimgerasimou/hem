@@ -24,7 +24,7 @@ Item {
         if (s.enum)
             return "Choice";
         if (s.type === "number" || s.type === "integer")
-            return s.maximum - s.minimum <= 1000 ? "Slider" : "Steps";
+            return (s.maximum - s.minimum) / (s.step ?? 1) <= 1000 ? "Slider" : "Steps";
         if (s.type === "array")
             return s.items.enum ? "Picks" : ["string", "integer", "number"].includes(s.items.type) && !s.items.anyOf ? "Words" : "Raw";
         return "Text";

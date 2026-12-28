@@ -9,7 +9,7 @@ OptionControl {
     id: root
     readonly property real least: option.schema.minimum
     readonly property real most: option.schema.maximum
-    readonly property real step: option.schema.type === "integer" ? 1 : most - least <= 3 ? 0.05 : 0.1
+    readonly property real step: option.schema.step ?? (option.schema.type === "integer" ? 1 : most - least <= 3 ? 0.05 : 0.1)
     property real dragged: NaN
     readonly property real shown: isNaN(dragged) ? value : dragged
     readonly property real part: Math.max(0, Math.min(1, (shown - least) / (most - least)))

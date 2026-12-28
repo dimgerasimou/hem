@@ -33,7 +33,28 @@ Column {
 
     spacing: Config.px(12)
 
+    // ---- the search
+
+    readonly property var words: plain(search.text).split(/\s+/).filter(w => w)
+    function plain(text) {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();     // é is found with e
+    }
+    function found(...names) {
+        const text = plain(names.join(" "));
+        return words.every(w => text.includes(w));
+    }
+    // the first one found is what Enter takes
+    function showFound() {
+        begin();
+        const first = ["wallpapers", "themes"].find(name => parts[name].count > 0);
+        keys = words.length > 0 && first !== undefined;
+        part = "";
+        if (keys)
+            go(first, 0);
+    }
+
     function reset() {
+        search.text = "";
         part = "";
         keys = false;
         fresh = true;
@@ -44,8 +65,9 @@ Column {
     // begins at the ones in use, also once loom has told them
     property bool fresh: true
     function begin() {
-        wallpapers.begin();
-        themes.begin();
+        const at = words.length > 0 ? 0 : undefined;
+        wallpapers.begin(at);
+        themes.begin(at);
     }
     Connections {
         target: Look
@@ -114,7 +136,8 @@ Column {
             go("mode", parts.mode.used);
     }
 
-    Keys.onPressed: event => {
+    Keys.onPressed: event => press(event)
+    function press(event) {
         const arrows = [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down];
         const forward = event.key === Qt.Key_Tab;
         if (part === "" && (forward || arrows.includes(event.key))) {
@@ -135,8 +158,12 @@ Column {
             else if (event.key === Qt.Key_Down)
                 line < here.lines - 1 && at < here.count - 1 ? go(part, at + 1) : jump(1);
         } else if ([Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key) && part !== "") {
-            if (!event.isAutoRepeat)
+            if (!event.isAutoRepeat && parts[part].count > 0)
                 parts[part].pick(at);
+        } else if (event.text > " " && event.text !== "\x7f" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            search.take(event.text);
+            event.accepted = true;
+            return;
         } else {
             return;
         }
@@ -155,6 +182,14 @@ Column {
             x: Config.px(4)
             text: "Look"
             font.pixelSize: Config.px(16)
+        }
+        LookSearch {
+            id: search
+            visible: Look.themes.length > 0
+            x: choices.inPage ? parent.width - width : Config.px(64)
+            width: choices.inPage ? Config.px(260) : parent.width - x - Config.px(232)
+            choices: choices
+            onTextChanged: Qt.callLater(choices.showFound)
         }
         PanelSwitch {
             visible: Look.themes.length > 0
@@ -175,11 +210,11 @@ Column {
         visible: count > 0
         width: choices.across
         inPage: choices.inPage
-        entries: Look.wallpapers
+        entries: Look.wallpapers.filter(w => choices.found(w.name))
         columns: 3
         rows: choices.options.wallpaper_rows
         tileHeight: Math.round(tileWidth * 9 / 16)
-        used: Look.wallpapers.findIndex(w => w.path === Look.wallpaper)
+        used: entries.findIndex(w => w.path === Look.wallpaper)
         opacity: choices.shade("wallpapers")
         Behavior on opacity { Shade {} }
         keys: choices.keys
@@ -230,11 +265,11 @@ Column {
         visible: count > 0
         width: choices.across
         inPage: choices.inPage
-        entries: Look.variants
+        entries: Look.variants.filter(v => choices.found(v.name, v.title))
         columns: 3
         rows: choices.options.theme_rows
         tileHeight: Config.px(78)
-        used: Look.variant
+        used: entries.indexOf(Look.variants[Look.variant])
         opacity: choices.shade("themes")
         Behavior on opacity { Shade {} }
         keys: choices.keys
@@ -298,6 +333,14 @@ Column {
                 }
             }
         }
+    }
+
+    Label {
+        visible: choices.words.length > 0 && wallpapers.count + themes.count === 0
+        x: Config.px(4)
+        text: "Nothing found"
+        opacity: 0.65
+        font.pixelSize: Config.px(14)
     }
 
     Row {

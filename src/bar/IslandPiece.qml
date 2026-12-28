@@ -9,6 +9,9 @@ Item {
 
     required property var bar
     required property bool on
+    // What can't be seen should not be visible either: Qt gives the mouse to the
+    // topmost HoverHandler, also to one that is disabled.
+    readonly property bool there: on || opacity > 0
 
     opacity: 0
     states: State {

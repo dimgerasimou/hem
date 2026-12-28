@@ -51,6 +51,8 @@ Item {
         color: Config.theme.accent
 
         function covers(centre, reach) {
+            if (reach <= 0)
+                return 0;
             return opacity * Math.max(0, Math.min(1,
                 (Math.min(end, centre + reach) - Math.max(begin, centre - reach)) / (2 * reach)));
         }

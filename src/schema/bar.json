@@ -300,7 +300,7 @@
       "type": "object",
       "icon": "view_quilt",
       "additionalProperties": false,
-      "description": "How the windows are arranged.",
+      "description": "How the windows are arranged. With click = \"hem panel layout {monitor}\" a click opens a list to pick from.",
       "properties": {
         "text": {
           "$ref": "#/definitions/text",
@@ -334,7 +334,8 @@
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "description": "What to write instead of the numbers, from the first tag on; a character or two."
+          "description": "What to write instead of the numbers, from the first tag on; a character or two.",
+          "ordered": true
         },
         "scroll_up": { "$ref": "#/definitions/command", "default": "hem tag previous {monitor}" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "hem tag next {monitor}" }

@@ -43,7 +43,8 @@
       "type": "array",
       "items": { "type": "string", "enum": ["apps", "clipboard", "symbols", "calculator"] },
       "default": ["apps", "clipboard", "symbols", "calculator"],
-      "description": "What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc."
+      "description": "What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc.",
+      "ordered": true
     },
     "learn": {
       "type": "boolean",
@@ -65,7 +66,8 @@
       "type": "array",
       "items": { "type": "string", "enum": ["emoji", "signs", "nerd_font"] },
       "default": ["emoji", "signs"],
-      "description": "signs are arrows, math, Greek, currencies and so on. nerd_font has the icons of Nerd Fonts, which you need to have."
+      "description": "signs are arrows, math, Greek, currencies and so on. nerd_font has the icons of Nerd Fonts, which you need to have.",
+      "ordered": true
     },
     "commands": {
       "type": "object",

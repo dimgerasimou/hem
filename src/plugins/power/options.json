@@ -24,7 +24,8 @@
       "type": "array",
       "items": { "$ref": "#/definitions/button" },
       "default": ["lock", "logout", "suspend", "reboot", "shutdown"],
-      "description": "Which buttons, in order. There is also hibernate."
+      "description": "Which buttons, in order. There is also hibernate.",
+      "ordered": true
     },
     "confirm": {
       "type": "array",

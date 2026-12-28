@@ -68,6 +68,10 @@ Singleton {
             : /perf|turbo|fast/i.test(name) ? "speedometer" : "scales";
     }
 
+    function layout(name) {
+        return ({ master: "view_quilt", dwindle: "dashboard", scrolling: "view_carousel", monocle: "crop_square" })[name] ?? "grid_view";
+    }
+
     // by the kind that BlueZ tells
     function bluetooth(kind) {
         return /head(phone|set)/.test(kind) ? "headphones"

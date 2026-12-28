@@ -86,7 +86,8 @@ Scope {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.layer: WlrLayer.Overlay
+        // below the launcher, whichever of the two comes first
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "hem-panel-elsewhere"
         MouseArea {
             anchors.fill: parent

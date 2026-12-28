@@ -75,7 +75,8 @@
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "description": "With a file, the profiles to choose from in the quick settings, such as [\"battery\", \"balanced\", \"gaming\"]."
+          "description": "With a file, the profiles to choose from in the quick settings, such as [\"battery\", \"balanced\", \"gaming\"].",
+          "ordered": true
         },
         "set": {
           "type": "string",
@@ -93,7 +94,8 @@
           "default": 3600,
           "minimum": 1000,
           "maximum": 6000,
-          "description": "In kelvin; less is warmer."
+          "step": 100,
+          "description": "In kelvin; less is warmer, and 6000 changes nothing. While the night light is off, a change shows for a moment."
         }
       }
     }

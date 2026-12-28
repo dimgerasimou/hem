@@ -19,6 +19,7 @@ Singleton {
     // each with the items of the bar that it belongs to
     readonly property var panels: Object.assign({
         calendar: ["clock"],
+        layout: ["layout"],
         sound: ["volume"],
         quick: ["battery", "network", "bluetooth"],
         media: ["media"],
@@ -155,8 +156,10 @@ Singleton {
             Compositor.nextLayout(monitor);
         else if (words[0] === "full")
             Compositor.toggleFullLayout(monitor);
+        else if (Compositor.layouts.includes(words[0]))
+            Compositor.setLayout(monitor, words[0]);
         else
-            return "use next, or full for one window at a time, then a monitor if it isn't the active one";
+            return `use ${["next", "full", ...Compositor.layouts].join(", ")}, then a monitor if it isn't the active one`;
     }
 
     function _media(what) {

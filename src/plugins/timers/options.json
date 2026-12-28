@@ -13,7 +13,8 @@
       "type": "array",
       "items": { "type": "string" },
       "default": ["5m", "10m", "25m", "1h"],
-      "description": "The buttons in the panel, such as \"90s\", \"10m\" or \"1h30m\"."
+      "description": "The buttons in the panel, such as \"90s\", \"10m\" or \"1h30m\".",
+      "ordered": true
     },
     "snooze": {
       "type": "number",

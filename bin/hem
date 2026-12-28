@@ -26,7 +26,7 @@ usage: hem start                            start the shell
        hem overview                         all tags with their windows
        hem media play|next|previous         for what plays
        hem tag next|previous|NUMBER [MONITOR]
-       hem layout next|full [MONITOR]
+       hem layout next|full|NAME [MONITOR]
        hem timer 10m|1h30m|14:30 [NAME]     start one
        hem timer list|stop|snooze           stop and snooze are for what rings
        hem timer pause|cancel [NAME]        the next one, if you name none

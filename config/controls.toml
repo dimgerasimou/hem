@@ -41,5 +41,5 @@
 
 [night_light]
 
-# In kelvin; less is warmer.
+# In kelvin; less is warmer, and 6000 changes nothing. While the night light is off, a change shows for a moment.
 #temperature = 3600

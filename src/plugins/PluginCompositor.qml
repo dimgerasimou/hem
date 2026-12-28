@@ -85,6 +85,9 @@ Scope {
     // shows it along with the others, or no longer
     function toggleTag(monitor, number) {}
 
+    // the ones to choose from
+    property var layouts: []
+    function setLayout(monitor, name) {}
     function nextLayout(monitor) {}
     // one window at a time, or back
     function toggleFullLayout(monitor) {}

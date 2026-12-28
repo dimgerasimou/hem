@@ -173,7 +173,7 @@
 #click = "hem panel calendar {monitor}"
 
 [layout]
-# How the windows are arranged.
+# How the windows are arranged. With click = "hem panel layout {monitor}" a click opens a list to pick from.
 
 # When it shows the name of the layout; hover is while the mouse is on it.
 #text = "never"    # or: always, hover

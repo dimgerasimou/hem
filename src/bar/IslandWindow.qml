@@ -208,7 +208,6 @@ BarBase {
         pills: true
         along: island.along - (gap + length) * (1 - 0.6 * aside.value)
         opacity: 1 - aside.value
-        enabled: !panels.open
     }
     BarSide {
         id: after
@@ -217,7 +216,6 @@ BarBase {
         pills: true
         along: island.along + islandLength.value + gap - (gap + length) * 0.6 * aside.value
         opacity: 1 - aside.value
-        enabled: !panels.open
     }
 
     Item {
@@ -268,8 +266,6 @@ BarBase {
             width: window.width
             height: window.height
             on: window.shown === "rest" && !window.leaving
-            // its items still scroll while the popup covers them
-            enabled: !panels.open && window.shown !== "notices"
             // They get smaller with the island, so it never cuts them off. Once
             // they are out of sight they are where the mouse expects them.
             transform: Scale {
@@ -291,6 +287,17 @@ BarBase {
             }
         }
 
+        // Keeps the mouse off the items under a panel. Disabling them instead
+        // would leave the one under the mouse marked. While the popup covers
+        // them they still scroll.
+        MouseArea {
+            anchors.fill: parent
+            enabled: panels.open || window.shown === "notices"
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            onWheel: {}
+        }
+
         Item {
             x: island.x - frame.x
             y: island.y - frame.y
@@ -301,6 +308,7 @@ BarBase {
                 bar: window
                 anchors.fill: parent
                 on: window.shown === "popup"
+                visible: there
                 PopupContent {
                     id: message
                     readonly property real fit: Math.min(1, parent.width / wanted.width, parent.height / wanted.height)
@@ -331,6 +339,7 @@ BarBase {
                 y: window.vertical ? (parent.height - height) / 2 : (window.edgeFirst ? 0 : parent.height - height)
                 on: window.shown === "notices"
                 enabled: on
+                visible: there
                 NoticeStack {
                     id: stack
                     anchors.fill: parent
@@ -348,6 +357,7 @@ BarBase {
                     bar: window
                     on: window.shown === modelData
                     enabled: on
+                    visible: there
                     width: contents.wanted.width
                     height: contents.wanted.height
                     x: window.vertical ? (window.edgeFirst ? 0 : parent.width - width) : (parent.width - width) / 2

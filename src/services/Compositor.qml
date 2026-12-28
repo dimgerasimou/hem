@@ -16,6 +16,7 @@ Singleton {
     readonly property string windowTitle: _now.windowTitle
     readonly property string language: _now.language
     readonly property var desks: _now.desks
+    readonly property var layouts: _now.layouts
     readonly property bool hasNightLight: _now.hasNightLight
     readonly property bool nightLight: _now.nightLight
 
@@ -35,6 +36,8 @@ Singleton {
     function closeWindow(address) { _now.closeWindow(address); }
     function showTag(monitor, number) { _now.showTag(monitor, number); }
     function toggleTag(monitor, number) { _now.toggleTag(monitor, number); }
+    function layoutName(name) { return Config.nameOf(name, name.charAt(0).toUpperCase() + name.slice(1)); }
+    function setLayout(monitor, name) { _now.setLayout(monitor, name); }
     function nextLayout(monitor) { _now.nextLayout(monitor); }
     function toggleFullLayout(monitor) { _now.toggleFullLayout(monitor); }
     function animate(namespace, entrance) { _now.animate(namespace, entrance); }

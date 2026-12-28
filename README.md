@@ -82,13 +82,14 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem language next` | the next language of the keyboard |
 | `hem overview` | opens or closes the overview of all tags and windows |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
+| `hem layout master`, `dwindle`, `scrolling` or `monocle`, then a monitor | that layout, for the tag that shows |
 | `hem media play`, `next` or `previous` | for what plays; `play` also pauses |
 | `hem timer 10m Tea`, `1h30m` or `14:30 Call` | starts a timer; the name is up to you |
 | `hem timer stop` or `snooze` | for what rings now |
@@ -192,6 +193,8 @@ and the order of the lines as they are.
 - The page of the bar has its styles as pictures, and its items to drag around: to another
   place, onto each other to join them, or to *Not used*. A click on one shows its options below.
   With the keyboard, the arrows move an item and Delete takes it off.
+- Where the order of a list matters, such as the buttons of the power menu, drag what is in it,
+  or move it with the arrow keys.
 - *Look* has what the look panel has, and below it the values loom gives to every program, such
   as the opacity in dark and in light mode, and which programs follow it. Each change is a
   `loom` command, so loom's own files stay as you wrote them.
@@ -240,6 +243,13 @@ away. Over a fullscreen window, or next to an open panel, the popup is where
 
 The tags are Hyprland's workspaces. If your Lua config has its own tags, let
 [`docs/desk.lua`](docs/desk.lua) tell hem about them; it also provides the layout.
+
+A click on the layout goes to the next one. To choose from a list instead:
+
+```toml
+[layout]
+click = "hem panel layout {monitor}"
+```
 
 `hide = "always"` keeps the bar out of sight until the mouse is at its edge, and
 `hide = "windows"` does so only while the tag has windows. Either way the windows get its
@@ -340,7 +350,8 @@ has it. It shows the wallpapers, the themes and the accents that loom lists, and
 uses one right away. It stays open, so you can try several. The switch at the top goes
 between dark and light, each with its own wallpaper and themes, and every variant of a theme
 keeps its own accent. What doesn't fit is at the side: scroll or drag to get there. The
-arrows, Tab and Enter work too.
+arrows, Tab and Enter work too. Type to search: only the wallpapers and themes with that in
+their names stay, and Enter takes the first one.
 
 ### Timers
 
@@ -511,7 +522,8 @@ section with the name of an item is for that item: what a click does, and so on.
 ```
 
 They get a page in the settings window by themselves. `description` explains an option there,
-and `"name"` and `"icon"` next to the first `"type"` are for the page itself. An item on the bar
+and `"name"` and `"icon"` next to the first `"type"` are for the page itself. `"ordered": true`
+lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item on the bar
 can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
 is shown at the top of that page, as in `src/plugins/look`.
 

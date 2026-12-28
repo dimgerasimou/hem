@@ -25,9 +25,36 @@ PluginCompositor {
     }
 
     function setNightLight(on) {
+        trial.stop();
         nightLight = on;
-        Quickshell.execDetached(["hyprctl", "hyprsunset",
-            ...(on ? ["temperature", String(Config.controls.night_light.temperature)] : ["identity"])]);
+        _warm(on);
+    }
+    function _warm(on) {
+        Quickshell.execDetached(["hyprctl", "hyprsunset", ...(on ? ["temperature", String(_temperature)] : ["identity"])]);
+    }
+
+    // A new temperature shows at once; while the night light is off only for a
+    // moment, to see what it is like.
+    readonly property int _temperature: Config.controls.night_light.temperature
+    property bool _ready: false
+    property bool _tries: false
+    Component.onCompleted: _ready = true
+    on_TemperatureChanged: {
+        if (trial.running) {
+            _try();
+        } else if (_ready) {
+            _tries = true;
+            sunset.running = true;
+        }
+    }
+    function _try() {
+        _warm(true);
+        trial.restart();
+    }
+    Timer {
+        id: trial
+        interval: 2500
+        onTriggered: if (!root.nightLight) root._warm(false)
     }
 
     function isFullscreen(monitor) {
@@ -112,6 +139,16 @@ PluginCompositor {
             showTag(monitor, number);
     }
 
+    layouts: ["master", "dwindle", "scrolling", "monocle"]
+
+    // desk.lua has to hear of it, as Hyprland doesn't tell
+    function setLayout(monitor, name) {
+        _eval(`for _, m in ipairs(hl.get_monitors()) do local ws = m.active_workspace; if m.name == "${monitor}" and ws then `
+            + `hl.workspace_rule({ workspace = tostring(ws.id), layout = "${name}" }); `
+            + `for _, lib in pairs(package.loaded) do if type(lib) == "table" and rawget(lib, "layout_hint") then lib.layout_hint(ws.id, "${name}") end end `
+            + `end end`);
+    }
+
     function nextLayout(monitor) {
         _eval(`Desk.cycle_layout("${monitor}")`);
     }
@@ -155,9 +192,14 @@ PluginCompositor {
         command: ["sh", "-c", "hyprctl hyprsunset identity get && hyprctl hyprsunset temperature"]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (trial.running)
+                    return;
                 const [off, temperature] = text.trim().split("\n");
                 root.hasNightLight = parseInt(temperature) > 0;
                 root.nightLight = root.hasNightLight && off !== "true" && parseInt(temperature) < 6000;
+                if (root._tries && root.hasNightLight)
+                    root._try();
+                root._tries = false;
             }
         }
     }

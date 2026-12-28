@@ -117,7 +117,8 @@ Singleton {
     // set instead of it, and can have isSet, title and usual, what its default is.
 
     function inside(file, path, schema) {
-        return Object.entries(schema.properties ?? {}).map(([key, option]) =>
+        // "On and off" stands in for disabled_plugins
+        return Object.entries(schema.properties ?? {}).filter(([key]) => key !== "disabled_plugins").map(([key, option]) =>
             ({ file, path: [...path, key], schema: option }));
     }
     function isSection(option) {

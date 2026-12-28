@@ -32,10 +32,10 @@ Item {
 
     height: lines * grid.cellHeight - gap + (more ? bar.height + gap : 0)
 
-    function begin() {
+    function begin(at = used) {
         still = true;
         scroll.settle();
-        grid.contentX = _reach(used, 0);
+        grid.contentX = _reach(at, 0);
     }
 
     // where to scroll to for it to be in sight

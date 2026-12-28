@@ -42,7 +42,8 @@
             "enum": ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone"]
           },
           "default": ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone"],
-          "description": "What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs Hyprland with hyprsunset."
+          "description": "What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs Hyprland with hyprsunset.",
+          "ordered": true
         },
         "brightness": {
           "type": "boolean",

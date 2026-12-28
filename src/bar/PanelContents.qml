@@ -25,10 +25,11 @@ Loader {
     x: edge
     y: edge
     active: false
-    sourceComponent: Plugins.panel(name) ?? ({ calendar: calendar, sound: sound, quick: quick, media: media,
+    sourceComponent: Plugins.panel(name) ?? ({ calendar: calendar, layout: layout, sound: sound, quick: quick, media: media,
         notifications: notifications })[name]
 
     Component { id: calendar; CalendarPanel {} }
+    Component { id: layout; LayoutPanel {} }
     Component { id: sound; SoundPanel {} }
     Component { id: quick; QuickPanel {} }
     Component { id: media; MediaPanel {} }
