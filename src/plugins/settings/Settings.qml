@@ -11,6 +11,9 @@ import qs.config
 Scope {
     IpcHandler {
         target: "settings"
+        function items(list: string): void {
+            Files.pluginItems = list;
+        }
         function open(page: string): void {
             if (page !== "")
                 side.open(page);

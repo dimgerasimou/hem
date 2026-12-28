@@ -6,7 +6,7 @@ import qs.config
 
 OptionControl {
     id: root
-    readonly property bool isColor: /^\^#/.test(option.schema.pattern ?? "")
+    readonly property bool isColor: /^\^#/.test(option.schema.pattern ?? "") || option.schema.format === "color"
     readonly property bool isLong: Files.isClick(option) || /command|^set$|install|check|file/.test(option.path.join(" ")) || String(value).length > 24
     implicitWidth: Math.min(room, Config.px(isLong ? 330 : 200))
     implicitHeight: field.height

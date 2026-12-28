@@ -4,6 +4,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.plugins
 import "../../config/check.js" as Check
@@ -14,6 +15,8 @@ Singleton {
 
     // each { name, title, icon, about, plugin, file }
     readonly property var pages: [...Array.from(Config.files, f => _page(f, false)),
+        { name: "plugins", title: "Plugins", label: "On and off", icon: "toggle_on", about: "What hem does beyond the bar and its panels.",
+            plugin: false, file: Config.files[0], switches: true },
         ...folders.instances.filter(f => f.file).map(f => _page(f.file, true))]
 
     function page(name) {
@@ -35,6 +38,46 @@ Singleton {
         PluginFolder {}
     }
 
+    // ---- the plugins
+
+    // what a plugin has at the top of its page: Settings.qml after its name
+    function ownPage(name) {
+        const path = `${Plugins.folders[name]}/${name[0].toUpperCase()}${name.slice(1)}Settings.qml`;
+        const made = Qt.createComponent(`file://${path}`);
+        if (made.status === Component.Ready)
+            return made;
+        if (!/No such file/.test(made.errorString()))
+            console.warn(made.errorString());
+        return null;
+    }
+
+    readonly property var disabled: Array.from(Config.hem.disabled_plugins)
+
+    // what turns them on and off. This one can't turn itself off.
+    readonly property var switches: mains.instances.filter(m => m.text() !== "" && m.modelData !== "settings").map(m => {
+        const name = m.modelData;
+        const own = page(name);
+        return {
+            path: [name],
+            title: own?.title ?? nice(name),
+            schema: { type: "boolean", description: own?.about ?? "" },
+            get: () => !disabled.includes(name),
+            set: on => root.set({ file: Config.files[0], path: ["disabled_plugins"],
+                schema: Config.files[0].schema.properties.disabled_plugins },
+                on ? disabled.filter(n => n !== name) : [...disabled, name])
+        };
+    })
+    Variants {
+        id: mains
+        model: Object.keys(Plugins.folders).sort()
+        FileView {
+            required property string modelData
+            path: `${Plugins.folders[modelData]}/Plugin.qml`
+            blockLoading: true
+            printErrors: false
+        }
+    }
+
     function nice(key) {
         const words = key.replace(/_/g, " ");
         return words.charAt(0).toUpperCase() + words.slice(1);
@@ -47,13 +90,14 @@ Singleton {
 
     // ---- the items of the bar, each { name, title, icon, section }
 
+    property string pluginItems: Quickshell.env("HEM_ITEMS") || "[]"
     readonly property var items: {
         const own = page("bar").file;
         const made = (name, title, file, path, icon) => {
             const section = path.reduce((all, key) => all?.properties?.[key] ?? all?.additionalProperties, file?.schema);
             return { name, title, icon: section?.icon || icon, section: section ? { file, path, schema: section } : null };
         };
-        const plugins = JSON.parse(Quickshell.env("HEM_ITEMS") || "[]");
+        const plugins = JSON.parse(pluginItems);
         return [
             ...Array.from(Config.hemItems, name => made(name, nice(name), own, [name], "extension")),
             ...[].concat(...plugins.map(({ plugin, items }) => {
@@ -69,7 +113,8 @@ Singleton {
             ?? { name, title: name.replace(/^custom\./, ""), icon: "help", section: null };
     }
 
-    // ---- options, each { file, path, schema }
+    // ---- options, each { file, path, schema }. One that isn't in a file has get and
+    // set instead of it, and can have isSet, title and usual, what its default is.
 
     function inside(file, path, schema) {
         return Object.entries(schema.properties ?? {}).map(([key, option]) =>
@@ -82,7 +127,7 @@ Singleton {
         return /click$|^scroll_/.test(option.path[option.path.length - 1]);
     }
 
-    readonly property var all: [].concat(...pages.map(p => _all(inside(p.file, [], p.file.schema))))
+    readonly property var all: [].concat(...pages.filter(p => !p.switches).map(p => _all(inside(p.file, [], p.file.schema))))
     function _all(options) {
         return [].concat(...options.map(o => isSection(o) ? _all(inside(o.file, o.path, o.schema)) : [o]));
     }
@@ -96,10 +141,14 @@ Singleton {
     }
 
     function value(option) {
+        if (option.get)
+            return option.get();
         return option.path.reduce((all, key) => all?.[key], option.file.values);
     }
     // true if the file has it
     function isSet(option) {
+        if (option.get)
+            return option.isSet?.() ?? false;
         return option.path.reduce((all, key) => all?.[key], option.file.data) !== undefined;
     }
     function isLast(option) {
@@ -114,7 +163,7 @@ Singleton {
 
     property string said: ""            // what the last one was
     property bool failed: false
-    property var _done: []              // each { file, before, after, key, time }
+    property var _done: []              // each { file, before, after, key, time } or { back, text }
     readonly property bool canUndo: _done.length > 0
 
     function set(option, value) {
@@ -136,7 +185,11 @@ Singleton {
     function changeAll(changes) {
         if (changes.length === 0)
             return;
-        const file = changes[0].option.file;
+        const { file, set } = changes[0].option;
+        if (set) {
+            set(changes[0].value);
+            return;
+        }
         const before = file.text;
         let after = before || `#:schema ${file.schemaPath}\n`;
         try {
@@ -155,8 +208,7 @@ Singleton {
         const last = _done[_done.length - 1];
         const time = Date.now();
         const goesOn = last?.key === key && last.after === before && time - last.time < 700;
-        _done = [..._done.slice(goesOn ? 0 : -99, goesOn ? -1 : undefined),
-            { file, before: goesOn ? last.before : before, after, key, time }];
+        _keep({ file, before: goesOn ? last.before : before, after, key, time }, goesOn);
         _say(`${file.name}.toml: ${changes.map(_told).join(",  ")}`);
     }
     function _told({ option, value }) {
@@ -166,11 +218,32 @@ Singleton {
         return section + (value === undefined ? `${name} is not in it any more` : `${name} = ${Edit.toml(value)}`);
     }
 
+    function _keep(change, insteadOfLast) {
+        _done = [..._done.slice(insteadOfLast ? 0 : -99, insteadOfLast ? -1 : undefined), change];
+    }
+
+    // for what isn't in a file; back takes it back, if there is a way
+    function did(text, back) {
+        if (_undoes)
+            return;
+        if (back)
+            _keep({ back, text }, false);
+        _say(text);
+    }
+    property bool _undoes: false
+
     function undo() {
         const last = _done[_done.length - 1];
         if (!last)
             return;
         _done = _done.slice(0, -1);
+        if (last.back) {
+            _undoes = true;
+            last.back();
+            _undoes = false;
+            _say(`undone: ${last.text}`);
+            return;
+        }
         if (last.file.text !== last.after) {
             _say(`${last.file.name}.toml has changed since then, so it stays as it is`, true);
             return;

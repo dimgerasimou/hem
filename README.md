@@ -192,6 +192,10 @@ and the order of the lines as they are.
 - The page of the bar has its styles as pictures, and its items to drag around: to another
   place, onto each other to join them, or to *Not used*. A click on one shows its options below.
   With the keyboard, the arrows move an item and Delete takes it off.
+- *Look* has what the look panel has, and below it the values loom gives to every program, such
+  as the opacity in dark and in light mode, and which programs follow it. Each change is a
+  `loom` command, so loom's own files stay as you wrote them.
+- *On and off* has a switch for each plugin. It is `disabled_plugins` in `hem.toml`.
 - It writes only the line of the option you change, which you see at the bottom. The arrow next
   to a name takes that line out again, so the default counts.
 - **Undo**, or Ctrl+Z, takes back the last change, and the ones before it. Ctrl+F searches all
@@ -508,7 +512,8 @@ section with the name of an item is for that item: what a click does, and so on.
 
 They get a page in the settings window by themselves. `description` explains an option there,
 and `"name"` and `"icon"` next to the first `"type"` are for the page itself. An item on the bar
-can have an `"icon"` of its own in its section.
+can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
+is shown at the top of that page, as in `src/plugins/look`.
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
 the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`. For the

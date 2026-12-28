@@ -76,9 +76,10 @@ Item {
                     id: entry
                     required property var modelData
                     required property int index
-                    readonly property bool first: modelData.plugin && !Files.pages[index - 1]?.plugin
+                    readonly property bool first: modelData.switches ?? false
                     readonly property bool chosen: modelData.name === root.page && root.typed === ""
                     width: list.width
+                    opacity: modelData.plugin && Files.disabled.includes(modelData.name) ? 0.45 : 1
 
                     Label {
                         visible: entry.first
@@ -118,7 +119,7 @@ Item {
                             x: Config.px(43)
                             width: parent.width - x - Config.px(10)
                             anchors.verticalCenter: parent.verticalCenter
-                            text: entry.modelData.title
+                            text: entry.modelData.label ?? entry.modelData.title
                             color: picture.color
                             elide: Text.ElideRight
                             font.pixelSize: Config.px(14)

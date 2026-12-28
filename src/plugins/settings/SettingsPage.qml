@@ -20,10 +20,16 @@ Item {
     function _sections(file) {
         const options = Files.inside(file, [], file.schema);
         const parts = options.filter(o => Files.isSection(o));
-        if (byHand.item)
+        if (now.switches)
+            return [_section("switches", "", "", Files.switches, false)];
+        if (byHand.item instanceof BarBoard)
             return _bar(file, options, parts);
+        const own = Array.from(byHand.item?.sections ?? []).map(s =>
+            _section(`own.${s.title}`, s.title, s.about ?? "", s.options, false));
+        if (own.length + parts.length > 0 && byHand.item)
+            own.push(_section(`rest.${file.name}`, "Options", "", options.filter(o => !Files.isSection(o)), false));
         return [
-            _section(file.name, "", "", options.filter(o => !Files.isSection(o)), false),
+            ...(own.length > 0 ? own : [_section(file.name, "", "", options.filter(o => !Files.isSection(o)), false)]),
             ...parts.map(o => _section(`${file.name}.${o.path[0]}`, Files.nice(o.path[0]), o.schema.description ?? "",
                 Files.inside(file, o.path, o.schema), parts.length > 5))
         ].filter(s => s.options.length > 0);
@@ -123,15 +129,24 @@ Item {
                 }
             }
 
-            // what one of hem's files has at the top of its page
+            // what is at the top of the page of the bar, or of a plugin with a NameSettings.qml
             Loader {
                 id: byHand
-                active: root.typed === "" && root.page === "bar"
+                active: root.typed === "" && sourceComponent !== null
                 visible: active
                 width: parent.width
                 enabled: !(root.now?.file.broken ?? false)
                 opacity: enabled ? 1 : 0.5
-                sourceComponent: BarBoard { file: Files.page("bar").file }
+                sourceComponent: root.page === "bar" ? board : root.now?.plugin ? Files.ownPage(root.page) : null
+            }
+            Component {
+                id: board
+                BarBoard { file: Files.page("bar").file }
+            }
+            Connections {
+                target: byHand.item
+                ignoreUnknownSignals: true
+                function onDid(text, back) { Files.did(text, back); }
             }
 
             Repeater {

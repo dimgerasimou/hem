@@ -16,6 +16,7 @@ Item {
     required property int used
     property int focused: -1            // the one the keys are at
     property bool keys: false           // used last, so the mouse marks nothing
+    property bool inPage: false         // which scrolls with a mouse wheel itself
     property bool still: true           // until one is picked
     property alias delegate: grid.delegate
     signal picked(index: int)
@@ -127,6 +128,10 @@ Item {
 
         onWheel: event => {
             const fingers = event.pixelDelta;
+            if (root.inPage && !(event.modifiers & Qt.ShiftModifier) && Math.abs(event.angleDelta.y) >= Math.abs(event.angleDelta.x)) {
+                event.accepted = false;
+                return;
+            }
             const by = Math.abs(fingers.x) > Math.abs(fingers.y) ? fingers.x : fingers.y;
             const notches = by !== 0 ? 0 : (event.angleDelta.y || event.angleDelta.x) / 120;
             if (by === 0 && notches === 0)
@@ -152,6 +157,41 @@ Item {
                 root._go(column, Math.abs(wheel.speed) > 300 ? 120 : 400);
             }
         }
+    }
+
+    component Arrow: Rectangle {
+        id: arrow
+        property int way
+        readonly property bool useful: root._within(root._going + way * 10) !== root._going
+        anchors.verticalCenter: grid.verticalCenter
+        visible: root.inPage && root.more && useful
+        width: Config.px(38)
+        height: width
+        radius: width / 2
+        color: Config.theme.background
+        border.color: Qt.alpha(Config.theme.text, 0.3)
+        border.width: 1
+        scale: push.pressed ? 0.94 : push.containsMouse ? 1.06 : 1
+        Behavior on scale { NumberAnimation { duration: 120 } }
+        Icon {
+            anchors.centerIn: parent
+            name: arrow.way < 0 ? "chevron_left" : "chevron_right"
+            font.pixelSize: Config.px(24)
+        }
+        MouseArea {
+            id: push
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: root._go(root._going + arrow.way * (root.columns - 1) * grid.cellWidth, 300)
+        }
+    }
+    Arrow {
+        x: -width / 2
+        way: -1
+    }
+    Arrow {
+        x: root.width - width / 2
+        way: 1
     }
 
     // where it is, when there is more of it

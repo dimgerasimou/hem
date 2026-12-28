@@ -11,13 +11,21 @@ Plugin {
 
     function open(page) {
         if (window.running) {
-            Quickshell.execDetached(["quickshell", "ipc", "-p", window.program, "call", "settings", "open", page]);
+            tell("open", page);
             Compositor.focusApp(["hem-settings"]);
             return;
         }
         window.page = page;
         window.running = true;
     }
+
+    function tell(what, text) {
+        Quickshell.execDetached(["quickshell", "ipc", "-p", window.program, "call", "settings", what, text]);
+    }
+
+    // only a plugin that runs knows its items
+    readonly property string pluginItems: JSON.stringify(Plugins.running.map(p => ({ plugin: p.name, items: p.plugin.items })))
+    onPluginItemsChanged: if (window.running) tell("items", pluginItems)
 
     // a program of its own, so nothing of it stays after it closes
     Process {
@@ -28,8 +36,7 @@ Plugin {
         environment: ({
             HEM_PROGRAM: `${Plugins.folders.settings}/Settings.qml`,
             HEM_PAGE: page,
-            // only a plugin that runs knows its items
-            HEM_ITEMS: JSON.stringify(Plugins.running.map(p => ({ plugin: p.name, items: p.plugin.items }))),
+            HEM_ITEMS: pluginItems,
             QS_APP_ID: "hem-settings"
         })
         stderr: SplitParser { onRead: line => console.warn(line) }

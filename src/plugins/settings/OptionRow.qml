@@ -57,7 +57,7 @@ Item {
             spacing: Config.px(6)
             Label {
                 id: title
-                text: (root.whole ? root.option.path : [root.key]).map(k => root.option.own ? k : Files.nice(k)).join("  ›  ")
+                text: (root.whole ? root.option.path : [root.key]).map(k => root.option.own ? k : root.option.title ?? Files.nice(k)).join("  ›  ")
                 font.pixelSize: Config.px(14)
             }
             MouseArea {
@@ -89,7 +89,7 @@ Item {
                 property bool shown: false
                 visible: shown
                 anchors.verticalCenter: parent.verticalCenter
-                text: `back to ${JSON.stringify(root.option.schema.default)}`
+                text: `back to ${root.option.usual ?? JSON.stringify(root.option.schema.default)}`
                 opacity: 0.6
                 font.pixelSize: Config.px(12)
             }

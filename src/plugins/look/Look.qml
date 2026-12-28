@@ -16,6 +16,24 @@ Singleton {
     property var wallpapers: []
     property string problem: ""
 
+    // the values and the programs of loom; the panel has no use for them
+    property bool detailed: false
+    property var vars: []               // each { name, dark: { value, chosen }, light }
+    property var apps: []               // each { name, enabled, installed }
+    function value(mode, name) {
+        const own = vars.find(v => v.name === name)?.[mode];
+        return _wanted[`${mode} ${name}`] ?? own?.value ?? "";
+    }
+    function isChosen(mode, name) {
+        return vars.find(v => v.name === name)?.[mode]?.chosen ?? false;
+    }
+    function follows(app) {
+        return _wanted[`app ${app}`] ?? apps.find(a => a.name === app)?.enabled ?? false;
+    }
+
+    // what loom was told, and a function that takes it back
+    signal chose(words: var, back: var)
+
     // what was chosen shows at once, before loom is done with it
     property var _wanted: ({})
     property var _waiting: []
@@ -47,24 +65,42 @@ Singleton {
     }
 
     function setMode(to) {
-        if (to !== mode)
-            _choose("mode", ["mode", to], { mode: to, accent: undefined });     // every variant has its own accent
+        const was = mode;
+        if (to !== was)
+            _choose("mode", ["mode", to], { mode: to, accent: undefined },      // every variant has its own accent
+                () => setMode(was));
     }
     function setAccent(name) {
-        _choose("accent", ["accent", name], { accent: name });
+        const was = accent;
+        if (name !== was)
+            _choose("accent", ["accent", name], { accent: name }, () => setAccent(was));
     }
     function setWallpaper(path) {
-        _choose("wallpaper", ["wallpaper", path], { wallpaper: path });
+        const was = wallpaper;
+        if (path !== was)
+            _choose("wallpaper", ["wallpaper", path], { wallpaper: path }, was ? () => setWallpaper(was) : null);
     }
     function setVariant(to) {
-        _choose("theme", ["theme", to.theme, ...(to.generated ? [] : ["variant", to.name])],
-            { theme: to.theme, variant: to.name, accent: undefined });
+        const was = variants[variant];
+        if (to.theme !== was?.theme || to.name !== was.name)
+            _choose("theme", ["theme", to.theme, ...(to.generated ? [] : ["variant", to.name])],
+                { theme: to.theme, variant: to.name, accent: undefined }, was ? () => setVariant(was) : null);
+    }
+    // without a value, what loom's config says counts again
+    function setValue(mode, name, to) {
+        const was = isChosen(mode, name) ? value(mode, name) : undefined;
+        _choose(`${mode} ${name}`, ["set", `--${mode}`, name, ...(to === undefined ? [] : [to])], { [`${mode} ${name}`]: to },
+            () => setValue(mode, name, was));
+    }
+    function setFollows(app, to) {
+        _choose(`app ${app}`, ["app", app, to ? "on" : "off"], { [`app ${app}`]: to }, () => setFollows(app, !to));
     }
 
     // One after the other; of several of a kind, only the last one matters.
-    function _choose(kind, words, wanted) {
+    function _choose(kind, words, wanted, back) {
         _wanted = Object.assign({}, _wanted, wanted);
         _waiting = _waiting.filter(w => w.kind !== kind).concat([{ kind, words }]);
+        chose(words, back);
         _next();
     }
     function _next() {
@@ -92,7 +128,8 @@ Singleton {
     Process {
         id: reader
         command: ["sh", "-c", "command -v loom >/dev/null || exit 9; "
-            + "loom list themes --json && loom list accents --json && loom list wallpapers --json"]
+            + "loom list themes --json && loom list accents --json && loom list wallpapers --json || exit; "
+            + (root.detailed ? "loom list vars --json 2>/dev/null || echo '[]'; loom list apps --json 2>/dev/null || echo '[]'" : "echo '[]'; echo '[]'")]
         stdout: StdioCollector { id: lists }
         stderr: StdioCollector { id: errors }
         onExited: code => {
@@ -103,7 +140,7 @@ Singleton {
                 return;
             }
             if (code === 0) {
-                [root.themes, root.accents, root.wallpapers] = lists.text.trim().split("\n").map(l => JSON.parse(l));
+                [root.themes, root.accents, root.wallpapers, root.vars, root.apps] = lists.text.trim().split("\n").map(l => JSON.parse(l));
             } else {
                 root.problem = code === 9 ? "loom isn't installed"
                     : /usage: /.test(errors.text) ? "loom is too old for this, update it"

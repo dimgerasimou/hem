@@ -55,7 +55,7 @@ OptionControl {
             function move(x) {
                 const part = Math.max(0, Math.min(1, (x - knob.width / 2) / (width - knob.width)));
                 root.dragged = Math.round((root.least + Math.round(part * (root.most - root.least) / root.step) * root.step) * 100) / 100;
-                if (!often.running)
+                if (!often.running && !root.option.slow)
                     often.start();
             }
             onPressed: event => move(event.x)
