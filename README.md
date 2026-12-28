@@ -4,8 +4,6 @@ A desktop shell for [Hyprland](https://hypr.land), written in QML with
 [Quickshell](https://quickshell.org). One program in place of a bar, a notification
 daemon, popups and menus, with one look and one way to set it up.
 
-It is being built piece by piece. Done so far:
-
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
   the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
@@ -30,23 +28,30 @@ It is being built piece by piece. Done so far:
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 - **Password prompt**: asks when a program needs more rights, through polkit. It shows the
   keyboard language and Caps Lock, and says why a password was refused.
+- **Settings window**: every option, in a window that writes the same small files you can edit.
+- **Plugins**: much of the above is one, so you can leave it out, replace it or add your own.
 
 ## Install
 
 Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come with hem.
 Other compositors work in part; see [Another compositor](#another-compositor).
-Brightness uses [shade](https://github.com/dimgerasimou/shade), and the power profiles come from
-power-profiles-daemon or [powerprofile](https://github.com/dimgerasimou/powerprofile); a
-[plugin](#making-one) can use something else for either. The charger and battery use UPower,
-the network uses NetworkManager and Bluetooth uses BlueZ.
-In the launcher, the clipboard needs [cliphist](https://github.com/sentriz/cliphist) and
-the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
-(`pacman-contrib`) and `paru`, or the commands you set there. The night light in the quick
-settings uses hyprsunset. The look panel chooses what
-[loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard).
-Without one of them, only what belongs to it is missing. Mistakes in the settings are shown
-with `notify-send` (libnotify). The password prompt needs polkit; building it also needs a C compiler and
-`pkg-config`.
+The password prompt needs polkit; building it also needs a C compiler and `pkg-config`.
+
+The rest is up to you. Without one of these, only what belongs to it is missing:
+
+| For | Program |
+|---|---|
+| brightness | [shade](https://github.com/dimgerasimou/shade), or [a plugin](#making-one) for another |
+| power profiles | power-profiles-daemon or [powerprofile](https://github.com/dimgerasimou/powerprofile), or a plugin |
+| charger and battery | UPower |
+| network, Bluetooth | NetworkManager, BlueZ |
+| clipboard in the launcher | [cliphist](https://github.com/sentriz/cliphist) |
+| calculator in the launcher | `qalc` (libqalculate) |
+| updates | `checkupdates` (pacman-contrib) and `paru`, or the commands you set there |
+| night light | hyprsunset |
+| look panel | [loom](https://github.com/dimgerasimou/loom) |
+| copying | `wl-copy` (wl-clipboard) |
+| showing mistakes in the settings | `notify-send` (libnotify) |
 
 On Arch Linux, make a package, which also lists all of these:
 
@@ -234,8 +239,9 @@ date = "dddd d MMMM"
 click = "gnome-calendar"
 ```
 
-An item that has nothing to show, such as the battery without one, makes room for the others. Any item can run a command on a click or when you scroll; `hem options bar` lists
-what they do now.
+An item that has nothing to show, such as the battery without one, makes room for the others.
+Any item can run a command on a click or when you scroll; `hem options bar` lists what they do
+now.
 
 The island and the notch grow to show the popup and the panels, and shrink back
 afterwards. Scrolling on the popup goes on changing what it shows, and a click puts it
@@ -535,8 +541,8 @@ section with the name of an item is for that item: what a click does, and so on.
 
 They get a page in the settings window by themselves. `description` explains an option there,
 and `"name"` and `"icon"` next to the first `"type"` are for the page itself. `"ordered": true`
-lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item on the bar
-can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
+lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item
+on the bar can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
 is shown at the top of that page, as in `src/plugins/look`.
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
@@ -636,8 +642,8 @@ depend on hem. What plugins can use may still change from one version of hem to 
   its name and section in `src/schema/bar.json`.
 - **A panel** is one file in `src/panels`, and its name in `src/bar/PanelContents.qml` and
   `src/services/Commands.qml`.
-- **A section of the launcher** is one file in `src/plugins/launcher`, such as `Clipboard.qml`, and its
-  name in `Launch.qml`, `qmldir` and `options.json`.
+- **A section of the launcher** is one file in `src/plugins/launcher`, such as `Clipboard.qml`,
+  and its name in `Launch.qml`, `qmldir` and `options.json`.
 - **Something hem asks of the compositor** is in `src/plugins/PluginCompositor.qml`,
   `src/services/Compositor.qml` and `src/plugins/hyprland`; nothing else knows about Hyprland.
 
@@ -646,6 +652,6 @@ depend on hem. What plugins can use may still change from one version of hem to 
 GPL-3.0-or-later. `src/config/toml.js` is [smol-toml](https://github.com/squirrelchat/smol-toml),
 BSD-3-Clause. The icons in `src/fonts` are Google's
 [Material Symbols](https://github.com/google/material-design-icons), Apache-2.0. The sound
-in `src/sounds` and the one of the timers were made for hem. `tools/symbols` makes the symbols of the launcher from
-[Emojibase](https://emojibase.dev), MIT, and the names in
+in `src/sounds` and the one of the timers were made for hem. `tools/symbols` makes the symbols
+of the launcher from [Emojibase](https://emojibase.dev), MIT, and the names in
 [Nerd Fonts](https://www.nerdfonts.com), MIT.

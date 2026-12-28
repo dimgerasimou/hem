@@ -21,7 +21,6 @@ Scope {
     }
 
     FloatingWindow {
-        id: window
         title: "hem settings"
         implicitWidth: Config.px(1080)
         implicitHeight: Config.px(720)
@@ -49,7 +48,6 @@ Scope {
 
             // a click next to a field ends typing in it
             MouseArea {
-                id: rest
                 anchors.fill: parent
                 onPressed: forceActiveFocus()
             }

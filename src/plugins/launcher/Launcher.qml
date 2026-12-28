@@ -74,26 +74,12 @@ Scope {
         }
     }
 
-    // a click anywhere else closes it
-    PanelWindow {
+    Elsewhere {
         screen: root.screen
         visible: root.open
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
-        exclusionMode: ExclusionMode.Ignore
-        color: "transparent"
         // below the launcher, whichever of the two comes first
         WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "hem-panel-elsewhere"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: root.open = false
-        }
+        onClicked: root.open = false
     }
 
     // it keeps one size, with room for the longest list

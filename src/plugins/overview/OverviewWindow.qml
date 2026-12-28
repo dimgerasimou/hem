@@ -2,7 +2,6 @@
 // A window in the overview: its picture, or its icon while there is none.
 
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 import qs.common
 import qs.config
@@ -96,7 +95,6 @@ Item {
             anchors.centerIn: parent
             spacing: Config.px(6)
             IconImage {
-                id: small
                 anchors.verticalCenter: parent.verticalCenter
                 visible: picture.icon !== ""
                 implicitSize: Config.px(18)
@@ -114,7 +112,6 @@ Item {
     }
 
     MouseArea {
-        id: mouse
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         hoverEnabled: true

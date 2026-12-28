@@ -123,8 +123,9 @@ PanelWindow {
                     NumberAnimation { target: line; property: "shift"; to: 0; duration: 50 }
                 }
 
-                TextInput {
+                Input {
                     id: field
+                    readonly property var person: Authentication.people[Authentication.person]
                     function empty() {
                         text = "";
                         forceActiveFocus();
@@ -136,32 +137,18 @@ PanelWindow {
                         rightMargin: Config.px(8)
                         verticalCenter: parent.verticalCenter
                     }
-                    clip: true
                     focus: true
                     readOnly: Authentication.checking
                     opacity: Authentication.checking ? 0.5 : 1
                     echoMode: Authentication.hidden ? TextInput.Password : TextInput.Normal
                     passwordCharacter: "●"
-                    color: Config.theme.text
-                    selectionColor: Config.theme.accent
-                    selectedTextColor: Config.theme.background
-                    font.family: Config.hem.font
+                    hint: Authentication.wants === "Password" && person && !person.known ? `Password of ${person.name}` : Authentication.wants
                     font.pixelSize: Config.px(15)
-                    font.weight: Font.DemiBold
                     onAccepted: Authentication.answer(text)
                     Keys.onEscapePressed: Authentication.cancel()
                     Keys.onReleased: event => {
                         if (event.key === Qt.Key_CapsLock)
                             Locks.refresh();
-                    }
-
-                    Label {
-                        readonly property var person: Authentication.people[Authentication.person]
-                        visible: field.text === ""
-                        width: parent.width
-                        text: Authentication.wants === "Password" && person && !person.known ? `Password of ${person.name}` : Authentication.wants
-                        elide: Text.ElideRight
-                        opacity: 0.5
                     }
                 }
                 Row {

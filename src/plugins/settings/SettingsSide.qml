@@ -35,18 +35,9 @@ Item {
         live: true
     }
 
-    QtObject {
-        id: movement
-        property bool ready: false
-        Component.onCompleted: Qt.callLater(() => ready = true)
-        readonly property bool still: !ready || Config.bar.animation === "none"
-        readonly property bool fluid: Config.bar.animation === "fluid"
-        readonly property bool fades: Config.bar.animation === "fade"
-        property bool forward
-    }
+    Movement { id: movement }
 
     Scroller {
-        id: scroller
         y: field.y + field.height + Config.px(10)
         width: parent.width
         height: parent.height - y

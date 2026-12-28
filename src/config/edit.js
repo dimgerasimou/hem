@@ -93,8 +93,12 @@ function without(text, path) {
         return /^\{\}/.test(out.slice(around.from)) ? without(text, around.path) : out;
     }
     let out = text;
-    for (const line of gone.reverse())
-        out = out.slice(0, line.start) + out.slice(line.end);
+    for (const line of gone.reverse()) {
+        const before = out.slice(0, line.start);
+        const after = out.slice(line.end);
+        // with an empty line on both sides, only one stays
+        out = before + (/(^|\n\n)$/.test(before) ? after.replace(/^\n/, "") : after);
+    }
 
     // a section with nothing left in it, and no comment in it or above it
     for (const line of parts(out).reverse()) {

@@ -11,8 +11,6 @@ import qs.plugins
 import qs.services
 
 Scope {
-    id: root
-
     readonly property string problem: agent.registered || starting.running ? ""
         : "password: polkit refused hem. If another program asks for passwords, stop it and restart hem"
 

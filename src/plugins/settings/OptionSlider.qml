@@ -25,7 +25,6 @@ OptionControl {
     }
 
     Item {
-        id: track
         width: parent.width - number.width - Config.px(12)
         height: parent.height
 

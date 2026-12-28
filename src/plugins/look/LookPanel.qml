@@ -5,7 +5,6 @@ import QtQuick
 import qs.panels
 
 PanelContent {
-    id: panel
     Keys.forwardTo: [choices]
 
     function reset() {

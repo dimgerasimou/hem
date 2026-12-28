@@ -75,7 +75,6 @@ PanelContent {
     }
 
     component Entry: Item {
-        id: entry
         property alias text: label.text
         width: panel.across
         height: Config.px(38)

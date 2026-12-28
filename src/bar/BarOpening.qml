@@ -4,7 +4,7 @@
 
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
+import qs.common
 import qs.services
 
 Scope {
@@ -38,24 +38,11 @@ Scope {
         }
     }
 
-    // Everywhere but what is open and the bar. A bar that is not wide lies above
-    // it meanwhile. It never changes, so it costs nothing.
-    PanelWindow {
+    // a bar that is not wide lies above it meanwhile
+    Elsewhere {
         screen: opening.bar.screen
         visible: opening.open
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
         exclusionMode: opening.bar.wide ? ExclusionMode.Auto : ExclusionMode.Ignore
-        color: "transparent"
-        WlrLayershell.namespace: "hem-panel-elsewhere"
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.AllButtons
-            onPressed: opening.open = false
-        }
+        onClicked: opening.open = false
     }
 }

@@ -5,7 +5,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.config
 import qs.plugins
 import qs.services
 import "duration.js" as Duration

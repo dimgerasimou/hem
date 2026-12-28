@@ -26,14 +26,9 @@ Rectangle {
         movement.forward = at > _before;
         _before = at;
     }
-    QtObject {
+    Movement {
         id: movement
-        property bool ready: false
-        Component.onCompleted: Qt.callLater(() => ready = true)
-        readonly property bool still: !ready || !root.visible || Config.bar.animation === "none"
-        readonly property bool fluid: Config.bar.animation === "fluid"
-        readonly property bool fades: Config.bar.animation === "fade"
-        property bool forward
+        shown: root.visible
     }
 
     Highlight {

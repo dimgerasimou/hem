@@ -22,7 +22,7 @@ Rectangle {
     radius: height / 2
     color: Qt.alpha(Config.theme.text, 0.1)
 
-    TextInput {
+    Input {
         id: field
         anchors {
             left: parent.left
@@ -31,23 +31,10 @@ Rectangle {
             rightMargin: Config.px(16)
             verticalCenter: parent.verticalCenter
         }
-        clip: true
         echoMode: root.secret ? TextInput.Password : TextInput.Normal
-        color: Config.theme.text
-        selectionColor: Config.theme.accent
-        selectedTextColor: Config.theme.background
-        font.family: Config.hem.font
-        font.pixelSize: Config.px(14)
-        font.weight: Font.DemiBold
+        hint: root.hint
         Component.onCompleted: forceActiveFocus()
         onAccepted: if (text !== "") root.accepted(text)
         Keys.onEscapePressed: root.cancelled()
-
-        Label {
-            visible: field.text === ""
-            text: root.hint
-            opacity: 0.5
-            font.pixelSize: field.font.pixelSize
-        }
     }
 }

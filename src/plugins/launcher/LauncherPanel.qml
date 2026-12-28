@@ -154,33 +154,17 @@ FocusScope {
         opacity: 0.7
         font.pixelSize: Config.px(22)
     }
-    TextInput {
+    Input {
         id: field
         focus: true
         x: icon.x + icon.width + Config.px(12)
         width: sections.x - x - Config.px(8)
         height: Config.px(36)
         verticalAlignment: TextInput.AlignVCenter
-        clip: true
-        color: Config.theme.text
-        selectionColor: Config.theme.accent
-        selectedTextColor: Config.theme.background
-        font.family: Config.hem.font
+        hint: root.source.hint
         font.pixelSize: Config.px(17)
-        font.weight: Font.DemiBold
         onTextChanged: root.first()
         Keys.onPressed: event => root.press(event)
-
-        Label {
-            visible: field.text === ""
-            width: parent.width
-            height: parent.height
-            verticalAlignment: Text.AlignVCenter
-            text: root.source.hint
-            elide: Text.ElideRight
-            opacity: 0.5
-            font.pixelSize: field.font.pixelSize
-        }
     }
     Row {
         id: sections

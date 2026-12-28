@@ -2,7 +2,6 @@
 // A list with lists in it, written as in the file.
 
 import QtQuick
-import qs.config
 import "../../config/edit.js" as Edit
 import "../../config/toml.js" as TomlLibrary
 

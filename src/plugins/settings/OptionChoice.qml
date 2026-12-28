@@ -2,7 +2,6 @@
 // One of a few. Many of them go over several lines.
 
 import QtQuick
-import qs.common
 import qs.config
 import qs.panels
 

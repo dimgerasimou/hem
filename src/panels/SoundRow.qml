@@ -65,7 +65,7 @@ Item {
                 row.panel.stopEditing();
             }
 
-            TextInput {
+            Input {
                 id: field
                 anchors {
                     left: parent.left
@@ -74,14 +74,8 @@ Item {
                     rightMargin: Config.px(8)
                     verticalCenter: parent.verticalCenter
                 }
-                clip: true
                 text: SoundList.name(row.node)
-                color: Config.theme.text
-                selectionColor: Config.theme.accent
-                selectedTextColor: Config.theme.background
-                font.family: Config.hem.font
-                font.pixelSize: Config.px(14)
-                font.weight: Font.DemiBold
+                hint: SoundList.ownName(row.node)
                 Component.onCompleted: {
                     forceActiveFocus();
                     selectAll();
@@ -90,15 +84,6 @@ Item {
                 Keys.onEscapePressed: row.panel.stopEditing()
                 Keys.onUpPressed: parent.move(-1)
                 Keys.onDownPressed: parent.move(1)
-
-                Label {
-                    visible: field.text === ""
-                    width: parent.width
-                    text: SoundList.ownName(row.node)
-                    opacity: 0.5
-                    elide: Text.ElideRight
-                    font.pixelSize: field.font.pixelSize
-                }
             }
             Row {
                 id: buttons

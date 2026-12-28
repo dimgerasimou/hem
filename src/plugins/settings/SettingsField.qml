@@ -46,36 +46,21 @@ Rectangle {
         opacity: 0.7
         font.pixelSize: Config.px(18)
     }
-    TextInput {
+    Input {
         id: input
         x: picture.visible ? Config.px(38) : Config.px(root.centred ? 6 : 14)
         width: parent.width - x - Config.px(root.centred ? 6 : 14)
         anchors.verticalCenter: parent.verticalCenter
-        clip: true
         activeFocusOnTab: true
         selectByMouse: true
         horizontalAlignment: root.centred ? TextInput.AlignHCenter : TextInput.AlignLeft
-        color: Config.theme.text
-        selectionColor: Config.theme.accent
-        selectedTextColor: Config.theme.background
-        font.family: Config.hem.font
+        hint: root.hint
         font.pixelSize: Config.px(13)
-        font.weight: Font.DemiBold
         onTextChanged: if (root.live) root.text = text
         onEditingFinished: if (!root.live && text !== root.text) root.accepted(text)
         Keys.onEscapePressed: {
             text = root.live ? "" : root.text;
             focus = false;
-        }
-
-        Label {
-            visible: input.text === ""
-            anchors.fill: parent
-            horizontalAlignment: input.horizontalAlignment
-            text: root.hint
-            elide: Text.ElideRight
-            opacity: 0.5
-            font.pixelSize: input.font.pixelSize
         }
     }
 }

@@ -29,27 +29,21 @@ Rectangle {
         onPressed: input.forceActiveFocus()
     }
     Icon {
-        id: picture
         x: Config.px(12)
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
         opacity: 0.7
         font.pixelSize: Config.px(18)
     }
-    TextInput {
+    Input {
         id: input
         x: Config.px(38)
         width: parent.width - x - Config.px(14)
         anchors.verticalCenter: parent.verticalCenter
-        clip: true
         activeFocusOnTab: root.choices.inPage
         selectByMouse: true
-        color: Config.theme.text
-        selectionColor: Config.theme.accent
-        selectedTextColor: Config.theme.background
-        font.family: Config.hem.font
+        hint: "Search"
         font.pixelSize: Config.px(13)
-        font.weight: Font.DemiBold
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Escape && text !== "") {
                 text = "";
@@ -57,15 +51,6 @@ Rectangle {
             } else if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_Left, Qt.Key_Right, Qt.Key_Tab, Qt.Key_Backtab, Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
                 root.choices.press(event);
             }
-        }
-
-        Label {
-            visible: input.text === ""
-            width: parent.width
-            text: "Search"
-            elide: Text.ElideRight
-            opacity: 0.5
-            font.pixelSize: input.font.pixelSize
         }
     }
 }

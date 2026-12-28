@@ -230,7 +230,6 @@ Column {
                 color: Qt.alpha(Config.theme.text, 0.1)
 
                 Image {
-                    id: picture
                     anchors.fill: parent
                     source: choices.file(wallpaper.entry?.path)
                     sourceSize: Qt.size(2 * wallpapers.tileWidth, 2 * wallpapers.tileHeight)
