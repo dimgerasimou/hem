@@ -8,6 +8,7 @@
 //   popup/     what shows for a moment when something changes
 //   notifications/    the ones that just came
 //   power/     the power menu
+//   password/  asks for it when a program needs more rights
 //   common/    shared by everything on screen
 
 import QtQuick
@@ -15,6 +16,7 @@ import Quickshell
 import qs.bar
 import qs.launcher
 import qs.notifications
+import qs.password
 import qs.popup
 import qs.power
 import qs.services
@@ -37,4 +39,5 @@ ShellRoot {
     Notices { bar: bar }
     Launcher { bar: bar }
     PowerMenu {}
+    Password {}
 }

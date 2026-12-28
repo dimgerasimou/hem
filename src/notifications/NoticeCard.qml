@@ -48,8 +48,8 @@ MouseArea {
         size: Config.px(42)
         radius: Config.px(12)
         color: symbol ? Qt.alpha(card.entry.urgent ? Config.theme.error : Config.theme.text, 0.13) : "transparent"
-        symbol: source === "" ? (card.entry.urgent ? "priority_high" : "bell") : ""
-        source: card.entry.image || (/^(\/|file:)/.test(icon) ? icon : icon === "" ? "" : Quickshell.iconPath(icon, true))
+        symbol: card.entry.symbol || source !== "" ? card.entry.symbol : (card.entry.urgent ? "priority_high" : "bell")
+        source: card.entry.symbol ? "" : card.entry.image || (/^(\/|file:)/.test(icon) ? icon : icon === "" ? "" : Quickshell.iconPath(icon, true))
     }
 
     Column {

@@ -13,6 +13,11 @@ Rectangle {
     signal accepted(text: string)
     signal cancelled()
 
+    function take() {
+        field.text = "";
+        field.forceActiveFocus();
+    }
+
     implicitHeight: Config.px(38)
     radius: height / 2
     color: Qt.alpha(Config.theme.text, 0.1)

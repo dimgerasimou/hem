@@ -15,10 +15,11 @@ Singleton {
     property var entries: []            // the newest first
     readonly property var showing: entries.filter(e => e.showing)
     readonly property int unseen: entries.filter(e => !e.seen).length
-    property string monitor             // the one in use when the last one came
+    property string monitor             // the one in use when the last one came, "" if not known yet
     property int holding: 0             // above 0 they don't go away, such as under the mouse
     readonly property string soundName: "hem-notification"     // in PipeWire
     readonly property alias now: clock.date
+    signal removed(entry: var)
 
     component Entry: QtObject {
         id: entry
@@ -27,6 +28,7 @@ Singleton {
         property string app
         property string desktop             // the name of its .desktop file, if it says so
         property string icon
+        property string symbol              // instead of a picture, for hem's own
         property string image
         property string title
         property string body
@@ -39,7 +41,8 @@ Singleton {
         property bool showing: false        // on the screen by itself, not only in the list
         property bool fresh: false          // it came just now
         property real seconds
-        readonly property var actions: live?.actions ?? []
+        property var own: []                // the buttons of one that hem made
+        readonly property var actions: live?.actions ?? own
 
         readonly property Timer _leave: Timer {
             interval: entry.seconds * 1000
@@ -90,9 +93,19 @@ Singleton {
     function see() {
         for (const entry of entries) {
             entry.seen = true;
-            entry.showing = false;
+            entry.showing = entry.showing && entry.own.length > 0;
         }
         save.restart();
+    }
+
+    // One of hem's own. It shows whatever is quiet, until it is dealt with.
+    function post(content) {
+        const entry = maker.createObject(null, Object.assign({ lasting: false, time: Date.now(), seen: true }, content));
+        entries = [entry, ...entries];
+        monitor = Compositor.activeMonitor;
+        entry.showing = true;
+        entry.fresh = true;
+        return entry;
     }
 
     // goes to what it is about
@@ -251,6 +264,7 @@ Singleton {
     function _remove(entry) {
         entry.showing = false;
         entries = entries.filter(e => e !== entry);
+        removed(entry);
         save.restart();
     }
 

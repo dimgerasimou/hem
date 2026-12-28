@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "timers.toml",
+  "description": "The timers, started with `hem timer 10m Tea`, in the launcher or in their panel.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "presets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["5m", "10m", "25m", "1h"],
+      "description": "The buttons in the panel, such as \"90s\", \"10m\" or \"1h30m\"."
+    },
+    "snooze": {
+      "type": "number",
+      "default": 5,
+      "minimum": 1,
+      "description": "Minutes until it rings again."
+    },
+    "ring": {
+      "type": "number",
+      "default": 5,
+      "minimum": 0,
+      "description": "Minutes it rings if nobody stops it; 0 is without a sound. It stays on the screen after that."
+    },
+    "sound": {
+      "type": "string",
+      "default": "default",
+      "description": "\"default\" is the sound that comes with hem, and anything else is a file of your own, such as \"~/Music/alarm.ogg\". It plays over and over."
+    },
+    "volume": {
+      "type": "integer",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 100,
+      "description": "In percent, whatever the volume of the computer is. It can't be louder than the output it plays on, unless that is muted."
+    },
+    "muted": {
+      "type": "string",
+      "enum": ["ring", "silent"],
+      "default": "ring",
+      "description": "What it does while the computer is muted. ring turns the sound on only for the timer, and mutes the programs until it stops."
+    },
+    "speakers_after": {
+      "type": "integer",
+      "default": 20,
+      "minimum": 0,
+      "description": "Seconds until it also rings on the speakers of the computer, if headphones are in use; 0 is never."
+    }
+  }
+}

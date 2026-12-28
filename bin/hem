@@ -17,13 +17,16 @@ usage: hem start                            start the shell
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups and notifications
        hem bar on|off|toggle|status
-       hem panel quick|calendar|sound|media|updates|notifications|look
+       hem panel quick|calendar|timers|sound|media|updates|notifications|look
                                             open or close it
        hem launcher [apps|clipboard|symbols|calculator]
        hem menu [-p TEXT]                   choose one of the lines from a script
        hem media play|next|previous         for what plays
        hem tag next|previous|NUMBER [MONITOR]
        hem layout next|full [MONITOR]
+       hem timer 10m|1h30m|14:30 [NAME]     start one
+       hem timer list|stop|snooze           stop and snooze are for what rings
+       hem timer pause|cancel [NAME]        the next one, if you name none
        hem refresh NAME                     run your own item on the bar again
        hem tray                             list the programs in the tray
        hem updates check|install|list

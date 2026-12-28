@@ -21,6 +21,7 @@ Singleton {
     // each with the items of the bar that it belongs to
     readonly property var panels: ({
         calendar: ["clock"],
+        timers: ["timer", "clock"],
         sound: ["volume"],
         quick: ["battery", "network", "bluetooth"],
         media: ["media"],
@@ -55,12 +56,13 @@ Singleton {
         media: words => root._media(words[0]),
         tray: () => ({ answer: SystemTray.items.values.map(p => [p.id, p.title].join("\t")).join("\n") }),
         updates: words => root._updates(words[0]),
+        timer: words => root._timer(words),
         refresh: words => CustomItems.refresh((words[0] ?? "").replace("custom.", "")) ? ""
             : `use one of your own items on the bar: ${Config.customItems.join(", ") || "there are none"}`,
         notifications: words => root._notifications(words[0]),
         power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
-        check: () => Config.problems.join("\n")
+        check: () => [...Config.problems, Authentication.problem].filter(p => p).join("\n")
     })
 
     // returns { error } or { answer }
@@ -188,6 +190,34 @@ Singleton {
             return { answer: Updates.packages.map(p => `${p.name} ${p.from} -> ${p.to}`).join("\n") };
         else
             return "use check, install or list";
+    }
+
+    function _timer(words) {
+        const what = words[0];
+        const name = words.slice(1).join(" ").toLowerCase();
+        const entry = name ? Timers.entries.find(e => Timers.title(e).toLowerCase() === name) : Timers.next;
+        if (what === "list")
+            return { answer: Timers.entries.map(e => [Timers.clock(e.remaining), Timers.title(e),
+                e.ringing ? "ringing" : e.paused ? "paused" : ""].join("\t").trim()).join("\n") };
+        if (what === "stop" || what === "snooze") {
+            Timers.ringing.forEach(e => what === "stop" ? Timers.remove(e) : Timers.snooze(e));
+            return;
+        }
+        if (what === "pause" || what === "cancel") {
+            if (!entry)
+                return name ? "no timer has that name" : "there is no timer";
+            what === "cancel" ? Timers.remove(entry) : Timers.pause(entry, !entry.paused);
+            return;
+        }
+        const timer = Timers.parse(words.join(" "), true);
+        if (!timer)
+            return "use a time such as 10m, 1h30m or 14:30 and maybe a name, or list, pause, cancel, stop or snooze";
+        startTimer(timer);
+    }
+
+    function startTimer(timer) {
+        Timers.start(timer);
+        popup({ icon: "timer", value: -1, text: [timer.name, Timers.goal(timer)].filter(t => t).join(" · ") });
     }
 
     function _notifications(what) {

@@ -27,7 +27,7 @@ Scope {
     // true if notifications show on that monitor at all
     function showsNotice(screen) {
         const wanted = Config.notifications.monitor;
-        return wanted === "all" || Monitors.matches(screen, wanted === "active" ? Notifications.monitor : wanted);
+        return wanted === "all" || Monitors.matches(screen, wanted === "active" ? Notifications.monitor || Monitors.active : wanted);
     }
 
     // Those the island there shows. An urgent one doesn't keep it for long, but

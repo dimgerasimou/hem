@@ -8,7 +8,7 @@
     "item": {
       "type": "string",
       "anyOf": [
-        { "type": "string", "enum": ["clock", "layout", "tags", "window", "media", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
+        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
         { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
       ]
     },
@@ -94,7 +94,7 @@
       "properties": {
         "left": {
           "$ref": "#/definitions/items",
-          "default": ["clock", "layout", "media", "tray"],
+          "default": [["clock", "timer"], "layout", "media", "tray"],
           "description": "What is at the left, the center and the right. An inner [ ] puts items in the same pill."
         },
         "center": { "$ref": "#/definitions/items", "default": ["tags"] },
@@ -134,7 +134,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["clock", "tags", "media", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
+          "default": [["clock", "timer"], "tags", "media", ["updates", "volume", "language", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "height": { "$ref": "#/definitions/height", "default": 46 },
@@ -159,7 +159,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery"]],
+          "default": ["tags", ["clock", "timer"], "media", ["volume", "network", "bluetooth", "battery"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "left": {
@@ -205,7 +205,7 @@
       "properties": {
         "items": {
           "$ref": "#/definitions/items",
-          "default": ["tags", "clock", "media", ["updates", "volume", "network", "bluetooth", "battery", "notifications"]],
+          "default": ["tags", ["clock", "timer"], "media", ["updates", "volume", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
         "popup": {
@@ -243,7 +243,7 @@
           "default": ["layout", "tags", "window"],
           "description": "What is at the left, the center and the right. Items in an inner [ ] are closer together."
         },
-        "center": { "$ref": "#/definitions/items", "default": ["clock"] },
+        "center": { "$ref": "#/definitions/items", "default": [["clock", "timer"]] },
         "right": {
           "$ref": "#/definitions/items",
           "default": ["media", "tray", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
@@ -287,7 +287,24 @@
           "description": "Written after it, less bright; \"\" is none. A standing bar has no room for it."
         },
         "click": { "$ref": "#/definitions/command", "default": "hem panel calendar {monitor}" },
-        "right_click": { "$ref": "#/definitions/command", "default": "" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem panel timers {monitor}" },
+        "middle_click": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
+        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
+      }
+    },
+    "timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The next timer. Shows only while there is one; a right click on the clock opens the timers too.",
+      "properties": {
+        "text": {
+          "$ref": "#/definitions/text",
+          "default": "always",
+          "description": "When it shows the time that is left; hover is while the mouse is on it."
+        },
+        "click": { "$ref": "#/definitions/command", "default": "hem panel timers {monitor}" },
+        "right_click": { "$ref": "#/definitions/command", "default": "hem timer pause" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }

@@ -24,10 +24,11 @@ Loader {
     x: edge
     y: edge
     active: false
-    sourceComponent: ({ calendar: calendar, sound: sound, quick: quick, media: media, updates: updates,
+    sourceComponent: ({ calendar: calendar, timers: timers, sound: sound, quick: quick, media: media, updates: updates,
         notifications: notifications, look: look, launcher: launcher })[name]
 
     Component { id: calendar; CalendarPanel {} }
+    Component { id: timers; TimersPanel {} }
     Component { id: sound; SoundPanel {} }
     Component { id: quick; QuickPanel {} }
     Component { id: media; MediaPanel {} }

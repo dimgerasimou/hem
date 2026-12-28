@@ -9,11 +9,13 @@ It is being built piece by piece. Done so far:
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
   the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
-  language, network, Bluetooth, battery, theme and notifications, in any order, and items of
+  language, network, Bluetooth, battery, theme, timers and notifications, in any order, and items of
   your own. It can hide until you need it.
 - **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
   every device and program, what plays, the updates, the notifications, and the look:
   wallpapers and themes to choose by their pictures and colors.
+- **Timers**: `10m Tea` in the launcher, a command or their panel. The bar counts down, and
+  they ring until you stop them, also with do not disturb or the sound off.
 - **Popup**: shows for a moment when something changes: volume, microphone, audio device,
   brightness of a monitor, keyboard language, lock keys, charger, low battery, power
   profile, do not disturb, caffeine, and anything a script sends.
@@ -23,6 +25,8 @@ It is being built piece by piece. Done so far:
   works out sums; it opens from the notch or the island, or in the center. Scripts can use it
   as a menu.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
+- **Password prompt**: asks when a program needs more rights, through polkit. It shows the
+  keyboard language and Caps Lock, and says why a password was refused.
 
 ## Install
 
@@ -36,7 +40,7 @@ the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
 settings uses hyprsunset. The look panel chooses what
 [loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
 what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
-(libnotify).
+(libnotify). The password prompt needs polkit.
 
 On Arch Linux, make a package, which also lists all of these:
 
@@ -49,6 +53,10 @@ Anywhere else, `sudo make install`. Then start it, now and at every login:
 ```sh
 systemctl --user enable --now hem
 ```
+
+Only one program can ask for passwords. If you have another one, such as soteria or
+polkit-gnome, stop it before hem starts, or set `enabled = false` in `password.toml`.
+`pkexec true` tries it, and `hem check` tells if polkit refused hem.
 
 `make run` starts it from this folder instead, and shows changes to the code as you save.
 Stop the installed one first: `systemctl --user stop hem`.
@@ -66,12 +74,16 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `sound`, `media`, `updates`, `notifications` or `look`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `timers`, `sound`, `media`, `updates`, `notifications` or `look`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |
 | `hem layout next` or `full`, then a monitor | the next layout, or one window at a time and back; needs `docs/desk.lua` |
 | `hem media play`, `next` or `previous` | for what plays; `play` also pauses |
+| `hem timer 10m Tea`, `1h30m` or `14:30 Call` | starts a timer; the name is up to you |
+| `hem timer stop` or `snooze` | for what rings now |
+| `hem timer pause` or `cancel`, then a name | the next one if you name none; `pause` also goes on again |
+| `hem timer list` | prints them |
 | `hem refresh vpn` | runs the command of your own item on the bar again |
 | `hem tray` | prints the names of the programs in the tray, to leave some out |
 | `hem updates check`, `install` or `list` | looks for updates, installs or prints them |
@@ -138,10 +150,12 @@ applies it.
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
 | `launcher.toml` | the launcher: where it opens, its style, sections and your own entries |
 | `panels.toml` | what is in the panels |
+| `timers.toml` | how timers ring, how loud, and the buttons in their panel |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
 | `power.toml` | the power menu: its style, place, buttons, commands and keys |
+| `password.toml` | the prompt for your password: its place, how it appears and how much the screen darkens |
 | `controls.toml` | steps and limits of volume and brightness, where the power profile and the updates come from, how warm the night light is |
 | `theme.toml` | colors; made to be written by a theme tool |
 
@@ -262,7 +276,7 @@ urgent = "~/Music/alarm.ogg"
 
 Click the clock, the volume, the updates, the bell or what plays on the bar; the
 battery, the network and Bluetooth open the quick settings, and a right click on the sun
-or moon the look. Escape, or a click anywhere
+or moon the look and one on the clock the timers. Escape, or a click anywhere
 else, closes the panel. In the sound panel you can drag or scroll a level, click its
 icon to mute it, and click another device to use that one; the arrow keys and Enter work
 too. In the calendar, scrolling goes through the months and a click on the name of the
@@ -291,6 +305,22 @@ uses one right away. It stays open, so you can try several. The switch at the to
 between dark and light, each with its own wallpaper and themes, and every variant of a theme
 keeps its own accent. What doesn't fit is at the side: scroll or drag to get there. The
 arrows, Tab and Enter work too.
+
+### Timers
+
+A right click on the clock opens them. Type how long and maybe a name: `10m Tea`, `1h30m`, or
+a time of the day such as `14:30 Call`. The launcher understands the same, and `timer 10` is
+ten minutes there. While there is one, the bar shows what is left of the next: a click opens
+the panel and a right click pauses it.
+
+A timer rings until you stop it or give it some more minutes, for five minutes at most, and
+stays on the screen after that. It shows with do not disturb and over fullscreen windows. Its
+volume in `timers.toml` doesn't depend on that of the computer. If the computer is muted, the
+sound goes on just for the timer, while the programs stay silent. With headphones it also
+rings on the speakers after 20 seconds.
+
+Timers survive a restart. They don't wake the computer: one that was over while it slept
+rings when it wakes up.
 
 ### The launcher
 

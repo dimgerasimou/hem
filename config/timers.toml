@@ -1,0 +1,26 @@
+#:schema /usr/share/hem/schema/timers.json
+
+# ~/.config/hem/timers.toml
+# The timers, started with `hem timer 10m Tea`, in the launcher or in their panel.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# The buttons in the panel, such as "90s", "10m" or "1h30m".
+#presets = ["5m", "10m", "25m", "1h"]
+
+# Minutes until it rings again.
+#snooze = 5
+
+# Minutes it rings if nobody stops it; 0 is without a sound. It stays on the screen after that.
+#ring = 5
+
+# "default" is the sound that comes with hem, and anything else is a file of your own, such as "~/Music/alarm.ogg". It plays over and over.
+#sound = "default"
+
+# In percent, whatever the volume of the computer is. It can't be louder than the output it plays on, unless that is muted.
+#volume = 50
+
+# What it does while the computer is muted. ring turns the sound on only for the timer, and mutes the programs until it stops.
+#muted = "ring"    # or: silent
+
+# Seconds until it also rings on the speakers of the computer, if headphones are in use; 0 is never.
+#speakers_after = 20
