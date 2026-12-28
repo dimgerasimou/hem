@@ -8,7 +8,8 @@
     "item": {
       "type": "string",
       "anyOf": [
-        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "theme", "notifications"] },
+        { "type": "string", "enum": ["clock", "timer", "layout", "tags", "window", "media", "tray", "privacy", "updates", "volume", "language", "network", "bluetooth", "battery", "notifications"] },
+        { "type": "string", "pattern": "^[a-z_]+$", "description": "An item of a plugin, such as theme from the look plugin." },
         { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
       ]
     },
@@ -100,7 +101,7 @@
         "center": { "$ref": "#/definitions/items", "default": ["tags"] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+          "default": ["privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
         },
         "height": { "$ref": "#/definitions/height", "default": 42 },
         "gap": {
@@ -246,7 +247,7 @@
         "center": { "$ref": "#/definitions/items", "default": [["clock", "timer"]] },
         "right": {
           "$ref": "#/definitions/items",
-          "default": ["media", "tray", "privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], ["theme", "notifications"]]
+          "default": ["media", "tray", "privacy", "updates", ["volume", "language", "network", "bluetooth", "battery"], "notifications"]
         },
         "height": { "$ref": "#/definitions/height", "default": 40 },
         "gap": {
@@ -605,18 +606,6 @@
         },
         "click": { "$ref": "#/definitions/command", "default": "hem panel quick {monitor}" },
         "right_click": { "$ref": "#/definitions/command", "default": "" },
-        "middle_click": { "$ref": "#/definitions/command", "default": "" },
-        "scroll_up": { "$ref": "#/definitions/command", "default": "" },
-        "scroll_down": { "$ref": "#/definitions/command", "default": "" }
-      }
-    },
-    "theme": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "A sun or a moon, after the colors in theme.toml.",
-      "properties": {
-        "click": { "$ref": "#/definitions/command", "default": "loom mode toggle" },
-        "right_click": { "$ref": "#/definitions/command", "default": "hem panel look {monitor}" },
         "middle_click": { "$ref": "#/definitions/command", "default": "" },
         "scroll_up": { "$ref": "#/definitions/command", "default": "" },
         "scroll_down": { "$ref": "#/definitions/command", "default": "" }

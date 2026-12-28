@@ -8,6 +8,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.SystemTray
 import qs.config
+import qs.plugins
 
 Singleton {
     id: root
@@ -20,7 +21,7 @@ Singleton {
     signal panel(name: string, monitor: string)
     property string openPanel: ""
     // each with the items of the bar that it belongs to
-    readonly property var panels: ({
+    readonly property var panels: Object.assign({
         calendar: ["clock"],
         timers: ["timer", "clock"],
         sound: ["volume"],
@@ -29,9 +30,8 @@ Singleton {
         privacy: ["privacy", "volume"],
         updates: ["updates"],
         notifications: ["notifications"],
-        look: ["theme"],
         launcher: []
-    })
+    }, Plugins.panels)
 
     readonly property QtObject bar: QtObject {
         property bool on: true
@@ -40,7 +40,7 @@ Singleton {
 
     // Each gets the words after its name and returns an error, nothing, or
     // { answer } to print.
-    readonly property var commands: ({
+    readonly property var commands: Object.assign({
         volume: words => root._level(Audio.output, Config.controls.volume, words),
         microphone: words => root._level(Audio.input, Config.controls.microphone, words),
         output: words => root._device(Audio.outputs, Audio.output.node, words),
@@ -66,7 +66,7 @@ Singleton {
         power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
         check: () => [...Config.problems, PasswordAgent.problem].filter(p => p).join("\n")
-    })
+    }, Plugins.commands)
 
     // returns { error } or { answer }
     function run(line) {

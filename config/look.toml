@@ -1,0 +1,14 @@
+#:schema /usr/share/hem/plugins/look/options.json
+
+# ~/.config/hem/look.toml
+# The wallpapers and themes of loom: a panel, and an item for the bar.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# How many rows of wallpapers the panel has. The ones that don't fit are to the side.
+#wallpaper_rows = 2
+#theme_rows = 3
+
+[theme]
+# A sun or a moon, after the colors in theme.toml. To have it, add "theme" to the bar in bar.toml.
+#click = "loom mode toggle"
+#right_click = "hem panel look {monitor}"

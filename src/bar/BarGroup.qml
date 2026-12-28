@@ -3,6 +3,7 @@
 
 import QtQuick
 import qs.config
+import qs.plugins
 
 Item {
     id: group
@@ -66,8 +67,9 @@ Item {
                 visible: item?.present ?? false
                 // "clock" is ClockItem.qml, "custom.vpn" is CustomItem.qml
                 readonly property string kind: modelData.split(".")[0]
-                Component.onCompleted: setSource(kind[0].toUpperCase() + kind.slice(1) + "Item.qml",
-                    { bar: group.bar, name: modelData })
+                readonly property string file: Plugins.itemFile(modelData)
+                    || (kind === "custom" || Config.hemItems.includes(kind) ? kind[0].toUpperCase() + kind.slice(1) + "Item.qml" : "")
+                onFileChanged: setSource(file, { bar: group.bar, name: modelData })
             }
         }
     }

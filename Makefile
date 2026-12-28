@@ -12,6 +12,11 @@ LICDIR := $(DESTDIR)/usr/share/licenses/hem
 CFLAGS ?= -O2
 POLKIT  = $(shell pkg-config --cflags --libs polkit-agent-1 gio-unix-2.0)
 
+# the plugins of other packages stay
+remove = find $(SHARE) -mindepth 1 -maxdepth 1 ! -name plugins -exec rm -rf {} + 2>/dev/null; \
+	rm -rf $(patsubst src/%,$(SHARE)/%,$(wildcard src/plugins/*)); \
+	rmdir $(SHARE)/plugins $(SHARE) 2>/dev/null || true
+
 .PHONY: all install uninstall run examples
 
 all: build/hem-password
@@ -23,7 +28,7 @@ build/hem-password: agent/hem-password.c
 
 install: all
 	@echo "  INSTALL  $(SHARE)"
-	@rm -rf $(SHARE)
+	@$(remove)
 	@for d in $$(cd src && find . -type d ! -name scripts); do \
 		install -Dm644 -t $(SHARE)/$$d $$(find src/$$d -maxdepth 1 -type f); \
 	done
@@ -36,7 +41,8 @@ install: all
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
-	@rm -rf $(SHARE) $(LIB) $(BIN)/hem $(UNITS)/hem.service $(LICDIR)
+	@$(remove)
+	@rm -rf $(LIB) $(BIN)/hem $(UNITS)/hem.service $(LICDIR)
 
 # Run it from here; saving a file in src shows the change right away.
 run: all

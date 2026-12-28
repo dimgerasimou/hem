@@ -27,31 +27,43 @@ Singleton {
     readonly property var controls: controlsFile.values
 
     readonly property list<ConfigFile> files: [
-        ConfigFile { id: hemFile; name: "hem"; onRead: report.restart() },
-        ConfigFile { id: themeFile; name: "theme"; onRead: report.restart() },
-        ConfigFile { id: barFile; name: "bar"; onRead: report.restart() },
-        ConfigFile { id: launcherFile; name: "launcher"; onRead: report.restart() },
-        ConfigFile { id: panelsFile; name: "panels"; onRead: report.restart() },
-        ConfigFile { id: soundFile; name: "sound"; onRead: report.restart() },
-        ConfigFile { id: notificationsFile; name: "notifications"; onRead: report.restart() },
-        ConfigFile { id: timersFile; name: "timers"; onRead: report.restart() },
-        ConfigFile { id: passwordFile; name: "password"; onRead: report.restart() },
-        ConfigFile { id: popupFile; name: "popup"; onRead: report.restart() },
-        ConfigFile { id: overviewFile; name: "overview"; onRead: report.restart() },
-        ConfigFile { id: powerFile; name: "power"; onRead: report.restart() },
-        ConfigFile { id: controlsFile; name: "controls"; onRead: report.restart() }
+        ConfigFile { id: hemFile; name: "hem" },
+        ConfigFile { id: themeFile; name: "theme" },
+        ConfigFile { id: barFile; name: "bar" },
+        ConfigFile { id: launcherFile; name: "launcher" },
+        ConfigFile { id: panelsFile; name: "panels" },
+        ConfigFile { id: soundFile; name: "sound" },
+        ConfigFile { id: notificationsFile; name: "notifications" },
+        ConfigFile { id: timersFile; name: "timers" },
+        ConfigFile { id: passwordFile; name: "password" },
+        ConfigFile { id: popupFile; name: "popup" },
+        ConfigFile { id: overviewFile; name: "overview" },
+        ConfigFile { id: powerFile; name: "power" },
+        ConfigFile { id: controlsFile; name: "controls" }
     ]
 
     // the items on the bar, in no order
     readonly property var barItems: [].concat(...["left", "center", "right", "items"]
         .map(place => [].concat(...Array.from(bar[bar.style][place] ?? []))))
+    readonly property var hemItems: barFile.schema.definitions.item.anyOf[0].enum
     readonly property var customItems: barItems.filter(name => name.startsWith("custom.")).map(name => name.slice(7))
 
+    property var plugins: null      // the Plugins, once they have started
+
     // every mistake as "popup.toml, line 3: ..."
-    readonly property var problems: [].concat(...Array.from(files, f => f.problems.map(p =>
-        `${f.name}.toml${p.line ? ", line " + p.line : ""}: ${p.message}`)),
+    readonly property var problems: [].concat(...Array.from(files, f => describe(f)),
         customItems.filter(name => !bar.custom[name]).map(name =>
-            `bar.toml: "custom.${name}" needs a section [custom.${name}]`))
+            `bar.toml: "custom.${name}" needs a section [custom.${name}]`),
+        unknownItems.map(name => `bar.toml: there is no item "${name}"; there are ${knownItems.join(", ")}`),
+        plugins?.problems ?? [])
+    onProblemsChanged: report.restart()
+
+    readonly property var knownItems: [...hemItems, ...plugins?.items ?? []]
+    readonly property var unknownItems: barItems.filter(name => !name.startsWith("custom.") && !knownItems.includes(name))
+
+    function describe(file) {
+        return file.problems.map(p => `${file.name}.toml${p.line ? ", line " + p.line : ""}: ${p.message}`);
+    }
     property string _reported: ""
 
     // pixels, after "scale"
@@ -90,7 +102,7 @@ Singleton {
         interval: 150
         onTriggered: {
             const text = root.problems.join("\n");
-            if (text === root._reported || Quickshell.env("HEM_PASSWORD"))
+            if (!root.plugins || text === root._reported || Quickshell.env("HEM_PASSWORD"))
                 return;
             root._reported = text;
             if (text === "")

@@ -10,6 +10,7 @@
 //   notifications/    the ones that just came
 //   power/     the power menu
 //   password/  asks for it when a program needs more rights (see password.qml)
+//   plugins/   finds the plugins; each has a folder with everything of it
 //   common/    shared by everything on screen
 
 import QtQuick

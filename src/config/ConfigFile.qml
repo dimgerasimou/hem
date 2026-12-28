@@ -12,14 +12,14 @@ QtObject {
     id: root
 
     required property string name
+    property string schemaPath: Quickshell.shellPath(`schema/${name}.json`)
     property var values: Check.defaults(schema)
     property var problems: []   // { line, message }
-    signal read()
 
     readonly property var schema: Check.resolved(JSON.parse(schemaFile.text()))
 
     readonly property FileView schemaFile: FileView {
-        path: Quickshell.shellPath(`schema/${root.name}.json`)
+        path: root.schemaPath
         blockLoading: true
     }
 
@@ -47,12 +47,10 @@ QtObject {
         } catch (e) {
             const reason = e.message.split("\n")[0].replace("Invalid TOML document: ", "");
             problems = [{ line: e.line ?? 0, message: `can't be read: ${reason}` }];
-            read();
             return;
         }
         const result = Check.read(schema, data, text);
         values = result.values;
         problems = result.problems;
-        read();
     }
 }

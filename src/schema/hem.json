@@ -27,6 +27,12 @@
       "default": true,
       "description": "Blur what is behind hem. How strong is up to Hyprland."
     },
+    "disabled_plugins": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "Plugins to leave out, by the names of their folders, such as [\"look\"]."
+    },
     "names": {
       "type": "object",
       "additionalProperties": { "type": "string" },

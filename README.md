@@ -41,9 +41,9 @@ In the launcher, the clipboard needs [cliphist](https://github.com/sentriz/cliph
 the calculator needs `qalc` (libqalculate). Updates come from `checkupdates`
 (`pacman-contrib`) and `paru`, or the commands you set there. The night light in the quick
 settings uses hyprsunset. The look panel chooses what
-[loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard). Without one of them, only
-what belongs to it is missing. Mistakes in the settings are shown with `notify-send`
-(libnotify). The password prompt needs polkit; building it also needs a C compiler and
+[loom](https://github.com/dimgerasimou/loom) has. Copying uses `wl-copy` (wl-clipboard).
+Without one of them, only what belongs to it is missing. Mistakes in the settings are shown
+with `notify-send` (libnotify). The password prompt needs polkit; building it also needs a C compiler and
 `pkg-config`.
 
 On Arch Linux, make a package, which also lists all of these:
@@ -154,10 +154,11 @@ applies it.
 
 | File | For |
 |---|---|
-| `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles |
+| `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles, and which plugins to leave out |
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
 | `launcher.toml` | the launcher: where it opens, its style, sections and your own entries |
 | `panels.toml` | what is in the panels |
+| `look.toml` | the look panel, and its sun or moon for the bar |
 | `timers.toml` | how timers ring, how loud, and the buttons in their panel |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
@@ -284,8 +285,8 @@ urgent = "~/Music/alarm.ogg"
 ### The panels
 
 Click the clock, the volume, the updates, the bell or what plays on the bar; the
-battery, the network and Bluetooth open the quick settings, and a right click on the sun
-or moon the look and one on the clock the timers. Escape, or a click anywhere
+battery, the network and Bluetooth open the quick settings, and a right click on the clock
+the timers. Escape, or a click anywhere
 else, closes the panel. In the sound panel you can drag or scroll a level, click its
 icon to mute it, and click another device to use that one; the arrow keys and Enter work
 too. In the calendar, scrolling goes through the months and a click on the name of the
@@ -315,7 +316,8 @@ profiles = ["battery", "balanced", "gaming"]
 set = "powerprofile set {profile}"
 ```
 
-The look panel shows the wallpapers, the themes and the accents that loom lists, and a click
+The look panel opens with `hem panel look`, or a right click on its sun or moon if the bar
+has it. It shows the wallpapers, the themes and the accents that loom lists, and a click
 uses one right away. It stays open, so you can try several. The switch at the top goes
 between dark and light, each with its own wallpaper and themes, and every variant of a theme
 keeps its own accent. What doesn't fit is at the side: scroll or drag to get there. The
@@ -384,12 +386,105 @@ If a file isn't valid TOML, hem keeps the settings it had.
 With the first line above, an editor that has a TOML language server such as
 [Tombi](https://tombi-toml.github.io/tombi/) suggests and explains the options.
 
+## Plugins
+
+A plugin is a folder that adds to hem: items on the bar, panels, commands, windows. The look
+panel is one. Put yours, or one you got from somebody, in `~/.config/hem/plugins` and restart
+hem. It has a settings file like the rest, named after its folder. If a plugin has a mistake,
+hem leaves it out, says why and goes on.
+
+The bar has no item of a plugin until you put it there, in `bar.toml`. The look panel brings
+`"theme"`, a sun or a moon:
+
+```toml
+[notch]
+items = ["tags", "clock", ["volume", "battery", "theme", "notifications"]]
+```
+
+To leave a plugin out, also one that comes with hem, name it in `hem.toml`:
+
+```toml
+disabled_plugins = ["look"]
+```
+
+A plugin runs as a part of hem and can do anything you can, so only use those you trust.
+
+### Making one
+
+This is all of `~/.config/hem/plugins/coffee`, which counts cups. `Plugin.qml` says what it
+adds:
+
+```qml
+import qs.plugins
+
+Plugin {
+    items: ["coffee"]                   // CoffeeItem.qml
+    commands: ({
+        coffee: () => { Cups.count++; }     // hem coffee
+    })
+}
+```
+
+`CoffeeItem.qml` is the item. Put `"coffee"` on the bar in `bar.toml`:
+
+```qml
+import qs.bar
+
+BarItem {
+    id: item
+
+    BarIcon { bar: item.bar; name: "local_cafe" }
+    BarText { bar: item.bar; text: Cups.count }
+}
+```
+
+`Cups.qml` is what they share, and needs `singleton Cups 1.0 Cups.qml` in a file named
+`qmldir`:
+
+```qml
+pragma Singleton
+import Quickshell
+import qs.plugins
+
+Singleton {
+    property int count: Plugins.options.coffee.start
+}
+```
+
+`options.json` describes its settings, which are then in `~/.config/hem/coffee.toml`. The
+section with the name of an item is for that item: what a click does, and so on.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "start": { "type": "integer", "default": 0, "minimum": 0 },
+    "coffee": {
+      "type": "object",
+      "properties": {
+        "click": { "type": "string", "default": "hem coffee" }
+      }
+    }
+  }
+}
+```
+
+A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
+the bar it opens. A window goes inside `Plugin { }`. `src/plugins/look` has all but a command
+and a window. A plugin can use everything hem has: `qs.common` for the look, `qs.config` for
+the settings and the colors, `qs.services` for the computer. An item, a panel or a command
+with the name of one of hem's replaces it.
+
+To package a plugin, install its folder into `/usr/share/hem/plugins`, and let the package
+depend on hem. What plugins can use may still change from one version of hem to the next.
+
 ## Adding to it
 
 `src/shell.qml` lists what is in each folder.
 
-- **An option** is described once, in `src/schema`: its type, default, limits and
-  explanation. Run `make examples` afterwards.
+- **What not everybody needs** is a plugin in `src/plugins`, which holds everything of it.
+- **An option** is described once, in `src/schema` or the `options.json` of a plugin: its
+  type, default, limits and explanation. Run `make examples` afterwards.
 - **A settings file** is a new schema and two lines in `src/config/Config.qml`.
 - **Something the popup shows for** is one block in `src/popup/Popup.qml`, and its name in
   `src/schema/popup.json`.

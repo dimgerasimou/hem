@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What every item is: as long as what is in it, with the mouse on it and the
-// commands from its section in bar.toml.
+// commands from its section in bar.toml, or in the file of its plugin.
 
 import QtQuick
 import qs.common
 import qs.config
+import qs.plugins
 import qs.services
 
 Item {
@@ -16,7 +17,7 @@ Item {
 
     property bool shown: true
     property alias spacing: grid.spacing
-    property var options: Config.bar[name]
+    property var options: Plugins.itemOptions(name) ?? Config.bar[name] ?? {}
     readonly property bool hovered: mouse.containsMouse
     readonly property bool clickable: ["click", "right_click", "middle_click"].some(c => options[c])
 

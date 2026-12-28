@@ -6,13 +6,14 @@ import QtQuick
 import Quickshell.Widgets
 import qs.common
 import qs.config
-import qs.services
+import qs.panels
+import qs.plugins
 
 PanelContent {
     id: panel
 
     readonly property int across: Config.px(620)
-    readonly property var options: Config.panels.look
+    readonly property var options: Plugins.options.look
 
     // some have two names, such as peach and orange
     readonly property var accents: Look.accents.filter((a, i, all) => a.name === Look.accent

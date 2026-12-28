@@ -16,6 +16,9 @@
 # Blur what is behind hem. How strong is up to Hyprland.
 #blur = true
 
+# Plugins to leave out, by the names of their folders, such as ["look"].
+#disabled_plugins = []
+
 [names]
 # Your own names for monitors, keyboard languages, layouts and power profiles, as "found" = "shown". * stands for anything, ? for one character; the first match wins.
 #"*ULTRAGEAR*" = "LG"

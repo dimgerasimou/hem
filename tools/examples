@@ -1,11 +1,11 @@
 #!/bin/sh
-# Makes config/*.toml, the example files, from src/schema. Needs jq.
+# Makes config/*.toml, the example files, from src/schema and the plugins. Needs jq.
 set -eu
 cd "$(dirname "$0")/.."
 
-for schema in src/schema/*.json; do
-	name=$(basename "$schema" .json)
-	jq -r --arg name "$name" '
+for schema in src/schema/*.json src/plugins/*/options.json; do
+	name=$(basename "${schema%/options.json}" .json)
+	jq -r --arg name "$name" --arg schema "${schema#src/}" '
 		def comment: "# " + (.description | gsub("\n"; "\n# "));
 		def toml: if type == "object" then "{ " + (to_entries | map("\(.key) = \(.value | toml)") | join(", ")) + " }" else tojson end;
 		def option($k): if .default == "" and (.description | not) then empty else
@@ -20,7 +20,7 @@ for schema in src/schema/*.json; do
 			 else (.examples[0] | to_entries[] | "#\(.key | tojson) = \(.value | toml)") end);
 		.definitions as $defs
 		| .properties |= walk(if type == "object" and has("$ref") then $defs[."$ref" | split("/") | last] + . else . end)
-		| "#:schema /usr/share/hem/schema/\($name).json",
+		| "#:schema /usr/share/hem/\($schema)",
 		"",
 		"# ~/.config/hem/\($name).toml",
 		comment,

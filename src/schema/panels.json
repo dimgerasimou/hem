@@ -55,21 +55,6 @@
         }
       }
     },
-    "look": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The wallpapers and themes of loom.",
-      "properties": {
-        "wallpaper_rows": {
-          "type": "integer",
-          "default": 2,
-          "minimum": 1,
-          "maximum": 4,
-          "description": "How many rows of wallpapers it has. The ones that don't fit are to the side."
-        },
-        "theme_rows": { "type": "integer", "default": 3, "minimum": 1, "maximum": 5 }
-      }
-    },
     "updates": {
       "type": "object",
       "additionalProperties": false,

@@ -3,6 +3,7 @@
 # Starts hem, or sends a command to the one that is running.
 
 share=${HEM_SHARE:-/usr/share/hem}
+config=${HEM_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/hem}
 
 usage() {
 	cat <<'END'
@@ -45,6 +46,10 @@ case ${1-} in
 	usage
 	;;
 start)
+	HEM_PLUGINS=$(for file in "$share"/plugins/*/Plugin.qml "$config"/plugins/*/Plugin.qml; do
+		[ ! -e "$file" ] || echo "${file%/Plugin.qml}"
+	done)
+	export HEM_PLUGINS
 	exec quickshell -p "$share"
 	;;
 options)

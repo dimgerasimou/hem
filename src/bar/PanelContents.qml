@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// One of the panels in src/panels, by its name. It is made when it first opens.
+// One of the panels in src/panels or of a plugin, by its name. It is made when it first opens.
 
 import QtQuick
 import qs.config
 import qs.launcher
 import qs.panels
+import qs.plugins
 
 Loader {
     id: loader
@@ -24,8 +25,8 @@ Loader {
     x: edge
     y: edge
     active: false
-    sourceComponent: ({ calendar: calendar, timers: timers, sound: sound, quick: quick, media: media, updates: updates, privacy: privacy,
-        notifications: notifications, look: look, launcher: launcher })[name]
+    sourceComponent: Plugins.panel(name) ?? ({ calendar: calendar, timers: timers, sound: sound, quick: quick, media: media, updates: updates, privacy: privacy,
+        notifications: notifications, launcher: launcher })[name]
 
     Component { id: calendar; CalendarPanel {} }
     Component { id: timers; TimersPanel {} }
@@ -35,7 +36,6 @@ Loader {
     Component { id: updates; UpdatesPanel {} }
     Component { id: privacy; PrivacyPanel {} }
     Component { id: notifications; NotificationsPanel {} }
-    Component { id: look; LookPanel {} }
     Component { id: launcher; LauncherContent {} }
 
     Binding {
