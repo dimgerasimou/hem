@@ -7,13 +7,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.plugins
 
 Scope {
     id: root
 
     required property var menu
     required property var screen
-    readonly property bool dock: Config.power.style === "dock"
+    readonly property bool dock: Plugins.options.power.style === "dock"
 
     PanelWindow {
         id: dim
@@ -24,7 +25,7 @@ Scope {
             left: true
             right: true
         }
-        color: Qt.alpha(Config.theme.background, root.dock ? Config.power.dim / 2 : Config.power.dim)
+        color: Qt.alpha(Config.theme.background, root.dock ? Plugins.options.power.dim / 2 : Plugins.options.power.dim)
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "hem-power"

@@ -4,7 +4,7 @@
 import QtQuick
 import Quickshell
 import qs.common
-import qs.config
+import qs.plugins
 import qs.services
 
 Scope {
@@ -18,14 +18,15 @@ Scope {
     property bool forward       // which way it last moved
     property string uptime
 
-    readonly property var buttons: Config.power.buttons
+    readonly property var buttons: Plugins.options.power.buttons
     readonly property int at: buttons.indexOf(selected)
-    readonly property bool still: !moved || Config.power.animation === "none"
-    readonly property bool fluid: Config.power.animation === "fluid"
-    readonly property bool fades: Config.power.animation === "fade"
-    readonly property var names: PowerNames.all
+    readonly property bool still: !moved || Plugins.options.power.animation === "none"
+    readonly property bool fluid: Plugins.options.power.animation === "fluid"
+    readonly property bool fades: Plugins.options.power.animation === "fade"
+    readonly property var names: ({ lock: "Lock", logout: "Log out", suspend: "Suspend",
+        hibernate: "Hibernate", reboot: "Reboot", shutdown: "Shut down" })
 
-    readonly property string entrance: Config.power.style === "dock" ? Placement.entrance(Config.power) : "fade"
+    readonly property string entrance: Plugins.options.power.style === "dock" ? Placement.entrance(Plugins.options.power) : "fade"
     onEntranceChanged: {
         Compositor.animate("hem-power", "fade");
         Compositor.animate("hem-power-buttons", entrance);
@@ -61,7 +62,7 @@ Scope {
 
     function choose(name) {
         select(name);
-        if (Config.power.confirm.includes(name) && asking !== name) {
+        if (Plugins.options.power.confirm.includes(name) && asking !== name) {
             asking = name;
             return;
         }
@@ -70,7 +71,7 @@ Scope {
 
     function run(name) {
         open = false;
-        leave.command = Config.power.commands[name];
+        leave.command = Plugins.options.power.commands[name];
         leave.restart();
     }
 
@@ -82,16 +83,16 @@ Scope {
         onTriggered: Compositor.run(command)
     }
 
-    Connections {
-        target: Commands
-        function onPower(what) {
-            if (what in Config.power.commands)
-                root.run(what);
-            else if (what === "close" || what === "toggle" && root.open)
-                root.open = false;
-            else if (!root.open)
-                root.show();
-        }
+    function command(what) {
+        const buttons = Object.keys(Plugins.options.power.commands);
+        if (buttons.includes(what))
+            run(what);
+        else if (!["open", "close", "toggle"].includes(what))
+            return `use open, close, toggle, or ${buttons.join(", ")} to do it right away`;
+        else if (what === "close" || what === "toggle" && open)
+            open = false;
+        else if (!open)
+            show();
     }
 
     Variants {

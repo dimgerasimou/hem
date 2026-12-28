@@ -59,7 +59,8 @@ systemctl --user enable --now hem
 ```
 
 Only one program can ask for passwords. If you have another one, such as soteria or
-polkit-gnome, stop it before hem starts, or set `enabled = false` in `password.toml`.
+polkit-gnome, stop it before hem starts, or keep it and put `disabled_plugins = ["password"]`
+in `hem.toml`.
 `pkexec true` tries it, and `hem check` tells if polkit refused hem. The prompt runs in a
 program of its own, only while it asks, so your password never passes through the rest of
 hem.
@@ -156,16 +157,13 @@ applies it.
 |---|---|
 | `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles, and which plugins to leave out |
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
-| `launcher.toml` | the launcher: where it opens, its style, sections and your own entries |
 | `panels.toml` | what is in the panels |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
-| `power.toml` | the power menu: its style, place, buttons, commands and keys |
-| `password.toml` | the prompt for your password: its place, how it appears and how much the screen darkens |
 | `controls.toml` | steps and limits of volume and brightness, where the power profile comes from, how warm the night light is |
 | `theme.toml` | colors; made to be written by a theme tool |
-| `timers.toml`, `updates.toml`... | a [plugin](#plugins), by its name |
+| `launcher.toml`, `power.toml`... | a [plugin](#plugins), by its name |
 
 ```toml
 #:schema /usr/share/hem/schema/popup.json
@@ -390,8 +388,11 @@ with it:
 
 | Plugin | Adds | On the bar |
 |---|---|---|
+| `launcher` | programs, clipboard, symbols, calculator: `hem launcher`, `hem menu` | |
 | `look` | wallpapers and themes of loom, `hem panel look` | `theme` |
 | `overview` | all tags with their windows, `hem overview` | |
+| `password` | the password prompt, when a program needs more rights | |
+| `power` | `hem power`, and its buttons in the launcher | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` |
 | `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` |
@@ -483,10 +484,13 @@ section with the name of an item is for that item: what a click does, and so on.
 ```
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
-the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`, and `find`
-adds to what the launcher finds, as in `src/plugins/timers`. A plugin can use everything hem has: `qs.common` for the look, `qs.config` for
-the settings and the colors, `qs.services` for the computer. An item, a panel or a command
-with the name of one of hem's replaces it.
+the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`. For the
+launcher, `entries` is what it also finds, as in `src/plugins/power`, and `find` what it shows
+first for what you type, as in `src/plugins/timers`.
+
+A plugin can use everything hem has: `qs.common` for the look, `qs.config` for the settings
+and the colors, `qs.services` for the computer. An item, a panel or a command with the name of
+one of hem's replaces it.
 
 To package a plugin, install its folder into `/usr/share/hem/plugins`, and let the package
 depend on hem. What plugins can use may still change from one version of hem to the next.
@@ -507,8 +511,8 @@ depend on hem. What plugins can use may still change from one version of hem to 
   its name and section in `src/schema/bar.json`.
 - **A panel** is one file in `src/panels`, and its name in `src/bar/PanelContents.qml` and
   `src/services/Commands.qml`.
-- **A section of the launcher** is one file in `src/launcher`, such as `Clipboard.qml`, and its
-  name in `Launch.qml` and `src/schema/launcher.json`.
+- **A section of the launcher** is one file in `src/plugins/launcher`, such as `Clipboard.qml`, and its
+  name in `Launch.qml`, `qmldir` and `options.json`.
 - **Another compositor** only concerns `src/services/Compositor.qml`: nothing else in hem
   knows about Hyprland. The top of the file lists what the rest of hem uses.
 
@@ -517,6 +521,6 @@ depend on hem. What plugins can use may still change from one version of hem to 
 GPL-3.0-or-later. `src/config/toml.js` is [smol-toml](https://github.com/squirrelchat/smol-toml),
 BSD-3-Clause. The icons in `src/fonts` are Google's
 [Material Symbols](https://github.com/google/material-design-icons), Apache-2.0. The sound
-in `src/sounds` and the one of the timers were made for hem. `tools/symbols` makes `src/symbols` from
+in `src/sounds` and the one of the timers were made for hem. `tools/symbols` makes the symbols of the launcher from
 [Emojibase](https://emojibase.dev), MIT, and the names in
 [Nerd Fonts](https://www.nerdfonts.com), MIT.

@@ -1,0 +1,6 @@
+singleton Launch 1.0 Launch.qml
+singleton Apps 1.0 Apps.qml
+singleton Clipboard 1.0 Clipboard.qml
+singleton Symbols 1.0 Symbols.qml
+singleton Calculator 1.0 Calculator.qml
+singleton Menu 1.0 Menu.qml

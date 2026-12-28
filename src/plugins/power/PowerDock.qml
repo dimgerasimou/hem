@@ -5,6 +5,7 @@
 import QtQuick
 import qs.common
 import qs.config
+import qs.plugins
 
 Item {
     id: dock
@@ -12,11 +13,11 @@ Item {
     required property var menu
     required property var screen
     readonly property var buttons: menu.buttons
-    readonly property bool vertical: Placement.isVertical(Config.power)
+    readonly property bool vertical: Placement.isVertical(Plugins.options.power)
     readonly property int gap: Config.px(8)
     readonly property int padding: Config.px(12)
     readonly property int count: buttons.length
-    readonly property int size: Math.min(screen.height * (Config.power.size || 8) / 100,
+    readonly property int size: Math.min(screen.height * (Plugins.options.power.size || 8) / 100,
         ((vertical ? screen.height : screen.width) * 0.9 - count * gap - 2 * padding) / (count + (vertical ? 0 : 1.5)))
 
     // room for the longest name, so the bar keeps its width
@@ -26,7 +27,7 @@ Item {
 
     // room beside a standing bar, on both sides unless it is at one
     readonly property int room: vertical ? longest + Config.px(56) : 0
-    readonly property bool atSide: Placement.at(Config.power, "left") || Placement.at(Config.power, "right")
+    readonly property bool atSide: Placement.at(Plugins.options.power, "left") || Placement.at(Plugins.options.power, "right")
     implicitWidth: bar.width + room * (atSide ? 1 : 2)
     implicitHeight: bar.height
 
@@ -51,7 +52,7 @@ Item {
     Glass {
         id: bar
         visible: dock.count > 0
-        x: Placement.at(Config.power, "left") ? 0 : dock.room
+        x: Placement.at(Plugins.options.power, "left") ? 0 : dock.room
         width: (dock.vertical ? dock.size : dock.length) + 2 * dock.padding
         height: (dock.vertical ? dock.length : dock.size) + 2 * dock.padding
 
@@ -132,7 +133,7 @@ Item {
     Glass {
         id: beside
         visible: dock.vertical && dock.menu.at >= 0
-        x: Placement.at(Config.power, "right") ? bar.x - width - Config.px(12) : bar.x + bar.width + Config.px(12)
+        x: Placement.at(Plugins.options.power, "right") ? bar.x - width - Config.px(12) : bar.x + bar.width + Config.px(12)
         y: bar.y + dock.padding + besidePlace.value + Math.round((dock.size - height) / 2)
         width: besideWidth.value
         height: Config.px(48)

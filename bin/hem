@@ -41,6 +41,22 @@ usage: hem start                            start the shell
 END
 }
 
+send() {
+	if ! answer=$(quickshell ipc -p "$share" call hem run "$1" 2>&1); then
+		echo "hem isn't running (hem start)" >&2
+		exit 1
+	fi
+	case $answer in
+	'error: '*)
+		printf '%s\n' "${answer#error: }" >&2
+		exit 1
+		;;
+	?*)
+		printf '%s\n' "$answer"
+		;;
+	esac
+}
+
 case ${1-} in
 '' | -h | --help | help)
 	usage
@@ -67,27 +83,12 @@ menu)
 	trap 'exit 1' HUP INT TERM
 	cat >"$folder/lines"
 	mkfifo "$folder/answer"
-	if ! quickshell ipc -p "$share" call hem menu "$folder" "$prompt" >/dev/null 2>&1; then
-		echo "hem isn't running (hem start)" >&2
-		exit 1
-	fi
+	send "menu $folder $prompt"
 	cat "$folder/answer" >"$folder/chosen" &
 	wait $!
 	grep . "$folder/chosen"
 	;;
 *)
-	if ! answer=$(quickshell ipc -p "$share" call hem run "$*" 2>&1); then
-		echo "hem isn't running (hem start)" >&2
-		exit 1
-	fi
-	case $answer in
-	'error: '*)
-		printf '%s\n' "${answer#error: }" >&2
-		exit 1
-		;;
-	?*)
-		printf '%s\n' "$answer"
-		;;
-	esac
+	send "$*"
 	;;
 esac

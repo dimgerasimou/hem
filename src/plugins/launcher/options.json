@@ -36,7 +36,7 @@
       "type": "string",
       "enum": ["fluid", "slide", "fade", "none"],
       "default": "fluid",
-      "description": "How the choice moves, as in power.toml."
+      "description": "How the choice moves to another entry. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps."
     },
     "sections": {
       "type": "array",
@@ -48,11 +48,6 @@
       "type": "boolean",
       "default": true,
       "description": "Puts what you often choose first."
-    },
-    "power": {
-      "type": "boolean",
-      "default": true,
-      "description": "Finds the buttons of the power menu too."
     },
     "hide": {
       "type": "array",

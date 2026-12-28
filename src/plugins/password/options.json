@@ -5,11 +5,6 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "enabled": {
-      "type": "boolean",
-      "default": true,
-      "description": "false leaves it to another program, such as soteria. Only one can do it, the one that started first."
-    },
     "position": {
       "type": "string",
       "enum": ["center", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"],

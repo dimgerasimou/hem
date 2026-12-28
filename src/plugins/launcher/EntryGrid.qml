@@ -4,13 +4,14 @@
 import QtQuick
 import qs.common
 import qs.config
+import qs.plugins
 
 GridView {
     id: grid
 
     required property var launcher
     readonly property bool symbols: launcher.source.layout === "symbols"
-    readonly property int columns: symbols ? Math.floor(width / Config.px(52)) : Config.launcher.columns
+    readonly property int columns: symbols ? Math.floor(width / Config.px(52)) : Plugins.options.launcher.columns
 
     model: visible ? launcher.entries.length : 0
     cellWidth: Math.floor(width / columns)

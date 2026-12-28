@@ -7,12 +7,13 @@ import Quickshell.Wayland
 import qs.common
 import qs.config
 import qs.panels
+import qs.plugins
 import qs.services
 
 PanelWindow {
     id: window
 
-    readonly property var options: Config.password
+    readonly property var options: Plugins.options.password
     readonly property int edge: Config.px(24)
 
     anchors {

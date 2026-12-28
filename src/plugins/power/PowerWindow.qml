@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.common
 import qs.config
+import qs.plugins
 
 PanelWindow {
     id: window
@@ -15,7 +16,7 @@ PanelWindow {
     readonly property PowerDock dock: buttons.item as PowerDock
 
     function at(edge) {
-        return dock !== null && Placement.at(Config.power, edge);
+        return dock !== null && Placement.at(Plugins.options.power, edge);
     }
 
     anchors {
@@ -25,10 +26,10 @@ PanelWindow {
         right: at("right")
     }
     margins {
-        top: Config.power.distance
-        bottom: Config.power.distance
-        left: Config.power.distance
-        right: Config.power.distance
+        top: Plugins.options.power.distance
+        bottom: Plugins.options.power.distance
+        left: Plugins.options.power.distance
+        right: Plugins.options.power.distance
     }
     implicitWidth: buttons.item?.implicitWidth ?? 0
     implicitHeight: buttons.item?.implicitHeight ?? 0
@@ -77,7 +78,7 @@ PanelWindow {
                 break;
             default:
                 const key = LatinKeys.of(event);
-                const button = window.menu.buttons.find(b => Config.power.keys[b] === key);
+                const button = window.menu.buttons.find(b => Plugins.options.power.keys[b] === key);
                 if (button && !event.isAutoRepeat)
                     window.menu.choose(button);
             }
@@ -92,7 +93,7 @@ PanelWindow {
         Loader {
             id: buttons
             anchors.fill: parent
-            sourceComponent: Config.power.style === "dock" ? dockButtons : fullButtons
+            sourceComponent: Plugins.options.power.style === "dock" ? dockButtons : fullButtons
         }
     }
 

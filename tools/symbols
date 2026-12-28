@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Makes src/symbols, what the launcher finds, one per line with its name and
+"""Makes the symbols that the launcher finds, one per line with its name and
 other words for it. Needs en/compact.json of the npm package emojibase-data and
 glyphnames.json of Nerd Fonts:
 
@@ -20,7 +20,7 @@ SIGNS = [
 
 
 def save(name, lines):
-    folder = pathlib.Path(__file__).parent.parent / "src/symbols"
+    folder = pathlib.Path(__file__).parent.parent / "src/plugins/launcher/symbols"
     (folder / f"{name}.txt").write_text("".join("\t".join(line) + "\n" for line in lines))
 
 

@@ -5,7 +5,7 @@
 import QtQuick
 import qs.common
 import qs.config
-import qs.services
+import qs.plugins
 
 Item {
     id: full
@@ -13,10 +13,10 @@ Item {
     required property var menu
     required property var screen
     readonly property var buttons: menu.buttons
-    readonly property string style: Config.power.style
+    readonly property string style: Plugins.options.power.style
     readonly property bool cards: style === "cards"
     readonly property int gap: Config.px(cards ? 24 : 56)
-    readonly property int size: Math.min(screen.height * (Config.power.size || (cards ? 20 : 11)) / 100,
+    readonly property int size: Math.min(screen.height * (Plugins.options.power.size || (cards ? 20 : 11)) / 100,
         (screen.width * 0.9 - (buttons.length - 1) * gap) / buttons.length)
 
     // room for a highlight that swings past the first or the last
@@ -29,7 +29,7 @@ Item {
         spacing: Config.px(56)
 
         ParallelAnimation {
-            running: Config.power.animation !== "none"
+            running: Plugins.options.power.animation !== "none"
             NumberAnimation { target: content; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.OutCubic }
             NumberAnimation { target: content; property: "scale"; from: 0.94; to: 1; duration: 320; easing.type: Easing.OutCubic }
         }
@@ -42,7 +42,7 @@ Item {
             Label {
                 id: greeting
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Config.power.greeting.replace("{name}", Person.name)
+                text: Plugins.options.power.greeting.replace("{name}", Person.name)
                 font.pixelSize: Config.px(34)
             }
             Label {
@@ -129,7 +129,7 @@ Item {
                             topMargin: Config.px(12)
                             rightMargin: Config.px(16)
                         }
-                        text: Config.power.keys[button.modelData].toUpperCase()
+                        text: Plugins.options.power.keys[button.modelData].toUpperCase()
                         color: Qt.alpha(button.onIt, 0.6)
                         font.pixelSize: Config.px(13)
                     }

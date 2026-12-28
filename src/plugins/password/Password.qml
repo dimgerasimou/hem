@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
+import qs.plugins
 import qs.services
 
 Scope {
@@ -37,7 +38,7 @@ Scope {
                     left: true
                     right: true
                 }
-                color: Qt.alpha(Config.theme.background, Config.password.dim)
+                color: Qt.alpha(Config.theme.background, Plugins.options.password.dim)
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.namespace: "hem-password"

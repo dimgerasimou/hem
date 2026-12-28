@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What polkit asks for and what came of it, from hem-password. Only for
-// password.qml; agent/hem-password.c describes the lines they send.
+// Prompt.qml; agent/hem-password.c describes the lines they send.
 pragma Singleton
 
 import QtQuick

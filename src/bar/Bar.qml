@@ -11,14 +11,8 @@ Scope {
     id: root
 
     required property Popup popup
-    readonly property bool island: ["island", "notch"].includes(Config.bar.style)
-    readonly property var screens: !Config.bar.enabled ? [] : Quickshell.screens.filter(s =>
-        Config.bar.monitor === "all" || Monitors.matches(s, Config.bar.monitor))
-
-    // true if panels can open from it on that monitor
-    function isOn(monitor) {
-        return Commands.bar.on && screens.some(s => s.name === monitor);
-    }
+    readonly property bool island: Commands.bar.island
+    readonly property var screens: Commands.bar.screens
 
     function showsPopup(screen) {
         return island && Config.bar[Config.bar.style].popup && Commands.bar.on && screens.includes(screen);

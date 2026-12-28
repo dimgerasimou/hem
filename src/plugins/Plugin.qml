@@ -16,6 +16,11 @@ Scope {
     // or { answer } to print
     property var commands: ({})
 
-    // what the launcher shows first for what is typed: entries as in Launch.qml
+    // for the launcher, as launcher/Launch.qml describes them: what it finds along
+    // with the programs, and what it shows first for what is typed
+    property var entries: []
     property var find: typed => []
+
+    // what `hem check` tells, if something doesn't work
+    property string problem: ""
 }

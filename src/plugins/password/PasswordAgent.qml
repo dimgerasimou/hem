@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Keeps hem-password running, which polkit asks for passwords. That starts
-// password.qml for each request, so no password ever comes through here.
-pragma Singleton
+// Prompt.qml for each request, as a program of its own, so no password ever comes
+// through here.
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.common
-import qs.config
+import qs.plugins
+import qs.services
 
-Singleton {
+Scope {
     id: root
 
-    readonly property string problem: !Config.password.enabled || agent.registered || starting.running ? ""
-        : "password.toml: polkit refused hem. If another program asks for passwords, stop it and restart hem"
+    readonly property string problem: agent.registered || starting.running ? ""
+        : "password: polkit refused hem. If another program asks for passwords, stop it and restart hem"
 
     // ready before the prompt opens
     readonly property string _entrance: Placement.entrance({
-        position: Config.password.position, appear: Config.password.appear, orientation: "horizontal"
+        position: Plugins.options.password.position, appear: Plugins.options.password.appear, orientation: "horizontal"
     })
     on_EntranceChanged: _animate()
     Component.onCompleted: _animate()
@@ -29,21 +30,21 @@ Singleton {
     Process {
         id: agent
         property bool registered: false
-        running: Config.password.enabled
+        running: true
+        environment: ({ HEM_PROGRAM: `${Plugins.folders.password}/Prompt.qml` })
         command: [(Quickshell.env("HEM_LIB") || "/usr/lib/hem") + "/hem-password",
-            "quickshell", "-p", Quickshell.shellPath("password.qml")]
+            "quickshell", "-p", Quickshell.shellPath("program.qml")]
         stdout: SplitParser { onRead: agent.registered = true }
         stderr: SplitParser { onRead: line => console.warn(line) }
         onExited: {
             // start it again, unless polkit refused it
-            if (registered)
-                running = Qt.binding(() => Config.password.enabled);
+            running = registered;
             registered = false;
         }
     }
     Timer {
         id: starting
-        running: Config.password.enabled
+        running: true
         interval: 3000
     }
 }

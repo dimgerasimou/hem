@@ -8,17 +8,17 @@ import Quickshell.Wayland
 import qs.bar
 import qs.common
 import qs.config
+import qs.plugins
 import qs.services
 
 Scope {
     id: root
 
-    required property Bar bar
     property bool open: false
     property var screen: null
     readonly property bool opened: open || Commands.openPanel === "launcher"
-    readonly property string position: Config.launcher.position
-    readonly property bool fromBar: position === "bar" || position === "auto" && bar.island
+    readonly property string position: Plugins.options.launcher.position
+    readonly property bool fromBar: position === "bar" || position === "auto" && Commands.bar.island
 
     Component.onCompleted: Compositor.animate("hem-launcher", "fade")
 
@@ -32,7 +32,7 @@ Scope {
             Launch.show(section);
         if (wasOpen && changes)
             return;
-        if (Commands.openPanel === "launcher" || !open && fromBar && bar.isOn(monitor)) {
+        if (Commands.openPanel === "launcher" || !open && fromBar && Commands.bar.isOn(monitor)) {
             Commands.panel("launcher", monitor);
             return;
         }
@@ -43,17 +43,24 @@ Scope {
         open = !open;
     }
 
+    function command(section = Launch.sections[0]) {
+        if (!Launch.sections.includes(section))
+            return `use ${Launch.sections.join(", ")}; launcher.toml has the sections`;
+        show(section, false);
+    }
+
+    // what a script asks
+    function ask(folder, prompt) {
+        const again = opened && Launch.section === "menu" && Menu.hint === prompt.trim();
+        if (again)
+            Menu.refuse(folder);
+        else
+            Menu.start(folder, prompt);
+        show("menu", !again);
+    }
+
     Connections {
         target: Commands
-        function onLauncher(section) { root.show(section, false); }
-        function onMenu(folder, prompt) {
-            const again = root.opened && Launch.section === "menu" && Menu.hint === prompt.trim();
-            if (again)
-                Menu.refuse(folder);
-            else
-                Menu.start(folder, prompt);
-            root.show("menu", !again);
-        }
         function onOpenPanelChanged() {
             if (Commands.openPanel !== "")
                 root.open = false;
@@ -104,7 +111,7 @@ Scope {
             top: Config.px(16)
             bottom: Config.px(16)
         }
-        implicitWidth: Config.px(Config.launcher.width + 32)
+        implicitWidth: Config.px(Plugins.options.launcher.width + 32)
         implicitHeight: Math.min(contents.item?.highest ?? 0, (screen?.height ?? 0) * 0.9) + 2 * contents.edge
         color: "transparent"
         mask: Region { item: card }
@@ -121,7 +128,7 @@ Scope {
 
         Spring {
             id: cardHeight
-            still: Config.launcher.animation === "none" || !window.backingWindowVisible
+            still: Plugins.options.launcher.animation === "none" || !window.backingWindowVisible
             stiffness: 500
             target: contents.wanted.height
         }

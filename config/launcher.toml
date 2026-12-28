@@ -1,4 +1,4 @@
-#:schema /usr/share/hem/schema/launcher.json
+#:schema /usr/share/hem/plugins/launcher/options.json
 
 # ~/.config/hem/launcher.toml
 # The launcher, opened with `hem launcher`.
@@ -19,7 +19,7 @@
 # Programs next to each other in the grid.
 #columns = 5
 
-# How the choice moves, as in power.toml.
+# How the choice moves to another entry. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps.
 #animation = "fluid"    # or: slide, fade, none
 
 # What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc.
@@ -27,9 +27,6 @@
 
 # Puts what you often choose first.
 #learn = true
-
-# Finds the buttons of the power menu too.
-#power = true
 
 # Programs to leave out, by name, such as ["Avahi *"].
 #hide = []

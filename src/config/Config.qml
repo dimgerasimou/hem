@@ -16,11 +16,8 @@ Singleton {
     readonly property var theme: themeFile.values
     readonly property var bar: barFile.values
     readonly property var popup: popupFile.values
-    readonly property var power: powerFile.values
-    readonly property var launcher: launcherFile.values
     readonly property var panels: panelsFile.values
     readonly property var notifications: notificationsFile.values
-    readonly property var password: passwordFile.values
     readonly property var sound: soundFile.values
     readonly property var controls: controlsFile.values
 
@@ -28,13 +25,10 @@ Singleton {
         ConfigFile { id: hemFile; name: "hem" },
         ConfigFile { id: themeFile; name: "theme" },
         ConfigFile { id: barFile; name: "bar" },
-        ConfigFile { id: launcherFile; name: "launcher" },
         ConfigFile { id: panelsFile; name: "panels" },
         ConfigFile { id: soundFile; name: "sound" },
         ConfigFile { id: notificationsFile; name: "notifications" },
-        ConfigFile { id: passwordFile; name: "password" },
         ConfigFile { id: popupFile; name: "popup" },
-        ConfigFile { id: powerFile; name: "power" },
         ConfigFile { id: controlsFile; name: "controls" }
     ]
 
@@ -98,7 +92,7 @@ Singleton {
         interval: 150
         onTriggered: {
             const text = root.problems.join("\n");
-            if (!root.plugins || text === root._reported || Quickshell.env("HEM_PASSWORD"))
+            if (!root.plugins || text === root._reported || Quickshell.env("HEM_PROGRAM"))
                 return;
             root._reported = text;
             if (text === "")

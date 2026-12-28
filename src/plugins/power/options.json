@@ -79,6 +79,11 @@
       "default": "fluid",
       "description": "How the choice moves to another button. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps."
     },
+    "in_launcher": {
+      "type": "boolean",
+      "default": true,
+      "description": "The launcher finds the buttons too."
+    },
     "commands": {
       "type": "object",
       "additionalProperties": false,

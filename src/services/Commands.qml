@@ -14,9 +14,6 @@ Singleton {
     id: root
 
     signal popup(content: var)
-    signal power(what: string)
-    signal launcher(section: string)
-    signal menu(folder: string, prompt: string)
     signal panel(name: string, monitor: string)
     property string openPanel: ""
     // each with the items of the bar that it belongs to
@@ -25,13 +22,20 @@ Singleton {
         sound: ["volume"],
         quick: ["battery", "network", "bluetooth"],
         media: ["media"],
-        notifications: ["notifications"],
-        launcher: []
+        notifications: ["notifications"]
     }, Plugins.panels)
 
     readonly property QtObject bar: QtObject {
         property bool on: true
         function set(to) { on = to; }
+
+        readonly property bool island: ["island", "notch"].includes(Config.bar.style)
+        readonly property var screens: !Config.bar.enabled ? [] : Quickshell.screens.filter(s =>
+            Config.bar.monitor === "all" || Monitors.matches(s, Config.bar.monitor))
+        // true if panels can open from it on that monitor
+        function isOn(monitor) {
+            return on && screens.some(s => s.name === monitor);
+        }
     }
 
     // Each gets the words after its name and returns an error, nothing, or
@@ -48,7 +52,6 @@ Singleton {
         silence: words => root._switch(Silence, words),
         bar: words => root._switch(root.bar, words),
         panel: words => root._panel(words),
-        launcher: words => root._launcher(words[0]),
         tag: words => root._tag(words),
         layout: words => root._layout(words),
         media: words => root._media(words[0]),
@@ -56,9 +59,8 @@ Singleton {
         refresh: words => CustomItems.refresh((words[0] ?? "").replace("custom.", "")) ? ""
             : `use one of your own items on the bar: ${Config.customItems.join(", ") || "there are none"}`,
         notifications: words => root._notifications(words[0]),
-        power: words => root._power(words[0] ?? "toggle"),
         popup: words => root._popup(words),
-        check: () => [...Config.problems, PasswordAgent.problem].filter(p => p).join("\n")
+        check: () => [...Config.problems, ...Plugins.worries].join("\n")
     }, Plugins.commands)
 
     // returns { error } or { answer }
@@ -130,13 +132,6 @@ Singleton {
         panel(words[0], words[1] ?? Monitors.active);
     }
 
-    function _launcher(section = Config.launcher.sections[0]) {
-        const sections = Array.from(Config.launcher.sections);
-        if (!sections.includes(section))
-            return `use ${sections.join(", ")}; launcher.toml has the sections`;
-        launcher(section);
-    }
-
     function _tag(words) {
         const what = words[0];
         const monitor = words[1] ?? Monitors.active;
@@ -188,13 +183,6 @@ Singleton {
             return "use clear, close or list";
     }
 
-    function _power(what) {
-        const buttons = Object.keys(Config.power.commands);
-        if (!["open", "close", "toggle", ...buttons].includes(what))
-            return `use open, close, toggle, or ${buttons.join(", ")} to do it right away`;
-        power(what);
-    }
-
     // popup [icon=NAME] [value=PERCENT] [TEXT...]
     function _popup(words) {
         const content = { icon: "info", value: -1 };
@@ -215,10 +203,6 @@ Singleton {
         function run(line: string): string {
             const result = root.run(line);
             return result.error ? "error: " + result.error : result.answer ?? "";
-        }
-        // for bin/hem, which has put the lines in that folder
-        function menu(folder: string, prompt: string): void {
-            root.menu(folder, prompt);
         }
     }
 

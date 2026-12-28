@@ -11,7 +11,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.config
+import qs.plugins
 import qs.services
 import "search.js" as Search
 
@@ -19,7 +19,7 @@ Singleton {
     id: root
 
     property string section: "apps"
-    readonly property var sections: Array.from(Config.launcher.sections)
+    readonly property var sections: Array.from(Plugins.options.launcher.sections)
     readonly property var all: ({ apps: Apps, clipboard: Clipboard, symbols: Symbols, calculator: Calculator, menu: Menu })
     readonly property var source: all[section]
 
@@ -51,7 +51,7 @@ Singleton {
     property var _used: ({})        // { uses, at } by key; uses halve in two weeks
 
     function weight(key) {
-        const used = Config.launcher.learn ? _used[key] : null;
+        const used = Plugins.options.launcher.learn ? _used[key] : null;
         return used ? used.uses * Math.pow(0.5, (Date.now() - used.at) / (14 * 86400000)) : 0;
     }
 
@@ -66,7 +66,7 @@ Singleton {
     }
 
     function learn(key) {
-        if (!Config.launcher.learn)
+        if (!Plugins.options.launcher.learn)
             return;
         const kept = Object.keys(_used).filter(k => weight(k) > 0.05);
         const used = {};

@@ -10,7 +10,7 @@ BarPanel {
 
     required property string modelData  // its name
     wanted: contents.wanted
-    longest: Config.px(["launcher", "look"].includes(modelData) ? 700 : 480)
+    longest: Config.px(700)
 
     onOpenChanged: {
         if (open)

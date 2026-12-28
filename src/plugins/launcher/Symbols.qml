@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Emoji and other characters, from src/symbols.
+// Emoji and other characters, from symbols/.
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.plugins
 import "search.js" as Search
 
 Singleton {
@@ -17,14 +18,14 @@ Singleton {
     property string _read           // the sets it has
 
     function prepare() {
-        const sets = Array.from(Config.launcher.symbols);
+        const sets = Array.from(Plugins.options.launcher.symbols);
         if (_read === sets.join())
             return;
         _read = sets.join();
         const fonts = { emoji: "emoji", nerd_font: Config.hem.icon_font };
         const weights = { signs: -5, nerd_font: -30 };
         _entries = [].concat(...sets.map(set => {
-            file.path = Quickshell.shellPath(`symbols/${set}.txt`);
+            file.path = `${Plugins.folders.launcher}/symbols/${set}.txt`;
             file.waitForJob();
             return file.text().split("\n").filter(l => l !== "").map(line => {
                 const [glyph, title, also] = line.split("\t");

@@ -17,6 +17,8 @@ Singleton {
             folders[path.split("/").pop()] = path;
         return folders;
     }
+    // the only one whose settings this program needs; see program.qml
+    readonly property string alone: (Quickshell.env("HEM_PROGRAM") || "").split("/").slice(-2, -1)[0] ?? ""
     readonly property var disabled: Array.from(Config.hem.disabled_plugins)
 
     // the settings of each, from its own file: options.look.theme_rows
@@ -25,6 +27,8 @@ Singleton {
     readonly property var running: loader.instances.filter(p => p.plugin)
     readonly property var items: [].concat(...running.map(p => Array.from(p.plugin.items)))
     readonly property var panels: Object.assign({}, ...running.map(p => p.plugin.panels))
+    readonly property var entries: [].concat(...running.map(p => Array.from(p.plugin.entries)))
+    readonly property var worries: running.map(p => p.plugin.problem).filter(p => p)
     readonly property var commands: Object.assign({}, ...running.map(p => p.plugin.commands))
 
     function itemFile(name) {
@@ -58,7 +62,7 @@ Singleton {
 
     Variants {
         id: loader
-        model: Object.keys(root.folders).filter(name => !root.disabled.includes(name))
+        model: Object.keys(root.folders).filter(name => root.alone ? name === root.alone : !root.disabled.includes(name))
         PluginFolder {}
     }
 }

@@ -1,4 +1,4 @@
-#:schema /usr/share/hem/schema/power.json
+#:schema /usr/share/hem/plugins/power/options.json
 
 # ~/.config/hem/power.toml
 # The power menu, opened with `hem power`.
@@ -36,6 +36,9 @@
 
 # How the choice moves to another button. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps.
 #animation = "fluid"    # or: slide, fade, none
+
+# The launcher finds the buttons too.
+#in_launcher = true
 
 [commands]
 

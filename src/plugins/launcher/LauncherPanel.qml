@@ -5,6 +5,7 @@ import QtQuick
 import qs.common
 import qs.config
 import qs.panels
+import qs.plugins
 
 FocusScope {
     id: root
@@ -20,7 +21,7 @@ FocusScope {
     property var asking: null           // the entry that waits for a second press
 
     // how the choice moves, for Highlight
-    readonly property string animation: Config.launcher.animation
+    readonly property string animation: Plugins.options.launcher.animation
     property bool moved: false
     property bool forward: true
     readonly property bool still: !moved || animation === "none"
@@ -28,9 +29,9 @@ FocusScope {
     readonly property bool fades: animation === "fade"
 
     readonly property bool grid: source.layout === "grid" || source.layout === "symbols"
-    readonly property int across: Config.px(Config.launcher.width)
+    readonly property int across: Config.px(Plugins.options.launcher.width)
     readonly property int row: Config.px(46)
-    readonly property int most: Config.launcher.rows * row
+    readonly property int most: Plugins.options.launcher.rows * row
     readonly property int highest: field.height + spacing + most + spacing + clear.height
     readonly property int spacing: Config.px(12)
 
@@ -117,10 +118,10 @@ FocusScope {
             move(key === Qt.Key_Left ? -1 : 1);
             break;
         case Qt.Key_PageDown:
-            move(line * (grid ? 3 : Config.launcher.rows));
+            move(line * (grid ? 3 : Plugins.options.launcher.rows));
             break;
         case Qt.Key_PageUp:
-            move(-line * (grid ? 3 : Config.launcher.rows));
+            move(-line * (grid ? 3 : Plugins.options.launcher.rows));
             break;
         case Qt.Key_Tab:
             Launch.next(1);

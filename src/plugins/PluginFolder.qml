@@ -24,7 +24,7 @@ Scope {
 
     Component.onCompleted: {
         problem = Config.files.some(f => f.name === name) ? `hem has a ${name}.toml of its own, so it needs another name`
-            : readOptions() || start();
+            : readOptions() || (Plugins.alone ? "" : start());
     }
 
     // these return what is wrong, or ""
