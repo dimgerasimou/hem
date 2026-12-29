@@ -36,7 +36,7 @@ optdepends=(
 	'qt6-imageformats: WebP and TIFF pictures'
 	'ttf-nerd-fonts-symbols: Nerd Font icons'
 	'upower: battery and charger'
-	'wl-clipboard: copy from the launcher and notifications'
+	'wl-clipboard: copy screenshots, and from the launcher and notifications'
 	'xdg-utils: open links in notifications'
 )
 options=(!debug)

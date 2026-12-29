@@ -1,0 +1,26 @@
+#:schema /usr/share/hem/plugins/screenshot/options.json
+
+# ~/.config/hem/screenshot.toml
+# Screenshots, taken with `hem screenshot`.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# Lets you change and draw on what you chose first. Without it, the screenshot is taken as soon as you let go.
+#draw = true
+
+# Copies it, to paste it somewhere.
+#copy = true
+
+# Saves it in the folder.
+#save = true
+
+# It is made when it isn't there.
+#folder = "~/Pictures/Screenshots"
+
+# The name of the file, from when it was taken: yyyy year, MM month, dd day, HH hours, mm minutes, ss seconds. What is between ' ' stays as it is.
+#name = "yyyy-MM-dd'T'HH:mm:ss"
+
+# Seconds it shows afterwards, with buttons to open or delete it; 0 is never.
+#preview = 6
+
+# How dark the part is that you didn't choose: 0 is not at all, 1 is black.
+#dim = 0.5

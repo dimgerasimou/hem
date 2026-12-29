@@ -37,6 +37,8 @@ usage: hem start                            start the shell
        hem tray                             list the programs in the tray
        hem updates check|install|list       what can be updated
        hem notifications clear|close|list   close only takes them off the screen
+       hem screenshot                       choose a window or an area, and draw on it
+       hem screenshot window|monitor|all    take it right away
        hem power [open|close]               open or close the power menu
        hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]

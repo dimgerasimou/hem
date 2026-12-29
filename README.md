@@ -32,6 +32,8 @@ daemon, popups and menus, with one look and one way to set it up.
   as a menu.
 - **Overview**: every tag as a small screen with its windows, to go to one or to move a window
   to another tag.
+- **Screenshots**: of a window, an area, a monitor or all of them, on a screen that stands still.
+  Point, frame, write or hide something on it before you copy or save it.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 - **Password prompt**: asks when a program needs more rights, through polkit. It shows the
   keyboard language and Caps Lock, and says why a password was refused.
@@ -57,7 +59,7 @@ The rest is up to you. Without one of these, only what belongs to it is missing:
 | updates | `checkupdates` (pacman-contrib) and `paru`, or the commands you set there |
 | night light | hyprsunset |
 | look panel | [loom](https://github.com/dimgerasimou/loom) |
-| copying | `wl-copy` (wl-clipboard) |
+| copying, also screenshots | `wl-copy` (wl-clipboard) |
 | showing mistakes in the settings | `notify-send` (libnotify) |
 
 On Arch Linux it is in the AUR, and the package lists all of these:
@@ -121,6 +123,8 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem tray` | prints the names of the programs in the tray, to leave some out |
 | `hem updates check`, `install` or `list` | looks for updates, installs or prints them |
 | `hem notifications clear`, `close` or `list` | removes them all, only takes them off the screen, or prints them |
+| `hem screenshot` | lets you choose a window or an area, and draw on it |
+| `hem screenshot window`, `monitor` or `all` | takes the window in use, a monitor, which you can name, or all of them right away |
 | `hem power` | opens or closes the power menu |
 | `hem power lock`, `suspend`, `reboot`... | does it right away, without the menu |
 | `hem popup icon=touchpad Trackpad off` | your own text; `value=40` adds a bar |
@@ -159,6 +163,8 @@ hl.bind("XF86AudioPrev",         hl.dsp.event("hem media previous"),   once)
 hl.bind("SUPER + A",         hl.dsp.event("hem launcher"))
 hl.bind("SUPER + C",         hl.dsp.event("hem launcher clipboard"))
 hl.bind("SUPER + O",         hl.dsp.event("hem overview"))
+hl.bind("Print",             hl.dsp.event("hem screenshot"))
+hl.bind("SHIFT + Print",     hl.dsp.event("hem screenshot monitor"))
 hl.bind("SUPER + SHIFT + Q", hl.dsp.event("hem power"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.event("hem panel sound"))
 hl.bind("SUPER + N",         hl.dsp.event("hem panel notifications"))
@@ -469,6 +475,27 @@ shows one at a time, they are side by side instead. The one you choose keeps mov
 rest are pictures from when it opened; `live` in `overview.toml` changes that. Scratchpads
 are not in it.
 
+### Screenshots
+
+`hem screenshot` makes every monitor stand still. Click a window, drag over an area, or press
+Space for the whole monitor. Then drag its edges or move it, and draw on it:
+
+| Key | |
+|---|---|
+| A, B, P, M, T, H | arrow, box, pen, marker, text, hide; again to put it away |
+| the wheel | thicker or thinner, and the size of the text |
+| Ctrl+Z | takes back what you drew last |
+| Enter | done: copies and saves it, or what `screenshot.toml` says |
+| Ctrl+C, Ctrl+S | only copies, or only saves it |
+| Escape or a right click | one step back |
+
+Hide covers what is there with big blocks. They still show how long it is, so keep a password
+out of the area instead.
+
+A small preview shows afterwards; a click on it opens the picture. They are in
+`~/Pictures/Screenshots` unless you change that. With `draw = false`, letting go of the mouse
+takes the screenshot.
+
 ### Mistakes
 
 A mistake shows a notification with the file and line, and that option keeps its default.
@@ -493,6 +520,7 @@ commands, windows. These come with it:
 | `power-profiles-daemon` | the power profiles of that daemon, which has to run | | |
 | `powerprofile` | the power profiles of powerprofile | | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` | `privacy` |
+| `screenshot` | `hem screenshot` | | `screenshot` |
 | `settings` | the settings window, `hem settings` | | `settings` |
 | `shade` | the brightness of monitors and the keyboard, through shade | | |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` | `timer` |
