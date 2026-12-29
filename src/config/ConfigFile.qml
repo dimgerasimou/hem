@@ -22,6 +22,7 @@ QtObject {
     property string text: ""
     property var data: ({})     // what the file says, without the defaults
     property bool broken: false // it isn't valid TOML
+    property bool started: false // it was read once; until then there are only the defaults
     signal refused()            // it couldn't be written
 
     readonly property var schema: Check.resolved(JSON.parse(schemaFile.text()))
@@ -60,6 +61,10 @@ QtObject {
 
     // A file that isn't valid TOML changes nothing until it is fixed.
     function parse(text) {
+        _read(text);
+        started = true;
+    }
+    function _read(text) {
         root.text = text;
         let data;
         try {

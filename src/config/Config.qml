@@ -23,6 +23,9 @@ Singleton {
     readonly property var sound: soundFile.values
     readonly property var controls: controlsFile.values
 
+    // before that, a value that changes only comes from its file
+    readonly property bool controlsStarted: controlsFile.started
+
     readonly property list<ConfigFile> files: [
         ConfigFile { id: hemFile; name: "hem" },
         ConfigFile { id: barFile; name: "bar" },

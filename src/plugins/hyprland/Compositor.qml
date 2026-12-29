@@ -42,7 +42,7 @@ PluginCompositor {
     on_TemperatureChanged: {
         if (trial.running) {
             _try();
-        } else if (_ready) {
+        } else if (_ready && Config.controlsStarted) {
             _tries = true;
             sunset.running = true;
         }
