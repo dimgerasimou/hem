@@ -31,15 +31,15 @@ Item {
     }
     Image {
         id: image
-        anchors.fill: parent
+        width: 2 * picture.size         // smoother than its own size
+        height: width
         visible: false
         source: picture.source
-        sourceSize: Qt.size(2 * picture.size, 2 * picture.size)
+        sourceSize: Qt.size(width, height)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         layer.enabled: true
         layer.smooth: true
-        layer.textureSize: Qt.size(2 * picture.size, 2 * picture.size)
     }
     // Filled with the picture, because what clips it keeps to whole pixels, and
     // then its edge wobbles while it moves.

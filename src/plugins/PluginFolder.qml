@@ -25,7 +25,7 @@ Scope {
 
     Component.onCompleted: {
         problem = Config.files.some(f => f.name === name) ? `hem has a ${name}.toml of its own, so it needs another name`
-            : readOptions() || (Plugins.alone ? "" : start());
+            : readOptions() || (Plugins.alone ? "" : checkApi() || start());
     }
 
     // these return what is wrong, or ""
@@ -39,6 +39,12 @@ Scope {
             return `options.json: ${e.message}`;
         }
         return "";
+    }
+
+    function checkApi() {
+        const api = /^\s*api:\s*(\d+)/m.exec(mainFile.text())?.[1] ?? Plugins.api;
+        return api > Plugins.api ? "it is for a newer hem, so update hem"
+            : api < Plugins.oldestApi ? "it is for an older hem, so it needs an update itself" : "";
     }
 
     function start() {
@@ -67,6 +73,12 @@ Scope {
     FileView {
         id: optionsFile
         path: `${root.path}/options.json`
+        blockLoading: true
+        printErrors: false
+    }
+    FileView {
+        id: mainFile
+        path: `${root.path}/Plugin.qml`
         blockLoading: true
         printErrors: false
     }

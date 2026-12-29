@@ -17,6 +17,11 @@ Singleton {
             folders[path.split("/").pop()] = path;
         return folders;
     }
+    // What plugins can use: `api` goes up when a change can break some, and those made for
+    // one before `oldestApi` don't work any more. README.md has the list.
+    readonly property int api: 1
+    readonly property int oldestApi: 1
+
     // the only one whose settings this program needs; see program.qml
     readonly property string alone: (Quickshell.env("HEM_PROGRAM") || "").split("/").slice(-2, -1)[0] ?? ""
     readonly property var disabled: Array.from(Config.hem.disabled_plugins)

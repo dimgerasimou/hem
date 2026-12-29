@@ -5,6 +5,10 @@
 import Quickshell
 
 Scope {
+    // What the plugin was made for: the version of what is in this file and of what else
+    // plugins can use. It has to be a plain number, as hem reads it before it starts one.
+    property int api: 0
+
     // items for the bar: "theme" is ThemeItem.qml next to Plugin.qml, a BarItem
     property list<string> items: []
 

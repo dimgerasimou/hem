@@ -4,6 +4,13 @@ A desktop shell for [Hyprland](https://hypr.land), written in QML with
 [Quickshell](https://quickshell.org). One program in place of a bar, a notification
 daemon, popups and menus, with one look and one way to set it up.
 
+![A desktop with a notch at the top, which has grown into the quick settings](assets/desktop.webp)
+
+| | |
+|---|---|
+| ![The launcher, with programs in a grid](assets/launcher.webp) | ![The overview, with every tag as a small screen](assets/overview.webp) |
+| ![The list of notifications, with a login code to copy](assets/notifications.webp) | ![The power menu](assets/power.webp) |
+
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
   the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
@@ -66,6 +73,13 @@ Anywhere else, `sudo make install`. Then start it, now and at every login:
 ```sh
 systemctl --user enable --now hem
 ```
+
+The bar is there right away, with nothing to set up. Then:
+
+- Stop the bar, the notification daemon and the like that hem replaces.
+- Give the launcher, the power menu and the volume [their keys](#keys).
+- Look through `hem settings`, starting with the style of the bar. `hem check` says if something is
+  wrong.
 
 Only one program can ask for passwords. If you have another one, such as soteria or
 polkit-gnome, stop it before hem starts, or keep it and put `disabled_plugins = ["password"]`
@@ -223,11 +237,15 @@ and the order of the lines as they are.
 
 It is a program of its own, so it uses nothing while it is closed.
 
+![The settings window, on the page of the bar](assets/settings.webp)
+
 ### The bar
 
 `style` chooses `"pills"`, `"center"`, `"island"`, `"notch"` or `"full"`, and each has
 its own section, so you can set up all of them and switch with one word. An inner list
 keeps items together: in the same pill, or without a line between them.
+
+![The five styles, in that order](assets/bars.webp)
 
 ```toml
 #:schema /usr/share/hem/schema/bar.json
@@ -679,7 +697,21 @@ PluginCompositor {
 ### Giving it to others
 
 To package a plugin, install its folder into `/usr/share/hem/plugins`, and let the package
-depend on hem. What plugins can use may still change from one version of hem to the next.
+depend on hem. Say in `Plugin.qml` what it was made for:
+
+```qml
+Plugin {
+    api: 1
+}
+```
+
+The number goes up when hem changes something that can break a plugin, but not when it only
+adds something. A plugin that no longer fits is left out, and `hem check` tells if hem or the
+plugin needs an update.
+
+| `api` | What changed |
+|---|---|
+| 1 | the first one |
 
 ## Adding to it
 
