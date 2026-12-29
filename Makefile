@@ -9,6 +9,10 @@ BIN    := $(DESTDIR)/usr/bin
 UNITS  := $(DESTDIR)/usr/lib/systemd/user
 LICDIR := $(DESTDIR)/usr/share/licenses/hem
 
+BASHCOMP := $(DESTDIR)/usr/share/bash-completion/completions/hem
+ZSHCOMP  := $(DESTDIR)/usr/share/zsh/site-functions/_hem
+FISHCOMP := $(DESTDIR)/usr/share/fish/vendor_completions.d/hem.fish
+
 CFLAGS ?= -O2
 POLKIT  = $(shell pkg-config --cflags --libs polkit-agent-1 gio-unix-2.0)
 
@@ -37,12 +41,15 @@ install: all
 	@install -Dm755 -t $(LIB) build/hem-password
 	@install -Dm755 -t $(BIN) bin/hem
 	@install -Dm644 -t $(UNITS) systemd/hem.service
+	@install -Dm644 completions/hem.bash $(BASHCOMP)
+	@install -Dm644 completions/_hem $(ZSHCOMP)
+	@install -Dm644 completions/hem.fish $(FISHCOMP)
 	@install -Dm644 LICENSE $(LICDIR)/LICENSE
 
 uninstall:
 	@echo "  REMOVE   $(SHARE)"
 	@$(remove)
-	@rm -rf $(LIB) $(BIN)/hem $(UNITS)/hem.service $(LICDIR)
+	@rm -rf $(LIB) $(BIN)/hem $(UNITS)/hem.service $(LICDIR) $(BASHCOMP) $(ZSHCOMP) $(FISHCOMP)
 
 # Run it from here; saving a file in src shows the change right away.
 run: all

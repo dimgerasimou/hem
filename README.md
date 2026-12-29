@@ -116,6 +116,9 @@ Stop the installed one first: `systemctl --user stop hem`.
 
 `bar`, `dnd`, `caffeine` and `silence` also take `status`, which prints `on` or `off`.
 
+Tab completes them in zsh, bash and fish, with the names of your devices, monitors, timers and
+items while hem runs.
+
 The icons for `hem popup` are the names on [fonts.google.com/icons](https://fonts.google.com/icons),
 such as `rocket_launch`, and hem's own in `src/common/Icons.qml`. A Nerd Font character works too.
 
@@ -576,6 +579,10 @@ With `"file": "~/.config/coffee/coffee.toml"` next to the first `"type"`, the se
 file instead, so a program with a TOML file of its own can get a page too. The name of the file
 has to be that of the plugin. [qsgreet](https://github.com/dimgerasimou/qsgreet) adds its login
 screen and lock screen this way.
+
+Tab in a terminal finds the commands of a plugin. For the words after one, add
+`completions: ({ coffee: words => ["latte", ["mocha", "with chocolate"]] })`; `words` are those
+typed before.
 
 A part of the quick settings needs no file of its own. Next to `items` in `Plugin.qml`:
 

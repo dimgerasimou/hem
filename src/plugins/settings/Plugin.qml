@@ -3,12 +3,16 @@
 
 import Quickshell
 import Quickshell.Io
+import qs.config
 import qs.plugins
 import qs.services
 
 Plugin {
     quick: ({ settings: { icon: "settings", title: "hem settings", description: "Opens this window.", run: () => open("") } })
     commands: ({ settings: words => open(words[0] ?? "") })
+    completions: ({ settings: words => words.length > 0 ? []
+        : [...Array.from(Config.files, f => f.name), "plugins",
+            ...Object.keys(Plugins.options).filter(name => Object.keys(Plugins.options[name]).length > 0)] })
 
     function open(page) {
         if (window.running) {

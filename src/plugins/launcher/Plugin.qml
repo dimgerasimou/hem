@@ -12,5 +12,7 @@ Plugin {
             : "give it lines to choose from, such as: ls | hem menu"
     })
 
+    completions: ({ launcher: words => words.length === 0 ? Launch.sections : [] })
+
     Launcher { id: launcher }
 }

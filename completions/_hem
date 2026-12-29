@@ -1,0 +1,11 @@
+#compdef hem
+# SPDX-License-Identifier: GPL-3.0-or-later
+# hem itself knows what can come next.
+
+local line name
+local -a found
+for line in "${(@f)$(hem complete ${(Q)words[2,CURRENT-1]} 2>/dev/null)}"; do
+	name=${line%%$'\t'*}
+	found+=("${name//:/\\:}${${line#$name}/$'\t'/:}")
+done
+_describe 'hem' found

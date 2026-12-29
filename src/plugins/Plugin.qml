@@ -21,6 +21,9 @@ Scope {
     // { name: words => ... } is `hem name word word`; it returns an error, nothing,
     // or { answer } to print
     property var commands: ({})
+    // What Tab adds after them in a terminal: { name: words => ["one", ["two", "what it is"]] }.
+    // words are those before the cursor, without the name.
+    property var completions: ({})
 
     // for the launcher, as launcher/Launch.qml describes them: what it finds along
     // with the programs, and what it shows first for what is typed

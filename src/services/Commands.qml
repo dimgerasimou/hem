@@ -65,6 +65,32 @@ Singleton {
         check: () => [...Config.problems, ...Plugins.worries, Compositor.problem].filter(p => p).join("\n")
     }, Plugins.commands)
 
+    // What Tab can add after a command besides the words in bin/hem. Each gets the
+    // words before it and returns names, or [name, description].
+    readonly property var completions: Object.assign({
+        output: words => root._deviceNames(Audio.outputs, words),
+        input: words => root._deviceNames(Audio.inputs, words),
+        brightness: words => words.length === 1 ? root._monitorNames() : [],
+        panel: words => [Object.keys(panels), root._monitorNames()][words.length] ?? [],
+        tag: words => [(Compositor.desks[Monitors.active]?.tags ?? []).map(t => String(t.number)),
+            root._monitorNames()][words.length] ?? [],
+        layout: words => [Compositor.layouts, root._monitorNames()][words.length] ?? [],
+        refresh: words => words.length === 0 ? Config.customItems.map(name => name.replace("custom.", "")) : []
+    }, Plugins.completions)
+
+    function complete(line) {
+        const words = line.split(/\s+/).filter(w => w);
+        const name = words.shift();
+        const found = name === undefined ? Object.keys(commands) : name in completions ? completions[name](words) : [];
+        return Array.from(found, name => [].concat(name).join("\t")).join("\n");
+    }
+    function _deviceNames(all, words) {
+        return words.length > 0 ? [] : all.filter(n => !SoundList.hidden(n)).map(n => [SoundList.name(n), n.name]);
+    }
+    function _monitorNames() {
+        return Quickshell.screens.map(s => [s.name, Monitors.nameOf(s.name)]);
+    }
+
     // returns { error } or { answer }
     function run(line) {
         const words = line.trim().split(/\s+/);
@@ -216,6 +242,9 @@ Singleton {
         function run(line: string): string {
             const result = root.run(line);
             return result.error ? "error: " + result.error : result.answer ?? "";
+        }
+        function complete(line: string): string {
+            return root.complete(line);
         }
     }
 

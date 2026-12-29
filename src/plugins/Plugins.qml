@@ -32,6 +32,7 @@ Singleton {
     readonly property var entries: [].concat(...running.map(p => Array.from(p.plugin.entries)))
     readonly property var worries: running.map(p => p.plugin.problem).filter(p => p)
     readonly property var commands: Object.assign({}, ...running.map(p => p.plugin.commands))
+    readonly property var completions: Object.assign({}, ...running.map(p => p.plugin.completions))
 
     // The profiles or the brightness: from the plugin that controls.toml names, or
     // from the first that works.

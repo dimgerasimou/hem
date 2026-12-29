@@ -24,6 +24,8 @@ Plugin {
     })
     panels: ({ timers: ["timer", "clock"] })
     commands: ({ timer: words => plugin.command(words) })
+    completions: ({ timer: words => ["pause", "cancel"].includes(words.join(" "))
+        ? Timers.entries.map(e => [Timers.title(e), Timers.clock(e.remaining)]) : [] })
 
     find: typed => {
         const timer = Timers.parse(typed.replace(/^\s*timer\s+/i, ""), /^\s*timer\s/i.test(typed));
