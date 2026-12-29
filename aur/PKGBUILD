@@ -34,6 +34,7 @@ optdepends=(
 	'power-profiles-daemon: power profiles'
 	'qsgreet: lock screen and login screen'
 	'qt6-imageformats: WebP and TIFF pictures'
+	'tesseract: copy text from the screen, with the tesseract-data of your languages'
 	'ttf-nerd-fonts-symbols: Nerd Font icons'
 	'upower: battery and charger'
 	'wl-clipboard: copy screenshots, and from the launcher and notifications'

@@ -15,6 +15,7 @@ Scope {
     readonly property var options: Plugins.options.screenshot
 
     property bool open: false
+    property string purpose: "picture"  // or "color" or "text", to copy what is there
     property string monitor         // the one that gets the keys
     property bool chosen: false     // on that monitor, so the others only wait
     property var atOnce: null       // what to take without asking: { x, y, width, height } across all monitors
@@ -26,6 +27,8 @@ Scope {
         const screen = Quickshell.screens.find(s => s.name === (words[1] ?? Monitors.active));
         if (what === "") {
             open ? close() : alone(start);
+        } else if (what === "color" || what === "text") {
+            open ? close() : alone(() => start(what));
         } else if (what === "all") {
             const right = Math.max(...Quickshell.screens.map(s => s.x + s.width));
             const bottom = Math.max(...Quickshell.screens.map(s => s.y + s.height));
@@ -42,11 +45,12 @@ Scope {
                 return "there is no window";
             alone(() => atOnce = { x: screen.x + window.x, y: screen.y + window.y, width: window.width, height: window.height });
         } else {
-            return "use window, monitor, all, or nothing to choose";
+            return "use window, monitor, all, color, text, or nothing to choose";
         }
     }
 
-    function start() {
+    function start(what = "picture") {
+        purpose = what;
         monitor = Monitors.active;
         chosen = false;
         Compositor.readWindows();
@@ -100,16 +104,58 @@ Scope {
     // `sharp` is how many the monitor has for each of ours, and `ratio` how many the
     // window has. Qt multiplies the size it is given with that, and only knows whole
     // numbers, so the part can lose a pixel at its end.
-    function take(item, part, sharp, ratio, copy, save) {
+    function grab(item, part, sharp, ratio, use) {
         const fit = length => Math.max(1, Math.floor(Math.round(length * sharp) / ratio + 0.001));
         const size = Qt.size(fit(part.width), fit(part.height));
         item.width = Math.round(size.width * ratio) / sharp;
         item.height = Math.round(size.height * ratio) / sharp;
-        item.grabToImage(picture => {
+        item.grabToImage(use, size);
+    }
+
+    function take(item, part, sharp, ratio, copy, save) {
+        grab(item, part, sharp, ratio, picture => {
             _keep(picture, copy, save);
             open = false;
             atOnce = null;
-        }, size);
+        });
+    }
+
+    // ---- text
+
+    property bool readsText: false      // tesseract is there
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v tesseract"]
+        onExited: code => root.readsText = code === 0
+    }
+
+    // twice as big, as tesseract misreads letters the size of a screen's
+    function takeText(item, part, sharp, ratio) {
+        grab(item, part, 2 * sharp, ratio, picture => {
+            open = false;
+            const file = `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/hem-text.png`;
+            if (!picture.saveToFile(file))
+                return;
+            Commands.popup({ icon: "match_case", value: -1, text: "Reading the text" });
+            reader.command = ["sh", "-c", reader.script, "sh", file, options.text_languages.join("+")];
+            reader.running = true;
+        });
+    }
+    Process {
+        id: reader
+        // osd is not a language
+        readonly property string script: `
+            trap 'rm -f "$1"' EXIT
+            command -v tesseract >/dev/null || exit 3
+            languages=\${2:-$(tesseract --list-langs 2>/dev/null | sed '1d; /^osd$/d' | paste -sd+)}
+            [ -n "$languages" ] || exit 4
+            text=$(tesseract "$1" - -l "$languages" 2>/dev/null) || exit 4
+            case $text in *[![:space:]]*) ;; *) exit 5 ;; esac
+            printf %s "$text" | wl-copy >/dev/null 2>&1`
+        onExited: code => {
+            const problem = { 3: "It needs tesseract", 4: "tesseract needs a language, such as tesseract-data-eng", 5: "No text found" }[code];
+            Commands.popup({ icon: problem ? "warning" : "content_copy", value: -1, text: problem ?? "Text copied" });
+        }
     }
 
     // Keeps a picture, an ItemGrabResult.

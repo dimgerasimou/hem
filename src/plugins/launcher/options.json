@@ -41,15 +41,20 @@
     },
     "sections": {
       "type": "array",
-      "items": { "type": "string", "enum": ["apps", "clipboard", "symbols", "calculator"] },
-      "default": ["apps", "clipboard", "symbols", "calculator"],
-      "description": "What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc.",
+      "items": { "type": "string", "enum": ["apps", "clipboard", "symbols", "calculator", "windows"] },
+      "default": ["apps", "clipboard", "symbols", "calculator", "windows"],
+      "description": "What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc. windows are those that are open.",
       "ordered": true
     },
     "learn": {
       "type": "boolean",
       "default": true,
       "description": "Puts what you often choose first."
+    },
+    "windows": {
+      "type": "boolean",
+      "default": true,
+      "description": "Typing also finds the windows that are open, to go to one."
     },
     "hide": {
       "type": "array",

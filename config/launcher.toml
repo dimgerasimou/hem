@@ -22,11 +22,14 @@
 # How the choice moves to another entry. fluid stretches and settles like a drop, slide keeps its shape, fade disappears here and appears there, none jumps.
 #animation = "fluid"    # or: slide, fade, none
 
-# What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc.
-#sections = ["apps", "clipboard", "symbols", "calculator"]
+# What Tab goes through, in that order. The clipboard needs cliphist, and the calculator needs qalc. windows are those that are open.
+#sections = ["apps", "clipboard", "symbols", "calculator", "windows"]
 
 # Puts what you often choose first.
 #learn = true
+
+# Typing also finds the windows that are open, to go to one.
+#windows = true
 
 # Programs to leave out, by name, such as ["Avahi *"].
 #hide = []

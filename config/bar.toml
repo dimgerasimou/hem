@@ -86,6 +86,10 @@
 #left = []
 #right = ["notifications"]
 
+# What is at the ends of the screen, in pills of their own that stay as they are when it grows. An inner [ ] puts items in the same pill.
+#far_left = []
+#far_right = []
+
 # It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
 #popup = true
 
@@ -100,6 +104,9 @@
 
 # Pixels from its edge of the screen.
 #distance = 14
+
+# Pixels between the ends of the screen and the pills there.
+#margin = 20
 
 # Percent; 0 is square corners, 100 is round ends.
 #roundness = 100
@@ -116,6 +123,10 @@
 # What is in it, from left to right. There is a line between items, but not inside an inner [ ].
 #items = ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery", "notifications"]]
 
+# What is at the ends of the screen, in pills of their own that stay as they are when it grows. An inner [ ] puts items in the same pill.
+#far_left = []
+#far_right = []
+
 # It shows the popup, instead of where popup.toml says. Over a fullscreen window the popup is where it says.
 #popup = true
 
@@ -127,6 +138,9 @@
 
 # Size of the round corners where it meets the edge of the screen; 0 is none.
 #corners = 18
+
+# Pixels between the ends of the screen and the pills there.
+#margin = 12
 
 # Percent; 0 is square corners, 100 is round ends.
 #roundness = 100

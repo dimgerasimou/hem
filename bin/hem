@@ -22,7 +22,7 @@ usage: hem start                            start the shell
        hem bar on|off|toggle|status         show or hide the bar
        hem panel quick|calendar|layout|timers|sound|media|updates|privacy|notifications|look
                                             open or close a panel
-       hem launcher [apps|clipboard|symbols|calculator]
+       hem launcher [apps|clipboard|symbols|calculator|windows]
                                             open or close the launcher
        hem menu [-p TEXT]                   choose one of the lines from a script
        hem overview                         all tags with their windows
@@ -39,6 +39,7 @@ usage: hem start                            start the shell
        hem notifications clear|close|list   close only takes them off the screen
        hem screenshot                       choose a window or an area, and draw on it
        hem screenshot window|monitor|all    take it right away
+       hem screenshot color|text            copy a color, or the text in an area
        hem power [open|close]               open or close the power menu
        hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]

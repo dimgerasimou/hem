@@ -43,24 +43,35 @@ ListView {
         corner: Config.px(14)
     }
 
-    // goes with the highlight
-    MouseArea {
-        id: remove
+    // these go with the highlight
+    component Choice: MouseArea {
+        property string icon
         parent: list.contentItem
         z: 2
-        visible: !!list.launcher.chosen?.remove
         opacity: highlight.strength
-        x: list.width - width - Config.px(6)
         y: highlight.middle - height / 2
         width: Config.px(34)
         height: list.row
-        onClicked: list.launcher.chosen.remove()
         Icon {
             anchors.fill: parent
-            name: "delete"
+            name: parent.icon
             color: Config.theme.background
             font.pixelSize: Config.px(20)
         }
+    }
+    Choice {
+        id: remove
+        icon: "delete"
+        visible: !!list.launcher.chosen?.remove && !list.launcher.chosen.pinned
+        x: list.width - width - Config.px(6)
+        onClicked: list.launcher.chosen.remove()
+    }
+    Choice {
+        id: pin
+        icon: list.launcher.chosen?.pinned ? "keep_off" : "keep"
+        visible: !!list.launcher.chosen?.pin
+        x: remove.x - (remove.visible ? width : 0)
+        onClicked: list.launcher.chosen.pin()
     }
 
     delegate: MouseArea {
@@ -71,7 +82,7 @@ ListView {
         readonly property bool asking: list.launcher.asking !== null && list.launcher.asking.key === entry.key
         readonly property color ink: highlight.tint((index + 0.5) * list.row, list.row * 0.2,
             Config.theme.text, Config.theme.background)
-        readonly property real end: width - (entry.remove ? remove.width + Config.px(6) : Config.px(14))
+        readonly property real end: width - (entry.remove ? remove.width * (entry.pin && !entry.pinned ? 2 : 1) + Config.px(6) : Config.px(14))
         readonly property bool pictured: picture.status === Image.Ready || clip.status === Image.Ready
 
         width: list.width

@@ -170,6 +170,12 @@
           "description": "What is beside it, in pills of their own that hide while a panel is open. An inner [ ] puts items in the same pill."
         },
         "right": { "$ref": "#/definitions/items", "default": ["notifications"] },
+        "far_left": {
+          "$ref": "#/definitions/items",
+          "default": [],
+          "description": "What is at the ends of the screen, in pills of their own that stay as they are when it grows. An inner [ ] puts items in the same pill."
+        },
+        "far_right": { "$ref": "#/definitions/items", "default": [] },
         "popup": {
           "type": "boolean",
           "default": true,
@@ -191,6 +197,11 @@
           "default": 14,
           "description": "Pixels from its edge of the screen."
         },
+        "margin": {
+          "$ref": "#/definitions/gap",
+          "default": 20,
+          "description": "Pixels between the ends of the screen and the pills there."
+        },
         "roundness": { "$ref": "#/definitions/roundness" },
         "opacity": { "$ref": "#/definitions/opacity" },
         "border": {
@@ -210,6 +221,12 @@
           "default": ["tags", "clock", "media", ["volume", "network", "bluetooth", "battery", "notifications"]],
           "description": "What is in it, from left to right. There is a line between items, but not inside an inner [ ]."
         },
+        "far_left": {
+          "$ref": "#/definitions/items",
+          "default": [],
+          "description": "What is at the ends of the screen, in pills of their own that stay as they are when it grows. An inner [ ] puts items in the same pill."
+        },
+        "far_right": { "$ref": "#/definitions/items", "default": [] },
         "popup": {
           "type": "boolean",
           "default": true,
@@ -225,6 +242,11 @@
           "$ref": "#/definitions/gap",
           "default": 18,
           "description": "Size of the round corners where it meets the edge of the screen; 0 is none."
+        },
+        "margin": {
+          "$ref": "#/definitions/gap",
+          "default": 12,
+          "description": "Pixels between the ends of the screen and the pills there."
         },
         "roundness": { "$ref": "#/definitions/roundness" },
         "opacity": { "$ref": "#/definitions/opacity" },

@@ -111,6 +111,11 @@ Rectangle {
             onClicked: root.board.shot.close()
         }
         PanelButton {
+            visible: root.board.shot.readsText
+            icon: "match_case"
+            onClicked: root.board.takeText()
+        }
+        PanelButton {
             icon: "content_copy"
             onClicked: root.board.take(true, false)
         }

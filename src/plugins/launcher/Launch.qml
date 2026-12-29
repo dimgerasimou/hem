@@ -5,7 +5,7 @@
 //
 // An entry has a key, a title, run(), and maybe a note, an icon, the icon of an
 // app, a clip or a glyph, marks for the letters that were found, a question to ask
-// before it runs, and remove().
+// before it runs, remove(), and pin() along with pinned.
 pragma Singleton
 
 import QtQuick
@@ -20,7 +20,7 @@ Singleton {
 
     property string section: "apps"
     readonly property var sections: Array.from(Plugins.options.launcher.sections)
-    readonly property var all: ({ apps: Apps, clipboard: Clipboard, symbols: Symbols, calculator: Calculator, menu: Menu })
+    readonly property var all: ({ apps: Apps, windows: Windows, clipboard: Clipboard, symbols: Symbols, calculator: Calculator, menu: Menu })
     readonly property var source: all[section]
 
     function show(name) {

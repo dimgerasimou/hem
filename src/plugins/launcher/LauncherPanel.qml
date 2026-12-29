@@ -101,6 +101,11 @@ FocusScope {
             event.accepted = true;
             return;
         }
+        if (event.modifiers & Qt.AltModifier && LatinKeys.of(event) === "p") {
+            chosen?.pin?.();
+            event.accepted = true;
+            return;
+        }
         const key = control ? { [Qt.Key_J]: Qt.Key_Down, [Qt.Key_N]: Qt.Key_Down, [Qt.Key_K]: Qt.Key_Up,
             [Qt.Key_P]: Qt.Key_Up }[event.key] : event.key;
         const line = grid ? tiles.columns : 1;

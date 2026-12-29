@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "msiecctl.toml",
+  "name": "MSI laptop",
+  "icon": "laptop_windows",
+  "description": "The charge limit of an MSI laptop, through msiecctl.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "charge_limit": {
+      "type": "integer",
+      "default": 80,
+      "minimum": 50,
+      "maximum": 95,
+      "step": 5,
+      "description": "Percent at which it stops charging, while the limit is on. To have the button, add \"charge_limit\" to rows in quick.toml."
+    }
+  }
+}

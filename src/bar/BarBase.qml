@@ -18,8 +18,8 @@ PanelWindow {
     readonly property bool vertical: position === "left" || position === "right"
     readonly property bool edgeFirst: position === "top" || position === "left"
 
-    readonly property int thickness: Config.px(look.height)
-    readonly property int distance: look.distance ?? 0
+    property int thickness: Config.px(look.height)
+    property int distance: look.distance ?? 0
     readonly property int padding: unit({ pills: 4, center: 5, island: 5, notch: 5, full: 3 }[style])
     readonly property int itemSize: thickness - 2 * padding
     readonly property int length: vertical ? height : width
@@ -81,7 +81,6 @@ PanelWindow {
         onTriggered: base.touched = mouse.hovered
     }
 
-    exclusiveZone: reserves ? room : 0
     color: "transparent"
     WlrLayershell.namespace: "hem-bar"
 

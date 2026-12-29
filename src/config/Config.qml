@@ -39,7 +39,7 @@ Singleton {
     ]
 
     // the items on the bar, in no order
-    readonly property var barItems: [].concat(...["left", "center", "right", "items"]
+    readonly property var barItems: [].concat(...["far_left", "left", "center", "right", "far_right", "items"]
         .map(place => [].concat(...Array.from(bar[bar.style][place] ?? []))))
     readonly property var hemItems: barFile.schema.definitions.item.anyOf[0].enum
 

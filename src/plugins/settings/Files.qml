@@ -114,7 +114,7 @@ Singleton {
             ?? { name, title: name.replace(/^custom\./, ""), icon: "help", section: null };
     }
 
-    readonly property var barPlaces: ["left", "items", "center", "right"]
+    readonly property var barPlaces: ["far_left", "left", "items", "center", "right", "far_right"]
 
     // takes it out of the bar: of the style in use, or of every one
     function offBar(name, everyStyle = false) {

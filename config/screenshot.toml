@@ -22,5 +22,11 @@
 # Seconds it shows afterwards, with buttons to open or delete it; 0 is never.
 #preview = 6
 
+# How `hem screenshot color` writes a color: #89b4fa, rgb(137, 180, 250) or hsl(217, 92%, 76%).
+#color = "hex"    # or: rgb, hsl
+
+# The languages `hem screenshot text` looks for, as tesseract names them, such as ["eng", "ell"]. Without any, all that are installed.
+#text_languages = []
+
 # How dark the part is that you didn't choose: 0 is not at all, 1 is black.
 #dim = 0.5

@@ -73,7 +73,7 @@ BarBase {
 
     // ---- hiding
 
-    busy: opening !== null || shown !== "rest"
+    busy: opening !== null || shown !== "rest" || ends.item?.used === true
     // it leaves as the popup, and has its items again when it is gone
     property bool leaving: false
     onShownChanged: leaving = shown === "rest" && settled && hides && !touched && opening === null && away.value < room
@@ -105,6 +105,7 @@ BarBase {
     }
     implicitWidth: vertical ? distance + Config.px(680) : along
     implicitHeight: vertical ? along : Math.min(distance + Config.px(800), screen.height)
+    exclusiveZone: reserves ? room : 0
     wide: false
     // above what closes the panels, and a key can open one over a fullscreen window
     WlrLayershell.layer: opening ? WlrLayer.Overlay : WlrLayer.Top
@@ -163,6 +164,14 @@ BarBase {
         id: lastCorner
         along: island.along + islandLength.value
         after: true
+    }
+
+    // ---- at the ends of the screen
+
+    LazyLoader {
+        id: ends
+        active: window.look.far_left?.length > 0 || window.look.far_right?.length > 0
+        BarEnds { island: window }
     }
 
     // ---- the panels

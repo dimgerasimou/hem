@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The programs, the user's own commands and what plugins add.
+// The programs, the windows that are open, the user's own commands and what
+// plugins add.
 pragma Singleton
 
 import QtQuick
@@ -50,13 +51,18 @@ Singleton {
         icon: options.icon,
         run: () => Compositor.run(options.command)
     }))
+    function prepare() {
+        Windows.prepare();
+    }
+
     function find(typed) {
         if (typed.trim() === "") {
             const by = (a, b) => Launch.weight(b.key) - Launch.weight(a.key)
                 || a.title.toLowerCase().localeCompare(b.title.toLowerCase());
             return _programs.concat(_commands).sort(by);
         }
-        const found = Search.best(_programs.concat(_commands, _actions, Plugins.entries), typed, Launch.bonuses(), 100);
+        const found = Search.best(_programs.concat(_commands, _actions, Plugins.entries,
+            Plugins.options.launcher.windows ? Windows.entries : []), typed, Launch.bonuses(), 100);
         const sum = Plugins.options.launcher.sections.includes("calculator") && Calculator.looksLikeOne(typed)
             ? Calculator.answer(typed) : null;
         return [...Plugins.find(typed), ...sum ? [sum] : [], ...found];

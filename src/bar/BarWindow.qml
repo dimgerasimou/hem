@@ -21,6 +21,7 @@ BarBase {
     }
     implicitWidth: distance + thickness + corners
     implicitHeight: distance + thickness + corners
+    exclusiveZone: reserves ? room : 0
     mask: Region { item: clickable }
     wide: reserves
     // above what closes the panels, if that covers it

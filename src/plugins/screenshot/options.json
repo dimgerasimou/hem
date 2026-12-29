@@ -38,6 +38,18 @@
       "minimum": 0,
       "description": "Seconds it shows afterwards, with buttons to open or delete it; 0 is never."
     },
+    "color": {
+      "type": "string",
+      "enum": ["hex", "rgb", "hsl"],
+      "default": "hex",
+      "description": "How `hem screenshot color` writes a color: #89b4fa, rgb(137, 180, 250) or hsl(217, 92%, 76%)."
+    },
+    "text_languages": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "The languages `hem screenshot text` looks for, as tesseract names them, such as [\"eng\", \"ell\"]. Without any, all that are installed."
+    },
     "dim": {
       "type": "number",
       "default": 0.5,

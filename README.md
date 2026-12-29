@@ -27,13 +27,14 @@ daemon, popups and menus, with one look and one way to set it up.
   profile, do not disturb, caffeine, and anything a script sends.
 - **Notifications**: they come out of the notch or the island, or show in a corner, with
   buttons, replies and login codes to copy; the bell opens the list.
-- **Launcher**: finds programs and what they can do, what you copied, emoji and symbols, and
-  works out sums; it opens from the notch or the island, or in the center. Scripts can use it
+- **Launcher**: finds programs and what they can do, open windows, what you copied, emoji and
+  symbols, and works out sums; it opens from the notch or the island, or in the center. Scripts can use it
   as a menu.
 - **Overview**: every tag as a small screen with its windows, and the scratchpads, to go to
   one or to move a window to another tag.
 - **Screenshots**: of a window, an area, a monitor or all of them, on a screen that stands still.
-  Point, frame, write or hide something on it before you copy or save it.
+  Point, frame, write or hide something on it before you copy or save it. It also copies a
+  color from the screen, or the text in an area.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
 - **Password prompt**: asks when a program needs more rights, through polkit. It shows the
   keyboard language and Caps Lock, and says why a password was refused.
@@ -60,6 +61,8 @@ The rest is up to you. Without one of these, only what belongs to it is missing:
 | night light | hyprsunset |
 | look panel | [loom](https://github.com/dimgerasimou/loom) |
 | copying, also screenshots | `wl-copy` (wl-clipboard) |
+| copying text from the screen | `tesseract`, and the data of your languages, such as tesseract-data-eng |
+| charge limit of an MSI laptop | [msiecctl](https://github.com/dimgerasimou/msiecctl) |
 | showing mistakes in the settings | `notify-send` (libnotify) |
 
 On Arch Linux it is in the AUR, and the package lists all of these:
@@ -107,7 +110,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
 | `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
-| `hem launcher`, or with `apps`, `clipboard`, `symbols` or `calculator` | opens or closes the launcher |
+| `hem launcher`, or with `apps`, `clipboard`, `symbols`, `calculator` or `windows` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem language next` | the next language of the keyboard |
 | `hem overview` | opens or closes the overview of all tags and windows |
@@ -125,6 +128,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem notifications clear`, `close` or `list` | removes them all, only takes them off the screen, or prints them |
 | `hem screenshot` | lets you choose a window or an area, and draw on it |
 | `hem screenshot window`, `monitor` or `all` | takes the window in use, a monitor, which you can name, or all of them right away |
+| `hem screenshot color` or `text` | copies the color you click, or the text in the area you choose |
 | `hem power` | opens or closes the power menu |
 | `hem power lock`, `suspend`, `reboot`... | does it right away, without the menu |
 | `hem popup icon=touchpad Trackpad off` | your own text; `value=40` adds a bar |
@@ -281,6 +285,17 @@ afterwards. Scrolling on the popup goes on changing what it shows, and a click p
 away. Over a fullscreen window, or next to an open panel, the popup is where
 `popup.toml` says; `popup = false` in their section keeps it there always.
 
+They also have places at the ends of the screen, for items that stay apart from them:
+
+```toml
+[notch]
+far_left = ["window"]
+far_right = ["tray", ["language", "battery"]]
+```
+
+They hide along with the island or the notch, and `margin` is how far they are from the
+corners of the screen.
+
 The tags are Hyprland's workspaces. If your Lua config has its own tags, let
 [`docs/desk.lua`](docs/desk.lua) tell hem about them; it also provides the layout.
 
@@ -336,7 +351,8 @@ the bar shows new ones; an urgent one, which stays until you close it, moves to 
 after a while.
 
 The list keeps them by program until you remove them or restart the computer. While a window
-is fullscreen, or with do not disturb, they go only there, except urgent ones.
+is fullscreen, with do not disturb, or while a program sees your screen, they go only there,
+except urgent ones. `quiet_while_sharing = false` shows them while you share it too.
 
 ```toml
 #:schema /usr/share/hem/schema/notifications.json
@@ -439,13 +455,19 @@ rings when it wakes up.
 
 Type to find something; the letters may be apart, so `ffx` finds Firefox. The arrows,
 or Ctrl with J and K, move, Enter chooses and Escape closes. Tab goes to the next section:
-programs, clipboard, symbols, calculator. What you often choose comes first.
+programs, clipboard, symbols, calculator, windows. What you often choose comes first.
 
-Among the programs you also find what they can do, such as a new private window, and the
-buttons of the power menu; the ones that end the session ask first. A sum such as `12*12` or
-`20 usd to eur` shows its result there too, and Enter copies it. In the clipboard, Shift with
-Delete removes an entry. The button below the clipboard and the calculator clears all of it,
-and so does Ctrl, Shift and Delete, pressed twice. Add entries of your own in `launcher.toml`:
+Among the programs you also find what they can do, such as a new private window, open windows
+by their title or program, on any tag or scratchpad, and the buttons of the power menu; the
+ones that end the session ask first. `windows = false` leaves the windows to their section. A sum such as `12*12` or
+`20 usd to eur` shows its result there too, and Enter copies it.
+
+In the clipboard, Shift with Delete removes an entry, and Alt with P pins it, or the button at
+its right: it stays at the top, also after a restart, until you do the same again. The button
+below the clipboard and the calculator clears all that isn't pinned, and so does Ctrl, Shift
+and Delete, pressed twice.
+
+Add entries of your own in `launcher.toml`:
 
 ```toml
 [commands]
@@ -489,6 +511,7 @@ Space for the whole monitor. Then drag its edges or move it, and draw on it:
 | Ctrl+Z | takes back what you drew last |
 | Enter | done: copies and saves it, or what `screenshot.toml` says |
 | Ctrl+C, Ctrl+S | only copies, or only saves it |
+| Ctrl+T | copies the text in it |
 | Escape or a right click | one step back |
 
 Hide covers what is there with big blocks. They still show how long it is, so keep a password
@@ -497,6 +520,11 @@ out of the area instead.
 A small preview shows afterwards; a click on it opens the picture. They are in
 `~/Pictures/Screenshots` unless you change that. With `draw = false`, letting go of the mouse
 takes the screenshot.
+
+`hem screenshot text` copies the text in an area at once. tesseract reads it, on this computer,
+in every language you have installed for it; fewer languages in `text_languages` make fewer
+mistakes. `hem screenshot color` shows the pixels around the mouse, and a click copies the
+color as `#89b4fa`, or as `color` says.
 
 ### Mistakes
 
@@ -514,15 +542,16 @@ commands, windows. These come with it:
 | Plugin | Adds | On the bar | In the quick settings |
 |---|---|---|---|
 | `hyprland` | what hem knows about Hyprland | | |
-| `launcher` | programs, clipboard, symbols, calculator: `hem launcher`, `hem menu` | | |
+| `launcher` | programs, clipboard, symbols, calculator, windows: `hem launcher`, `hem menu` | | |
 | `look` | wallpapers and themes of loom, `hem panel look` | `theme` | `theme`, `look` |
+| `msiecctl` | the charge limit of an MSI laptop, through msiecctl | | `charge_limit` |
 | `overview` | all tags with their windows, `hem overview` | | |
 | `password` | the password prompt, when a program needs more rights | | |
 | `power` | `hem power`, and its buttons in the launcher | | `power` |
 | `power-profiles-daemon` | the power profiles of that daemon, which has to run | | |
 | `powerprofile` | the power profiles of powerprofile | | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` | `privacy` |
-| `screenshot` | `hem screenshot` | | `screenshot` |
+| `screenshot` | `hem screenshot`, also for a color or text | | `screenshot` |
 | `settings` | the settings window, `hem settings` | | `settings` |
 | `shade` | the brightness of monitors and the keyboard, through shade | | |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` | `timer` |

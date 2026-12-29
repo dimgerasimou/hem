@@ -64,6 +64,11 @@
       "default": true,
       "description": "While the window you are using is fullscreen, such as a game or a film, only urgent ones show. The others go to the list."
     },
+    "quiet_while_sharing": {
+      "type": "boolean",
+      "default": true,
+      "description": "While a program sees your screen, as in a call, only urgent ones show, so nobody else reads the others. They go to the list. It knows what goes through the desktop portal."
+    },
     "timeout": {
       "type": "object",
       "additionalProperties": false,

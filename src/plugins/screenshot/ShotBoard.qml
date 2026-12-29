@@ -16,10 +16,13 @@ Item {
     required property var screen
     required property real ratio        // pixels of the window for each of ours
 
+    readonly property bool picks: shot.purpose === "color"
+    readonly property bool reads: shot.purpose === "text"
+
     readonly property var whole: ({ x: 0, y: 0, width: width, height: height })
     readonly property var windows: shot.windowsOn(screen)
     // under the mouse, until something is chosen
-    readonly property var under: !mouse.known ? whole
+    readonly property var under: !mouse.known || picks ? whole
         : windows.find(w => mouse.mouseX >= w.x && mouse.mouseX < w.x + w.width && mouse.mouseY >= w.y && mouse.mouseY < w.y + w.height) ?? whole
 
     property var area: null             // what is chosen, or dragged right now
@@ -49,6 +52,8 @@ Item {
 
     function choose(part) {
         area = between(part.x, part.y, part.x + part.width, part.y + part.height);
+        if (reads)
+            return takeText();
         if (!shot.options.draw)
             return take(shot.options.copy, shot.options.save || !shot.options.copy);
         chosen = true;
@@ -84,10 +89,20 @@ Item {
     }
 
     function take(copy, save) {
+        cutArea();
+        shot.take(cut, area, sharp, ratio, copy, save);
+    }
+    function takeText() {
+        cutArea();
+        shot.takeText(cut, area, sharp, ratio);
+    }
+    function look() {
+        shot.grab(cut, whole, sharp, ratio, picture => color.item?.read(picture));
+    }
+    function cutArea() {
         writer.done();
         cut.x = area.x;
         cut.y = area.y;
-        shot.take(cut, area, sharp, ratio, copy, save);
     }
 
     focus: true
@@ -99,7 +114,10 @@ Item {
             return;
         const key = LatinKeys.of(event);
         const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter;
-        if (!chosen) {
+        if (picks) {
+            if (enter || event.key === Qt.Key_Space)
+                color.item.copy();
+        } else if (!chosen) {
             if (enter || event.key === Qt.Key_Space)
                 choose(event.key === Qt.Key_Space ? whole : under);
         } else if (enter) {
@@ -111,6 +129,8 @@ Item {
                 take(false, true);
             else if (event.nativeScanCode === 52 || event.key === Qt.Key_Z)
                 undo();
+            else if (event.nativeScanCode === 28 || event.key === Qt.Key_T)
+                takeText();
         } else {
             const wanted = tools.all.find(t => t.key === key);
             if (wanted)
@@ -136,6 +156,10 @@ Item {
                 id: still
                 anchors.fill: parent
                 captureSource: root.screen
+                onHasContentChanged: {
+                    if (hasContent && root.picks)
+                        root.look();
+                }
             }
             Repeater {
                 model: root.marks.length
@@ -191,7 +215,7 @@ Item {
             y: Math.max(0, root.shown.y - line)
             width: Math.min(root.width, root.shown.x + root.shown.width + line) - x
             height: Math.min(root.height, root.shown.y + root.shown.height + line) - y
-            visible: root.area !== null || mouse.containsMouse && !root.shot.chosen
+            visible: !root.picks && (root.area !== null || mouse.containsMouse && !root.shot.chosen)
             color: "transparent"
             border.color: Config.theme.accent
             border.width: line
@@ -229,6 +253,8 @@ Item {
                 writer.done();
                 if (event.button === Qt.RightButton)
                     return root.back();
+                if (root.picks)
+                    return color.item.copy();
                 from = Qt.point(event.x, event.y);
                 dragging = false;
                 before = null;
@@ -243,7 +269,7 @@ Item {
             }
             onPositionChanged: event => {
                 known = true;
-                if (!(pressedButtons & Qt.LeftButton))
+                if (!(pressedButtons & Qt.LeftButton) || root.picks)
                     return;
                 if (root.mark) {
                     const points = ["pen", "marker"].includes(root.tool) ? root.mark.points : [start()];
@@ -264,7 +290,7 @@ Item {
                     root.area = root.between(from.x, from.y, event.x, event.y);
             }
             onReleased: event => {
-                if (event.button !== Qt.LeftButton)
+                if (event.button !== Qt.LeftButton || root.picks)
                     return;
                 if (root.mark) {
                     if (root.mark.points.length > 1)
@@ -295,7 +321,9 @@ Item {
             Label {
                 id: hint
                 anchors.centerIn: parent
-                text: "Click a window, or drag over an area. Space takes the whole monitor."
+                text: root.picks ? "Click to copy the color."
+                    : root.reads ? "Drag over the text to copy, or click a window."
+                    : "Click a window, or drag over an area. Space takes the whole monitor."
                 font.pixelSize: Config.px(14)
             }
         }
@@ -355,6 +383,17 @@ Item {
                 text: `${Math.round(root.shown.width * root.sharp)} × ${Math.round(root.shown.height * root.sharp)}`
                 font.pixelSize: Config.px(13)
                 font.features: ({ "tnum": 1 })
+            }
+        }
+
+        Loader {
+            id: color
+            active: root.picks
+            visible: root.mine && mouse.mouseX + mouse.mouseY > 0       // both 0 until the mouse moves
+            sourceComponent: ShotColor {
+                board: root
+                mouseX: mouse.mouseX
+                mouseY: mouse.mouseY
             }
         }
 

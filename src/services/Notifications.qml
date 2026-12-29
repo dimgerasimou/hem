@@ -228,7 +228,7 @@ Singleton {
 
     function _present(entry) {
         const rule = _rule(entry.app, entry.desktop);
-        const quiet = DoNotDisturb.on
+        const quiet = DoNotDisturb.on || Config.notifications.quiet_while_sharing && ScreenShare.on
             || Config.notifications.quiet_in_fullscreen && Compositor.isFullscreen(Monitors.active);
         const reading = Commands.openPanel === "notifications";
         const held = Silence.on || quiet && !entry.urgent;

@@ -1,7 +1,7 @@
 #:schema /usr/share/hem/plugins/overview/options.json
 
 # ~/.config/hem/overview.toml
-# All tags with their windows, opened with `hem overview`.
+# All tags and scratchpads with their windows, opened with `hem overview`.
 # Everything is optional; these are the defaults. Saving applies it.
 
 # Also the tags without windows, so each is always in the same place.

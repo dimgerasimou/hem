@@ -28,6 +28,9 @@
 # While the window you are using is fullscreen, such as a game or a film, only urgent ones show. The others go to the list.
 #quiet_in_fullscreen = true
 
+# While a program sees your screen, as in a call, only urgent ones show, so nobody else reads the others. They go to the list. It knows what goes through the desktop portal.
+#quiet_while_sharing = true
+
 [timeout]
 # Seconds that new ones stay, unless their program says it itself. 0 is until you close them. They wait while the mouse is on them.
 #low = 5
