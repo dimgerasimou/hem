@@ -24,6 +24,8 @@ Item {
             return [_section("switches", "", "", Files.switches, false)];
         if (byHand.item instanceof BarBoard)
             return _bar(file, options, parts);
+        if (byHand.item instanceof QuickBoard)
+            return _quick(options);
         const own = Array.from(byHand.item?.sections ?? []).map(s =>
             _section(`own.${s.title}`, s.title, s.about ?? "", s.options, false));
         if (own.length + parts.length > 0 && byHand.item)
@@ -43,7 +45,7 @@ Item {
         if (item.name.startsWith("custom."))
             shown.forEach(s => {
                 [...s.options, ...s.clicks].forEach(o => o.inEntry = true);
-                s.remove = () => byHand.item.remove(item.name);
+                s.remove = () => _remove(item.name);
             });
         return [
             ...shown.filter(s => s.options.length + s.clicks.length > 0),
@@ -52,6 +54,29 @@ Item {
             _section("board", "The bar itself", "",
                 options.filter(o => !Files.isSection(o) && o.path[0] !== "style" && o.path[0] !== "custom"), false)
         ];
+    }
+    // under the board: the chosen part, the rest, and where those of plugins show
+    function _quick(options) {
+        const part = Files.part(byHand.item.chosen);
+        const isOwn = part.name.startsWith("custom.");
+        const section = part.section;
+        const inside = !section ? [] : Files.inside(section.file, section.path, section.schema);
+        const chosen = _section(`quick.${part.name}`, part.title, part.description,
+            [...(isOwn || part.plugin ? [Files.where(part.name, "Shows on")] : []), ...inside], false);
+        if (isOwn) {
+            inside.forEach(o => o.inEntry = true);
+            chosen.remove = () => _remove(part.name);
+        }
+        return [
+            chosen,
+            _section("quick", "The panel itself", "", options.filter(o => o.path[0] === "width"), false),
+            _section("where", "Where plugins show", "A plugin offers its part once, and you choose the bar, the quick settings or both.",
+                Files.movable.map(name => Files.where(name, Files.parts.find(p => p.name === name)?.title ?? Files.item(name).title)), false)
+        ].filter(s => s.options.length > 0 || s.about !== "");
+    }
+    function _remove(name) {
+        byHand.item.chosen = root.page === "bar" ? "clock" : "wifi";
+        Files.removeOwn(name);
     }
     function _section(key, title, about, options, closed) {
         return { key, title, about, closed,
@@ -129,7 +154,7 @@ Item {
                 }
             }
 
-            // what is at the top of the page of the bar, or of a plugin with a NameSettings.qml
+            // what is at the top of the pages of the bar and the quick settings, or of a plugin with a NameSettings.qml
             Loader {
                 id: byHand
                 active: root.typed === "" && sourceComponent !== null
@@ -137,11 +162,15 @@ Item {
                 width: parent.width
                 enabled: !(root.now?.file.broken ?? false)
                 opacity: enabled ? 1 : 0.5
-                sourceComponent: root.page === "bar" ? board : root.now?.plugin ? Files.ownPage(root.page) : null
+                sourceComponent: root.page === "bar" ? board : root.page === "quick" ? quick : root.now?.plugin ? Files.ownPage(root.page) : null
             }
             Component {
                 id: board
                 BarBoard { file: Files.page("bar").file }
+            }
+            Component {
+                id: quick
+                QuickBoard { file: Files.page("quick").file }
             }
             Connections {
                 target: byHand.item

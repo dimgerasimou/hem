@@ -138,3 +138,53 @@ function nudged(places, name, by) {
         return { key: p.key, entries };
     }));
 }
+
+// To the next place up or down.
+function toOther(places, name, by) {
+    const at = places.findIndex(p => [].concat(...p.entries).includes(name)) + by;
+    return places[at] ? moved(places.filter(p => p.key !== ""), name, { zone: places[at].key, i: -1 }) : places;
+}
+
+// ---- the same for rows, where nothing is joined and a new one can come between two
+
+// { zone, i, how }, or { before } with the row that a new one would come before
+function rowTarget(made, x, y, own, size) {
+    const rows = made.zones.filter(z => z.key !== "");
+    const alone = z => z && made.chips.filter(c => c.zone === z.key).map(c => c.name).join() === own;
+    const reach = size.room / 2 + size.edge;
+    for (let i = 0; i <= rows.length; i++) {
+        const edge = i < rows.length ? rows[i].y - size.room / 2 : rows[i - 1].y + rows[i - 1].height + size.room / 2;
+        if (Math.abs(y - edge) <= reach || i === 0 && y < edge)
+            return alone(rows[i]) || alone(rows[i - 1]) ? null : { before: i };
+    }
+    const to = target(made, x, y, own, size);
+    return to?.how !== "join" ? to : Object.assign(to, { how: halfway(made, to, x) ? "after" : "before" });
+}
+function halfway(made, to, x) {
+    const chip = made.chips.find(c => c.zone === to.zone && c.i === to.i);
+    return x > chip.x + chip.width / 2;
+}
+
+function rowMoved(rows, name, to) {
+    if (to.before === undefined)
+        return numbered(moved(rows, name, to));
+    const out = moved(rows, name, { zone: "" });
+    out.splice(to.before, 0, { key: "new", entries: [name] });
+    return numbered(out);
+}
+// without the empty ones; the last one stays, to have a place to drop into
+function numbered(rows) {
+    const full = rows.filter(r => r.entries.length > 0);
+    return (full.length > 0 ? full : rows.slice(0, 1)).map((r, i) => ({ key: `row ${i + 1}`, entries: r.entries }));
+}
+
+// Out of its row into one of its own, and from there into the next one.
+function toOtherRow(places, name, by) {
+    const rows = places.filter(p => p.key !== "");
+    const at = rows.findIndex(r => r.entries.includes(name));
+    if (at < 0)
+        return by < 0 ? rowMoved(rows, name, { before: rows.length }) : places;
+    if (rows[at].entries.length > 1)
+        return rowMoved(rows, name, { before: by < 0 ? at : at + 1 });
+    return rows[at + by] ? rowMoved(rows, name, { zone: rows[at + by].key, i: -1 }) : places;
+}

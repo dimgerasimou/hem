@@ -9,9 +9,10 @@ for schema in src/schema/*.json src/plugins/*/options.json; do
 	jq -r --arg name "$name" --arg schema "${schema#src/}" '
 		def comment: "# " + (.description | gsub("\n"; "\n# "));
 		def toml: if type == "object" then "{ " + (to_entries | map("\(.key) = \(.value | toml)") | join(", ")) + " }" else tojson end;
+		def line: tojson | gsub(",(?=[\"0-9\\[])"; ", ");
 		def option($k): if .default == "" and (.description | not) then empty else
 			(if .description then "", comment else empty end),
-			"#\($k) = \(.default | tojson | gsub(",(?=[\"0-9\\[])"; ", "))"
+			(if .items.type == "array" then "#\($k) = [", (.default[] | "#    \(line),"), "#]" else "#\($k) = \(.default | line)" end)
 			+ (if .enum then "    # or: " + (.default as $d | .enum - [$d] | join(", ")) else "" end)
 			end;
 		def table($k):

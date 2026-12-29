@@ -50,6 +50,7 @@ Column {
     }
 
     Rectangle {
+        visible: root.section.options.length + root.section.clicks.length > 0
         width: parent.width
         height: inside.height
         radius: Config.px(16)

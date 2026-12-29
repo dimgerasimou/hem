@@ -14,6 +14,7 @@ Item {
     property int value                  // in percent
     property int max: 100
     property bool muted: false
+    property string says: String(shown)  // at its end
     property int step: Config.controls.volume.step      // of the mouse wheel
     signal moved(percent: int)
     signal iconClicked()
@@ -75,7 +76,7 @@ Item {
                 rightMargin: Config.px(14)
                 verticalCenter: parent.verticalCenter
             }
-            text: slider.shown
+            text: slider.says
             color: face.color
             font.pixelSize: Config.px(14)
             font.features: ({ "tnum": 1 })

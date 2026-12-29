@@ -5,6 +5,15 @@ import qs.plugins
 
 Plugin {
     items: ["updates"]
+    quick: ({
+        updates: {
+            icon: Updates.needsRestart ? "restart_alt" : "deployed_code",
+            title: "Updates",
+            description: "Opens the list.",
+            text: Updates.needsRestart ? "Restart to finish" : Updates.packages.length > 0 ? `${Updates.packages.length} waiting` : "Up to date",
+            panel: "updates"
+        }
+    })
     panels: ({ updates: ["updates"] })
     commands: ({
         updates: words => {

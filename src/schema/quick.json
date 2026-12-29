@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "quick.toml",
+  "name": "Quick settings",
+  "icon": "widgets",
+  "description": "The quick settings, which open from the bar.",
+  "type": "object",
+  "additionalProperties": false,
+  "definitions": {
+    "part": {
+      "type": "string",
+      "anyOf": [
+        { "type": "string", "enum": ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone", "language", "volume", "brightness", "profiles", "media", "battery"] },
+        { "type": "string", "pattern": "^[a-z_]+$", "description": "A part of a plugin, such as power." },
+        { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
+      ]
+    },
+    "about": {
+      "wifi": { "title": "Wi-Fi", "icon": "wifi", "description": "The arrow opens the networks." },
+      "bluetooth": { "title": "Bluetooth", "icon": "bluetooth", "description": "The arrow opens the devices." },
+      "dnd": { "title": "Do not disturb", "icon": "bell-sleep", "description": "Notifications go to the list only." },
+      "caffeine": { "title": "Caffeine", "icon": "coffee", "description": "No dimming, locking or sleeping." },
+      "night_light": { "title": "Night light", "icon": "nightlight", "options": "controls.night_light", "description": "The arrow opens how warm it is. Needs Hyprland with hyprsunset." },
+      "microphone": { "title": "Microphone", "icon": "microphone", "options": "controls.microphone", "description": "Mutes the one in use." },
+      "language": { "title": "Language", "icon": "language", "description": "A click goes to the next one." },
+      "volume": { "title": "Volume", "icon": "volume-high", "options": "controls.volume", "kind": "slider", "description": "The icon mutes it, and the arrow opens the sound panel." },
+      "brightness": { "title": "Brightness", "icon": "brightness", "options": "controls.brightness", "kind": "slider", "description": "Of the monitor you are at. The arrow unfolds the others and the keyboard." },
+      "profiles": { "title": "Power profiles", "icon": "speedometer", "options": "controls.power_profile", "kind": "profiles", "description": "From the plugin that controls.toml names." },
+      "media": { "title": "Media", "icon": "music_note", "kind": "media", "description": "What plays, while there is something." },
+      "battery": { "title": "Battery", "icon": "battery", "kind": "battery", "description": "How full it is, and for how long." }
+    }
+  },
+  "properties": {
+    "style": {
+      "type": "string",
+      "enum": ["tiles", "round", "cards"],
+      "default": "tiles",
+      "description": "tiles are filled, round has only round icons, and cards puts every row on a card."
+    },
+    "width": {
+      "type": "integer",
+      "default": 400,
+      "minimum": 320,
+      "maximum": 520,
+      "step": 10,
+      "description": "In pixels."
+    },
+    "rows": {
+      "type": "array",
+      "items": { "type": "array", "items": { "$ref": "#/definitions/part" } },
+      "default": [["wifi", "bluetooth"], ["dnd", "caffeine", "night_light", "microphone"], ["volume"], ["brightness"], ["profiles"], ["media"], ["battery"]],
+      "description": "What is in it, row by row. One or two in a row are wide, three or more are small, and next to a slider only the icon shows. There is also language, what plugins add, and your own items from bar.toml, such as \"custom.vpn\". What this computer doesn't have is left out."
+    }
+  }
+}

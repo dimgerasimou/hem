@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// An item of the bar, to drag to another place.
+// An item of the bar or a part of the quick settings, to drag to another place.
 
 import QtQuick
 import qs.common
@@ -8,7 +8,7 @@ import qs.config
 Item {
     id: root
 
-    required property var item          // as in Files.items
+    required property var item          // as in Files.items or Files.parts
     property bool chosen: false
     property bool used: true
     property bool lifted: false

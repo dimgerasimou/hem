@@ -40,10 +40,11 @@ PanelWindow {
     property var items: ({})        // what is on it, by name
     property var opening: null      // what is open, a BarOpening
 
-    // the item a panel belongs to: the one under the mouse, if there are several
+    // The item a panel belongs to: the one under the mouse, if there are several.
+    // Without one it opens where the last panel is.
     function itemFor(panel) {
         const there = Commands.panels[panel].map(name => items[name]).filter(i => i?.present);
-        return there.find(i => i.hovered) ?? there[0] ?? null;
+        return there.find(i => i.hovered) ?? there[0] ?? opening?.button ?? null;
     }
 
     // a size that fits a pill 42 pixels high, for this one

@@ -37,11 +37,7 @@ Item {
     height: bar.vertical ? extent.value : bar.itemSize
 
     function act(what) {
-        const command = (options[what] ?? "").replace(/\{monitor\}/g, bar.screen.name);
-        if (command.startsWith("hem "))
-            Commands.run(command.slice(4));
-        else if (command !== "")
-            Compositor.run(command);
+        Commands.act(options[what] ?? "", bar.screen.name);
     }
 
     // true if a text with this setting shows now; there is no room when standing

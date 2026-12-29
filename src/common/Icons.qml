@@ -58,6 +58,10 @@ Singleton {
             : percent < 67 ? "volume-medium" : "volume-high";
     }
 
+    function battery(percent, charges) {
+        return charges ? "battery_android_bolt" : percent > 95 ? "battery_android_full" : `battery_android_${Math.round(percent * 6 / 100)}`;
+    }
+
     function wifi(strength) {
         return strength < 0.34 ? "wifi_1_bar" : strength < 0.67 ? "wifi_2_bar" : "wifi";
     }

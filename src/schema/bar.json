@@ -587,7 +587,7 @@
     "custom": {
       "type": "object",
       "default": {},
-      "description": "Items of your own. [custom.vpn] is \"custom.vpn\" in the lists above; use any name.",
+      "description": "Items of your own. [custom.vpn] is \"custom.vpn\" in the lists above and in quick.toml; use any name.",
       "examples": ["vpn"],
       "additionalProperties": {
         "type": "object",
@@ -601,7 +601,7 @@
           "command": {
             "type": "string",
             "default": "",
-            "description": "Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { \"text\": \"on\", \"icon\": \"vpn_key\", \"color\": \"good\" }; a color is good, warning, error, accent or such as \"#ff8800\". Without a command it is only a button."
+            "description": "Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { \"text\": \"on\", \"icon\": \"vpn_key\", \"color\": \"good\" }; a color is good, warning, error, accent or such as \"#ff8800\", and \"on\": true lights it up in the quick settings. Without a command it is only a button."
           },
           "every": {
             "type": "number",

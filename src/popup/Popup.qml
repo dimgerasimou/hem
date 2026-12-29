@@ -25,7 +25,7 @@ Scope {
     // what an open panel shows itself
     readonly property var _seen: ({
         sound: ["volume", "microphone"],
-        quick: ["brightness", "microphone", "profile", "dnd", "caffeine"],
+        quick: Config.quickItems.map(name => name === "profiles" ? "profile" : name),
         notifications: ["dnd"]
     })[Commands.openPanel] ?? []
 

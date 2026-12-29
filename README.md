@@ -167,7 +167,8 @@ applies it.
 |---|---|
 | `hem.toml` | what everything shares: fonts, size, your names for monitors, languages, layouts and power profiles, and which plugins to leave out |
 | `bar.toml` | the bar: its style, place, items and what a click on them does |
-| `panels.toml` | what is in the panels |
+| `quick.toml` | the quick settings: their style and what is in them, row by row |
+| `panels.toml` | the calendar and the sound panel |
 | `sound.toml` | your names for sound devices and programs, their order and which are hidden; hem writes it |
 | `popup.toml` | the popup: what it shows for, its style, where and how long |
 | `notifications.toml` | where new ones show and how long, their sound, and what is different for a program |
@@ -199,6 +200,9 @@ and the order of the lines as they are.
 - The page of the bar has its styles as pictures, and its items to drag around: to another
   place, onto each other to join them, or to *Not used*. A click on one shows its options below.
   With the keyboard, the arrows move an item and Delete takes it off.
+- The page of the quick settings is the same with rows: drag a part next to another to share its
+  row, or between two rows for one of its own. Below, you choose for each plugin and each item of
+  your own whether it shows on the bar, in the quick settings or both.
 - Where the order of a list matters, such as the buttons of the power menu, drag what is in it,
   or move it with the arrow keys.
 - *Look* has what the look panel has, and below it the values loom gives to every program, such
@@ -339,10 +343,29 @@ microphone, and a click opens a panel where you can mute it for one program. It 
 goes through PipeWire and the desktop portal, as calls and browsers do; not a recorder that
 reads the screen directly, nor the camera.
 
-The quick settings show only what this computer has. The arrow on Wi-Fi and Bluetooth,
-or a right click, opens the networks or the devices: a click connects or disconnects,
-and a new network asks for its password. The brightness button unfolds a level for every
-monitor whose brightness can be read.
+The quick settings are rows of parts, which you put together in `quick.toml` or in the
+settings window:
+
+```toml
+style = "round"
+rows = [
+    ["wifi", "bluetooth"],
+    ["dnd", "caffeine", "night_light", "theme"],
+    ["microphone", "volume"],
+    ["battery", "settings", "power"],
+]
+```
+
+There are no sizes to set. One or two in a row are wide, three or more are small, and next to
+a slider only the icon shows. `style` is `"tiles"`, `"round"` or `"cards"`. The parts are `wifi`,
+`bluetooth`, `dnd`, `caffeine`, `night_light`, `microphone`, `language`, `volume`, `brightness`,
+`profiles`, `media` and `battery`, those of [plugins](#plugins), and your own items from
+`bar.toml`, such as `custom.vpn`. What this computer doesn't have is left out.
+
+The arrow on a part, or a right click, opens more: the networks, where a new one asks for its
+password, the Bluetooth devices, how warm the night light is, or the panel it belongs to. The
+arrow on the brightness unfolds a level for every monitor whose brightness can be read, and
+for the keyboard.
 
 The brightness and the power profiles come from plugins. hem uses the first one that works on
 this computer; name one in `controls.toml` to use that:
@@ -433,24 +456,24 @@ With the first line above, an editor that has a TOML language server such as
 
 ## Plugins
 
-A plugin is a folder that adds to hem: items on the bar, panels, commands, windows. These come
-with it:
+A plugin is a folder that adds to hem: items on the bar, parts of the quick settings, panels,
+commands, windows. These come with it:
 
-| Plugin | Adds | On the bar |
-|---|---|---|
-| `hyprland` | what hem knows about Hyprland | |
-| `launcher` | programs, clipboard, symbols, calculator: `hem launcher`, `hem menu` | |
-| `look` | wallpapers and themes of loom, `hem panel look` | `theme` |
-| `overview` | all tags with their windows, `hem overview` | |
-| `password` | the password prompt, when a program needs more rights | |
-| `power` | `hem power`, and its buttons in the launcher | |
-| `power-profiles-daemon` | the power profiles of that daemon, which has to run | |
-| `powerprofile` | the power profiles of powerprofile | |
-| `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` |
-| `settings` | the settings window, `hem settings` | |
-| `shade` | the brightness of monitors and the keyboard, through shade | |
-| `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` |
-| `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` |
+| Plugin | Adds | On the bar | In the quick settings |
+|---|---|---|---|
+| `hyprland` | what hem knows about Hyprland | | |
+| `launcher` | programs, clipboard, symbols, calculator: `hem launcher`, `hem menu` | | |
+| `look` | wallpapers and themes of loom, `hem panel look` | `theme` | `theme`, `look` |
+| `overview` | all tags with their windows, `hem overview` | | |
+| `password` | the password prompt, when a program needs more rights | | |
+| `power` | `hem power`, and its buttons in the launcher | | `power` |
+| `power-profiles-daemon` | the power profiles of that daemon, which has to run | | |
+| `powerprofile` | the power profiles of powerprofile | | |
+| `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` | `privacy` |
+| `settings` | the settings window, `hem settings` | | `settings` |
+| `shade` | the brightness of monitors and the keyboard, through shade | | |
+| `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` | `timer` |
+| `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` | `updates` |
 
 The bar has their items once you put them there, in `bar.toml`. They can also open from an
 item of hem's:
@@ -462,6 +485,8 @@ items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "
 [clock]
 right_click = "hem panel timers {monitor}"
 ```
+
+The parts for the quick settings go into `rows` in `quick.toml` the same way.
 
 Those with options have a settings file like the rest of hem, named after the plugin, such as
 `timers.toml`.
@@ -544,6 +569,22 @@ and `"name"` and `"icon"` next to the first `"type"` are for the page itself. `"
 lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item
 on the bar can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
 is shown at the top of that page, as in `src/plugins/look`.
+
+A part of the quick settings needs no file of its own. Next to `items` in `Plugin.qml`:
+
+```qml
+    quick: ({
+        coffee: {
+            icon: "local_cafe",
+            title: "Coffee",
+            text: `${Cups.count} cups`,
+            run: () => Cups.count++
+        }
+    })
+```
+
+With a `text`, or an `on` that is true or false, it is a tile, else a small button. `panel` names
+one that its arrow opens.
 
 A panel is `panels: ({ coffee: ["coffee"] })` with a `CoffeePanel.qml`; the list is where on
 the bar it opens. A window goes inside `Plugin { }`, as in `src/plugins/overview`. For the

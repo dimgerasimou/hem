@@ -26,6 +26,8 @@ Singleton {
 
     readonly property var running: loader.instances.filter(p => p.plugin)
     readonly property var items: [].concat(...running.map(p => Array.from(p.plugin.items)))
+    readonly property var quick: Object.assign({}, ...running.map(p => p.plugin.quick))
+    readonly property string quickNames: Object.keys(quick).join(" ")
     readonly property var panels: Object.assign({}, ...running.map(p => p.plugin.panels))
     readonly property var entries: [].concat(...running.map(p => Array.from(p.plugin.entries)))
     readonly property var worries: running.map(p => p.plugin.problem).filter(p => p)
@@ -57,6 +59,11 @@ Singleton {
     function panel(name) {
         const from = running.find(p => name in p.plugin.panels);
         return from ? Qt.createComponent(from.fileOf(name, "Panel")) : null;
+    }
+
+    // what a part of the quick settings is
+    function quickKind(part) {
+        return part.text === undefined && part.on === undefined ? "button" : "tile";
     }
 
     function find(typed) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Runs the commands of the user's own items on the bar, once for all monitors.
+// Runs the commands of the user's own items, once for all monitors.
 pragma Singleton
 
 import QtQuick
@@ -10,10 +10,10 @@ import qs.config
 Singleton {
     id: root
 
-    // by name: { text, icon, color }, from the last line
+    // by name: { text, icon, color, on }, from the last line
     property var said: ({})
 
-    // false if there is no such item on the bar
+    // false if there is no such item on the bar or in the quick settings
     function refresh(name) {
         const runner = runners.instances.find(r => r.modelData === name);
         runner?.start();

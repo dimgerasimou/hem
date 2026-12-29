@@ -59,7 +59,7 @@ Singleton {
         media: words => root._media(words[0]),
         tray: () => ({ answer: SystemTray.items.values.map(p => [p.id, p.title].join("\t")).join("\n") }),
         refresh: words => CustomItems.refresh((words[0] ?? "").replace("custom.", "")) ? ""
-            : `use one of your own items on the bar: ${Config.customItems.join(", ") || "there are none"}`,
+            : `use one of your own items: ${Config.customItems.join(", ") || "there are none"}`,
         notifications: words => root._notifications(words[0]),
         popup: words => root._popup(words),
         check: () => [...Config.problems, ...Plugins.worries, Compositor.problem].filter(p => p).join("\n")
@@ -73,6 +73,15 @@ Singleton {
             return { error: `unknown command "${name}"; there are ${Object.keys(commands).join(", ")}` };
         const result = commands[name](words) ?? "";
         return typeof result === "string" ? { error: result } : result;
+    }
+
+    // runs what is written for a click in a settings file
+    function act(command, monitor) {
+        const line = command.replace(/\{monitor\}/g, monitor);
+        if (line.startsWith("hem "))
+            run(line.slice(4));
+        else if (line !== "")
+            Compositor.run(line);
     }
 
     function _percent(word) {

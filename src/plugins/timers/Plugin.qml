@@ -11,6 +11,17 @@ Plugin {
     readonly property var timers: Timers
 
     items: ["timer"]
+    quick: ({
+        timer: {
+            icon: Timers.next?.ringing ? "notifications_active" : Timers.next?.paused ? "timer_pause" : "timer",
+            title: "Timers",
+            description: "The next one. A click pauses it, and the arrow opens them all.",
+            text: Timers.next ? `${Timers.clock(Timers.next.remaining)} ${Timers.next.name}`.trim() : "None",
+            on: Timers.next !== null && !Timers.next.paused,
+            run: Timers.next ? () => plugin.command([Timers.next.ringing ? "stop" : "pause"]) : undefined,
+            panel: "timers"
+        }
+    })
     panels: ({ timers: ["timer", "clock"] })
     commands: ({ timer: words => plugin.command(words) })
 

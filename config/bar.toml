@@ -301,14 +301,14 @@
 #right_click = "hem dnd toggle"
 
 [custom]
-# Items of your own. [custom.vpn] is "custom.vpn" in the lists above; use any name.
+# Items of your own. [custom.vpn] is "custom.vpn" in the lists above and in quick.toml; use any name.
 
 #[custom.vpn]
 
 # A name from fonts.google.com/icons, or a character from a Nerd Font.
 #icon = ""
 
-# Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { "text": "on", "icon": "vpn_key", "color": "good" }; a color is good, warning, error, accent or such as "#ff8800". Without a command it is only a button.
+# Its last line is the text, and without one the item goes away. A command that keeps running changes the text with every new line. A line can also be { "text": "on", "icon": "vpn_key", "color": "good" }; a color is good, warning, error, accent or such as "#ff8800", and "on": true lights it up in the quick settings. Without a command it is only a button.
 #command = ""
 
 # Seconds until it runs again; 0 is never. `hem refresh vpn` runs it right away.

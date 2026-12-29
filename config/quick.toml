@@ -1,0 +1,22 @@
+#:schema /usr/share/hem/schema/quick.json
+
+# ~/.config/hem/quick.toml
+# The quick settings, which open from the bar.
+# Everything is optional; these are the defaults. Saving applies it.
+
+# tiles are filled, round has only round icons, and cards puts every row on a card.
+#style = "tiles"    # or: round, cards
+
+# In pixels.
+#width = 400
+
+# What is in it, row by row. One or two in a row are wide, three or more are small, and next to a slider only the icon shows. There is also language, what plugins add, and your own items from bar.toml, such as "custom.vpn". What this computer doesn't have is left out.
+#rows = [
+#    ["wifi", "bluetooth"],
+#    ["dnd", "caffeine", "night_light", "microphone"],
+#    ["volume"],
+#    ["brightness"],
+#    ["profiles"],
+#    ["media"],
+#    ["battery"],
+#]

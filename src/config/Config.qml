@@ -5,6 +5,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import "edit.js" as Edit
 
 Singleton {
     id: root
@@ -16,6 +17,7 @@ Singleton {
     readonly property var theme: themeFile.values
     readonly property var bar: barFile.values
     readonly property var popup: popupFile.values
+    readonly property var quick: quickFile.values
     readonly property var panels: panelsFile.values
     readonly property var notifications: notificationsFile.values
     readonly property var sound: soundFile.values
@@ -24,6 +26,7 @@ Singleton {
     readonly property list<ConfigFile> files: [
         ConfigFile { id: hemFile; name: "hem" },
         ConfigFile { id: barFile; name: "bar" },
+        ConfigFile { id: quickFile; name: "quick" },
         ConfigFile { id: popupFile; name: "popup" },
         ConfigFile { id: notificationsFile; name: "notifications" },
         ConfigFile { id: panelsFile; name: "panels" },
@@ -36,7 +39,14 @@ Singleton {
     readonly property var barItems: [].concat(...["left", "center", "right", "items"]
         .map(place => [].concat(...Array.from(bar[bar.style][place] ?? []))))
     readonly property var hemItems: barFile.schema.definitions.item.anyOf[0].enum
-    readonly property var customItems: barItems.filter(name => name.startsWith("custom.")).map(name => name.slice(7))
+
+    // the parts of the quick settings, and what hem has for them: { title, icon, kind, description }
+    readonly property var quickItems: [].concat(...Array.from(quick.rows, row => Array.from(row)))
+    readonly property var quickParts: quickFile.schema.definitions.about
+
+    // the user's own ones, on either
+    readonly property var customItems: [...barItems, ...quickItems].filter((name, i, all) =>
+        name.startsWith("custom.") && all.indexOf(name) === i).map(name => name.slice(7))
 
     property var plugins: null      // the Plugins, once they have started
 
@@ -46,13 +56,17 @@ Singleton {
     readonly property var problems: [].concat(...Array.from(files, f => describe(f)),
         customItems.filter(name => !bar.custom[name]).map(name =>
             `bar.toml: "custom.${name}" needs a section [custom.${name}]`),
-        unknownItems.map(name => `bar.toml: there is no item "${name}"; there are ${knownItems.join(", ")}`),
+        _unknown(barItems, knownItems).map(name => `bar.toml: there is no item "${name}"; there are ${knownItems.join(", ")}`),
+        _unknown(quickItems, knownParts).map(name => `quick.toml: there is no part "${name}"; there are ${knownParts.join(", ")}`),
         compositorProblem || [],
         plugins?.problems ?? [])
     onProblemsChanged: report.restart()
 
     readonly property var knownItems: [...hemItems, ...plugins?.items ?? []]
-    readonly property var unknownItems: barItems.filter(name => !name.startsWith("custom.") && !knownItems.includes(name))
+    readonly property var knownParts: [...Object.keys(quickParts), ...(plugins?.quickNames ?? "").split(" ").filter(name => name)]
+    function _unknown(names, known) {
+        return names.filter(name => !name.startsWith("custom.") && !known.includes(name));
+    }
 
     function describe(file) {
         return file.problems.map(p => `${file.name}.toml${p.line ? ", line " + p.line : ""}: ${p.message}`);
@@ -62,6 +76,16 @@ Singleton {
     // pixels, after "scale"
     function px(size) {
         return Math.round(size * hem.scale);
+    }
+
+    // Changes one option in its file; the rest of the file stays as it is.
+    function change(name, path, value) {
+        const file = files.find(f => f.name === name);
+        try {
+            file.save(Edit.edited(file.text, path, value));
+        } catch (e) {
+            console.warn(`${name}.toml: ${e.message}`);
+        }
     }
 
     // Returns false, and saves nothing, when the file has mistakes: they would

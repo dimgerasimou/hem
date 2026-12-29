@@ -8,6 +8,12 @@ Scope {
     // items for the bar: "theme" is ThemeItem.qml next to Plugin.qml, a BarItem
     property list<string> items: []
 
+    // Parts for the quick settings: { coffee: { icon: "coffee", title: "Coffee" } }.
+    // With `text` or `on` a part is a tile, else a small button. A click calls run().
+    // `panel` is one that it opens, and `description` is for the settings. While
+    // `there` is false it isn't shown.
+    property var quick: ({})
+
     // panels, with the items they open at: { look: ["theme"] } is LookPanel.qml,
     // a PanelContent, and `hem panel look` opens it
     property var panels: ({})

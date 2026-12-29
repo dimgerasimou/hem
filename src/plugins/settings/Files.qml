@@ -9,6 +9,7 @@ import qs.config
 import qs.plugins
 import "../../config/check.js" as Check
 import "../../config/edit.js" as Edit
+import "arrange.js" as Arrange
 
 Singleton {
     id: root
@@ -111,6 +112,104 @@ Singleton {
     function item(name) {
         return items.find(i => i.name === name)
             ?? { name, title: name.replace(/^custom\./, ""), icon: "help", section: null };
+    }
+
+    readonly property var barPlaces: ["left", "items", "center", "right"]
+
+    // takes it out of the bar: of the style in use, or of every one
+    function offBar(name, everyStyle = false) {
+        const { file } = page("bar");
+        const changes = [];
+        for (const style of everyStyle ? file.schema.properties.style.enum : [file.values.style]) {
+            for (const key of barPlaces) {
+                const entries = Array.from(file.values[style][key] ?? []);
+                if ([].concat(...entries).includes(name))
+                    changes.push({ option: _place(style, key), value: Arrange.moved([{ key, entries }], name, { zone: "" })[0].entries });
+            }
+        }
+        return changes;
+    }
+    function putOnBar(name) {
+        const { file } = page("bar");
+        const style = file.values.style;
+        const key = file.schema.properties[style].properties.right ? "right" : "items";
+        set(_place(style, key), [...Array.from(file.values[style][key]), name]);
+    }
+    function _place(style, key) {
+        const { file } = page("bar");
+        return { file, path: [style, key], schema: file.schema.properties[style].properties[key] };
+    }
+    function isOnBar(name) {
+        return offBar(name).length > 0;
+    }
+
+    // ---- the parts of the quick settings, each { name, title, icon, kind, description, section, plugin }
+
+    readonly property var _quick: page("quick").file
+    readonly property var _rows: Array.from(_quick.values.rows, row => Array.from(row))
+    readonly property var parts: [
+        ...Object.entries(_quick.schema.definitions.about).map(([name, about]) => {
+            const [from, key] = (about.options ?? "").split(".");
+            const file = page(from)?.file;
+            return Object.assign({ name, kind: "tile" }, about,
+                { section: file ? { file, path: [key], schema: file.schema.properties[key] } : null });
+        }),
+        ...[].concat(...JSON.parse(pluginItems).map(({ plugin, quick }) => (quick ?? []).map(part => Object.assign({ plugin }, part)))),
+        ...items.filter(i => i.name.startsWith("custom.")).map(i => Object.assign({
+            kind: i.section.file.values.custom[i.title].command ? "tile" : "button",
+            description: "Your own item, the same on the bar and here."
+        }, i))
+    ]
+    function part(name) {
+        return parts.find(p => p.name === name) ?? { name, title: name.replace(/^custom\./, ""), icon: "help", kind: "tile", description: "" };
+    }
+
+    function setRows(rows) {
+        set({ file: _quick, path: ["rows"], schema: _quick.schema.properties.rows }, rows);
+    }
+    // small buttons share a row, and so do up to four others
+    function putInQuick(name) {
+        const isButton = n => part(n).kind === "button";
+        const fits = isButton(name) ? row => row.some(isButton) : row => row.length < 4 && row.every(n => part(n).kind === "tile");
+        const at = _rows.map(fits).lastIndexOf(true);
+        setRows(at < 0 ? [..._rows, [name]] : _rows.map((row, i) => i === at ? [...row, name] : row));
+    }
+    function takeFromQuick(name) {
+        if (_rows.some(row => row.includes(name)))
+            setRows(_rows.map(row => row.filter(n => n !== name)).filter(row => row.length > 0));
+    }
+
+    // an option that says where something of a plugin or of the user's own shows
+    function where(name, title) {
+        const bar = "Bar", quick = "Quick settings";
+        const canBar = items.some(i => i.name === name), canQuick = parts.some(p => p.name === name);
+        const get = () => [...(canBar && isOnBar(name) ? [bar] : []), ...(canQuick && _rows.some(row => row.includes(name)) ? [quick] : [])];
+        return {
+            path: [title], title,
+            schema: { type: "array", items: { type: "string", enum: [...(canBar ? [bar] : []), ...(canQuick ? [quick] : [])] } },
+            get,
+            set: wanted => {
+                const now = get();
+                if (wanted.includes(bar) !== now.includes(bar))
+                    wanted.includes(bar) ? putOnBar(name) : setAll(offBar(name));
+                if (wanted.includes(quick) !== now.includes(quick))
+                    wanted.includes(quick) ? putInQuick(name) : takeFromQuick(name);
+            }
+        };
+    }
+    readonly property var movable: [...new Set([...items.filter(i => !Config.hemItems.includes(i.name)), ...parts.filter(p => p.plugin)].map(i => i.name))]
+
+    // ---- the user's own items
+
+    function addOwn(name) {
+        const { file } = page("bar");
+        if (!file.values.custom[name])
+            change({ file, path: ["custom", name, "command"] }, "");
+    }
+    // and out of everything that has it
+    function removeOwn(name) {
+        takeFromQuick(name);
+        setAll([{ option: { file: page("bar").file, path: ["custom", name.slice(7)] } }, ...offBar(name, true)]);
     }
 
     // ---- options, each { file, path, schema }. One that isn't in a file has get and

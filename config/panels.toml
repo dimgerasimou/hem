@@ -14,15 +14,3 @@
 
 # A volume for each program that plays something.
 #programs = true
-
-[quick]
-# The quick settings.
-
-# What you can turn on and off, in that order. What this computer doesn't have is left out; night_light needs Hyprland with hyprsunset.
-#toggles = ["wifi", "bluetooth", "dnd", "caffeine", "night_light", "microphone"]
-
-# The brightness of every monitor and of the keyboard, as far as it can be read.
-#brightness = true
-
-# The power profiles.
-#profiles = true
