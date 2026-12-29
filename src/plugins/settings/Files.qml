@@ -306,6 +306,7 @@ Singleton {
         }
         if (after === before)
             return;
+        _saved = file;
         file.save(after);
 
         // a slider on its way is one change
@@ -353,8 +354,18 @@ Singleton {
             _say(`${last.file.name}.toml has changed since then, so it stays as it is`, true);
             return;
         }
+        _saved = last.file;
         last.file.save(last.before);
         _say(`${last.file.name}.toml: undone`);
+    }
+
+    property ConfigFile _saved: null
+    Connections {
+        target: root._saved
+        function onRefused() {
+            root._done = root._done.filter(d => d.file !== root._saved);
+            root._say(`you aren't allowed to change ${root._saved.path}`, true);
+        }
     }
 
     function _say(text, isBad = false) {

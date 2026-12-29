@@ -84,7 +84,7 @@ function mistake(option, value) {
     if (option.enum && !option.enum.includes(value))
         return `can't be "${value}"; it can be ${option.enum.join(", ")}`;
     if (option.pattern && !new RegExp(option.pattern).test(value))
-        return `can't be "${value}"; it has to look like "${option.default}"`;
+        return `can't be "${value}"; it has to look like "${option.examples?.[0] ?? option.default}"`;
     if (option.minimum !== undefined && value < option.minimum)
         return `has to be at least ${option.minimum}`;
     if (option.maximum !== undefined && value > option.maximum)

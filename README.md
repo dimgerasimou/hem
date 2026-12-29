@@ -53,11 +53,13 @@ The rest is up to you. Without one of these, only what belongs to it is missing:
 | copying | `wl-copy` (wl-clipboard) |
 | showing mistakes in the settings | `notify-send` (libnotify) |
 
-On Arch Linux, make a package, which also lists all of these:
+On Arch Linux it is in the AUR, and the package lists all of these:
 
 ```sh
-cd arch && makepkg -fsi
+paru -S hem-git
 ```
+
+`cd arch && makepkg -fsi` packages this folder instead, with your own changes.
 
 Anywhere else, `sudo make install`. Then start it, now and at every login:
 
@@ -569,6 +571,11 @@ and `"name"` and `"icon"` next to the first `"type"` are for the page itself. `"
 lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item
 on the bar can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
 is shown at the top of that page, as in `src/plugins/look`.
+
+With `"file": "~/.config/coffee/coffee.toml"` next to the first `"type"`, the settings are in that
+file instead, so a program with a TOML file of its own can get a page too. The name of the file
+has to be that of the plugin. [qsgreet](https://github.com/dimgerasimou/qsgreet) adds its login
+screen and lock screen this way.
 
 A part of the quick settings needs no file of its own. Next to `items` in `Plugin.qml`:
 

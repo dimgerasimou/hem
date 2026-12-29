@@ -1,54 +1,10 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-# Packages the hem in the folder above, with what isn't committed yet.
+# Packages the folder above as it is, with what isn't committed yet. The rest is
+# in aur/PKGBUILD, which packages what is on GitHub.
 # It is in a folder of its own because makepkg has its own src/ next to it.
 
-pkgname=hem
-pkgver=r$(git -C "$startdir" rev-list --count HEAD).$(git -C "$startdir" rev-parse --short HEAD)
-pkgrel=1
-pkgdesc="Desktop shell for Hyprland: bar, panels, notifications, launcher, popup, power menu and password prompt"
-arch=(x86_64)
-url="https://github.com/dimgerasimou/hem"
-license=(GPL-3.0-or-later BSD-3-Clause Apache-2.0 MIT)
-depends=(
-	'hyprland>=0.55'
-	'quickshell>=0.3'
-	pipewire-audio
-	polkit
-	qt6-declarative
-	wireplumber
-)
-makedepends=(git)
-# Without a package: shade for the brightness, powerprofile for power profiles, and
-# loom for the look panel
-# (https://github.com/dimgerasimou)
-optdepends=(
-	'bluez: Bluetooth'
-	'bluez-utils: turn on Bluetooth that is blocked'
-	'cliphist: clipboard in the launcher'
-	'hyprsunset: night light'
-	'kitty: default terminal, for updates, nmtui and terminal programs'
-	'libnotify: show mistakes in the settings'
-	'libqalculate: calculator in the launcher'
-	'networkmanager: network and Wi-Fi'
-	'noto-fonts-emoji: emoji in the launcher'
-	'pacman-contrib: updates from the repositories'
-	'fakeroot: needed by checkupdates from pacman-contrib'
-	'paru: updates from the AUR, and installing them'
-	'power-profiles-daemon: power profiles'
-	'qt6-imageformats: WebP and TIFF pictures'
-	'ttf-nerd-fonts-symbols: Nerd Font icons'
-	'upower: battery and charger'
-	'wl-clipboard: copy from the launcher and notifications'
-	'xdg-utils: open links in notifications'
-)
+source "$startdir/../aur/PKGBUILD"
+unset -f pkgver
+unset source sha256sums
 
-build() {
-	cd "$startdir/.."
-	make
-}
-
-package() {
-	cd "$startdir/.."
-	make DESTDIR="$pkgdir" install
-	install -Dm644 -t "$pkgdir/usr/share/doc/hem" README.md docs/desk.lua
-}
+pkgver=r$(git -C "$startdir" rev-list --count HEAD).$(git -C "$startdir" rev-parse --short=7 HEAD)
+_pkgname=$startdir/..

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A number between two others.
+// A number between two others, to drag or to type.
 
 import QtQuick
 import qs.common
@@ -14,9 +14,10 @@ OptionControl {
     readonly property real shown: isNaN(dragged) ? value : dragged
     readonly property real part: Math.max(0, Math.min(1, (shown - least) / (most - least)))
 
-    implicitWidth: Math.min(room, Config.px(250))
+    implicitWidth: Math.min(room, Config.px(266))
     implicitHeight: Config.px(38)
     activeFocusOnTab: true
+    Keys.enabled: activeFocus       // not while typing
     Keys.onLeftPressed: go(value - step)
     Keys.onRightPressed: go(value + step)
     function go(to) {
@@ -25,7 +26,7 @@ OptionControl {
     }
 
     Item {
-        width: parent.width - number.width - Config.px(12)
+        width: parent.width - number.width - Config.px(8)
         height: parent.height
 
         LevelBar {
@@ -72,14 +73,14 @@ OptionControl {
             onTriggered: root.set(root.dragged)
         }
     }
-    Label {
+    SettingsField {
         id: number
         x: parent.width - width
-        anchors.verticalCenter: parent.verticalCenter
-        width: Config.px(40)
-        horizontalAlignment: Text.AlignRight
-        text: root.shown
-        font.pixelSize: Config.px(14)
-        font.features: ({ "tnum": 1 })
+        width: Config.px(60)
+        centred: true
+        text: String(root.shown)
+        onAccepted: text => root.set(text.trim() === "" ? NaN : Number(text.replace(",", ".")))
+        Keys.onUpPressed: root.go(root.value + root.step)
+        Keys.onDownPressed: root.go(root.value - root.step)
     }
 }

@@ -58,9 +58,17 @@ Rectangle {
         font.pixelSize: Config.px(13)
         onTextChanged: if (root.live) root.text = text
         onEditingFinished: if (!root.live && text !== root.text) root.accepted(text)
+        onAccepted: if (root.centred) selectAll()
         Keys.onEscapePressed: {
             text = root.live ? "" : root.text;
             focus = false;
         }
+    }
+    // the first click on a number selects all of it, to type another
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.centred && !input.activeFocus
+        cursorShape: Qt.IBeamCursor
+        onPressed: root.take()
     }
 }

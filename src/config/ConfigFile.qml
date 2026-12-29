@@ -13,12 +13,16 @@ QtObject {
 
     required property string name
     property string schemaPath: Quickshell.shellPath(`schema/${name}.json`)
+    // a plugin can have its file elsewhere, as the settings of another program
+    readonly property string path: !schema.file ? `${Config.folder}/${name}.toml`
+        : schema.file.replace(/^~\/\.config\//, `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/`)
     property var values: Check.defaults(schema)
     property var problems: []   // { line, message }
 
     property string text: ""
     property var data: ({})     // what the file says, without the defaults
     property bool broken: false // it isn't valid TOML
+    signal refused()            // it couldn't be written
 
     readonly property var schema: Check.resolved(JSON.parse(schemaFile.text()))
 
@@ -28,20 +32,28 @@ QtObject {
     }
 
     readonly property FileView file: FileView {
-        path: `${Config.folder}/${root.name}.toml`
+        path: root.path
+        // written in place, so it keeps its owner, and its folder can be anyone's
+        atomicWrites: !root.schema.file
         blockLoading: true
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoaded: root.parse(text())
         onLoadFailed: root.parse("")
+        onSaveFailed: {
+            root.parse(root._before);
+            root.refused();
+        }
     }
 
     function write(data) {
         save(Write.toml(name, data));
     }
 
+    property string _before: ""
     function save(text) {
+        _before = root.text;
         file.setText(text);
         parse(text);
     }
