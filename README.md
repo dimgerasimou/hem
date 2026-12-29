@@ -30,8 +30,8 @@ daemon, popups and menus, with one look and one way to set it up.
 - **Launcher**: finds programs and what they can do, what you copied, emoji and symbols, and
   works out sums; it opens from the notch or the island, or in the center. Scripts can use it
   as a menu.
-- **Overview**: every tag as a small screen with its windows, to go to one or to move a window
-  to another tag.
+- **Overview**: every tag as a small screen with its windows, and the scratchpads, to go to
+  one or to move a window to another tag.
 - **Screenshots**: of a window, an area, a monitor or all of them, on a screen that stands still.
   Point, frame, write or hide something on it before you copy or save it.
 - **Power menu**: lock, log out, suspend, hibernate, reboot and shut down.
@@ -467,13 +467,15 @@ beside the windows to that tag. Drag a window to another tag to move it there, a
 to one of another monitor, and close it with the middle button. Escape, or a click outside,
 closes the overview.
 
+Under the tags are the scratchpads that were last open on that monitor, while they have
+windows. They work the same.
+
 The arrows go from tag to tag, Tab from window to window, Enter goes there, Delete closes
 the window, and a digit goes right to that tag.
 
 Windows are where they are on the tag. If one covers another there, as in a layout that
 shows one at a time, they are side by side instead. The one you choose keeps moving, and the
-rest are pictures from when it opened; `live` in `overview.toml` changes that. Scratchpads
-are not in it.
+rest are pictures from when it opened; `live` in `overview.toml` changes that.
 
 ### Screenshots
 

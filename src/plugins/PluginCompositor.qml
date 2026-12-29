@@ -73,7 +73,12 @@ Scope {
     function windowsOn(monitor) {
         return [];
     }
-    // asks where they are, which windowsOn then tells
+    // The scratchpads that were last on a monitor, for those that have windows: tags
+    // whose number is below 0, with a `name`. The window functions take them too.
+    function scratchpadsOn(monitor) {
+        return [];
+    }
+    // asks where they are, which these two then tell
     function readWindows() {}
 
     // goes to the tag, and to that window unless it is ""

@@ -76,7 +76,8 @@ PluginCompositor {
     function windowsOn(monitor) {
         const desk = Hyprland.monitors.values.find(m => m.name === monitor);
         const slot = _slotOf(desk?.activeWorkspace);
-        return Hyprland.toplevels.values.filter(w => w.lastIpcObject.at && w.workspace?.id > 0 && _slotOf(w.workspace) === slot)
+        return Hyprland.toplevels.values.filter(w => w.lastIpcObject.at && (_scratchpadOf(w) < 0 ? w.monitor === desk
+            : w.workspace?.id > 0 && _slotOf(w.workspace) === slot))
             .map(w => {
                 const at = w.lastIpcObject;
                 const on = w.monitor ?? desk;
@@ -87,7 +88,7 @@ PluginCompositor {
                     address: w.address,
                     title: w.title,
                     app: w.wayland?.appId || at.class,
-                    tag: w.workspace.id - slot * 10,
+                    tag: _scratchpadOf(w) || w.workspace.id - slot * 10,
                     x: (at.at[0] - on.x) / width,
                     y: (at.at[1] - on.y) / height,
                     width: Math.max(1, at.size[0]) / width,
@@ -101,11 +102,46 @@ PluginCompositor {
             .sort((a, b) => a.x - b.x || a.y - b.y || (a.address < b.address ? -1 : 1));
     }
 
+    // by name, as Hyprland gives them no numbers
+    readonly property var _scratchpads: [...new Set(Hyprland.toplevels.values.map(w => w.workspace?.name ?? "")
+        .filter(name => name.startsWith("special:")))].sort()
+    function _scratchpadOf(window) {
+        const at = _scratchpads.indexOf(window.workspace?.name);
+        return at < 0 ? 0 : -1 - at;
+    }
+
+    function scratchpadsOn(monitor) {
+        const desk = Hyprland.monitors.values.find(m => m.name === monitor);
+        return _scratchpads.map((name, i) => {
+            const windows = Hyprland.toplevels.values.filter(w => w.workspace?.name === name && w.monitor === desk);
+            return {
+                number: -1 - i,
+                name: name.slice("special:".length),
+                selected: desk?.lastIpcObject.specialWorkspace?.name === name,
+                occupied: windows.length > 0,
+                urgent: windows.some(w => w.urgent),
+                elsewhere: false
+            };
+        }).filter(s => s.occupied);
+    }
+
     function readWindows() {
         Hyprland.refreshToplevels();
+        Hyprland.refreshMonitors();
     }
 
     function showWindow(monitor, tag, address) {
+        const toMonitor = `hl.dispatch(hl.dsp.focus({ monitor = "${monitor}" }))`;
+        if (tag < 0) {
+            // it opens where the keyboard is, when one of its windows gets it
+            const last = windowsOn(monitor).filter(w => w.tag === tag).sort((a, b) => a.recent - b.recent)[0];
+            _eval(`${toMonitor}; hl.dispatch(${_focus(address || last?.address)})`);
+            return;
+        }
+        // it would stay above an empty tag
+        if (!address && scratchpadsOn(monitor).some(s => s.selected))
+            _eval(`${toMonitor}; local open = hl.get_active_monitor().active_special_workspace; `
+                + `if open then hl.dispatch(hl.dsp.workspace.toggle_special(open.name:sub(9))) end`);
         if (!desks[monitor]?.tags.find(t => t.number === tag)?.selected)
             showTag(monitor, tag, address);
         else if (address)
@@ -116,7 +152,8 @@ PluginCompositor {
 
     function moveWindow(monitor, address, tag) {
         const slot = _slotOf(Hyprland.monitors.values.find(m => m.name === monitor)?.activeWorkspace);
-        Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${slot * 10 + tag}", window = "address:0x${address}", follow = false })`);
+        const workspace = tag < 0 ? _scratchpads[-1 - tag] : slot * 10 + tag;
+        Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${workspace}", window = "address:0x${address}", follow = false })`);
     }
 
     function closeWindow(address) {

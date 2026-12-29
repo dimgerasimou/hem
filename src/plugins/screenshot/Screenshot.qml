@@ -58,9 +58,9 @@ Scope {
 
     // The windows that show on a monitor, in pixels, the one in use first.
     function windowsOn(screen) {
-        const shown = (Compositor.desks[screen.name]?.tags ?? []).filter(t => t.selected).map(t => t.number);
+        const shown = (Compositor.desks[screen.name]?.tags ?? []).concat(Compositor.scratchpadsOn(screen.name)).filter(t => t.selected).map(t => t.number);
         return Compositor.windowsOn(screen.name).filter(w => shown.includes(w.tag))
-            .sort((a, b) => b.floating - a.floating || a.recent - b.recent)
+            .sort((a, b) => Math.sign(a.tag) - Math.sign(b.tag) || b.floating - a.floating || a.recent - b.recent)
             .map(w => {
                 const x = Math.max(0, Math.round(w.x * screen.width));
                 const y = Math.max(0, Math.round(w.y * screen.height));

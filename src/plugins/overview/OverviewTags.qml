@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The tags of a monitor as small screens, and what the keys and the mouse do.
+// The tags of a monitor as small screens, under them its scratchpads, and what the keys and the mouse do.
 
 import QtQuick
 import Quickshell
@@ -22,16 +22,20 @@ Item {
     onSizedChanged: Qt.callLater(() => ready = true)
 
     readonly property bool still: Plugins.options.overview.animation === "none"
-    readonly property var tags: (Compositor.desks[monitor]?.tags ?? []).filter(t =>
+    readonly property var ownTags: (Compositor.desks[monitor]?.tags ?? []).filter(t =>
         Plugins.options.overview.show_empty || t.selected || t.occupied || t.urgent || t.elsewhere)
+    readonly property var scratchpads: Compositor.scratchpadsOn(monitor)
+    readonly property var tags: ownTags.concat(scratchpads)
     readonly property var windows: Compositor.windowsOn(monitor)
 
-    property int tag: 0             // the chosen one, 0 is none
+    property int tag: 0             // the chosen one, 0 is none, below 0 a scratchpad
     property string window: ""      // the chosen one, if any
 
     readonly property int gap: Config.px(24)
-    readonly property int columns: Arrange.columns(tags.length)
-    readonly property int rows: Math.ceil(tags.length / columns)
+    readonly property int columns: Arrange.columns(ownTags.length)
+    // where each one is, as { row, column, inRow }
+    readonly property var cells: Arrange.cells(ownTags.length, scratchpads.length, columns)
+    readonly property int rows: (cells[cells.length - 1]?.row ?? 0) + 1
     // as big as fits, but a few tags don't fill the screen
     readonly property real cellScale: Math.max(0.01, Math.min(0.45,
         (width * 0.94 - (columns - 1) * gap) / columns / width,
@@ -40,12 +44,11 @@ Item {
     readonly property real cellHeight: height * cellScale
 
     function cellX(index) {
-        const row = Math.floor(index / columns);
-        const inRow = row === rows - 1 ? tags.length - row * columns : columns;
-        return (width - inRow * (cellWidth + gap) + gap) / 2 + index % columns * (cellWidth + gap);
+        const cell = cells[index] ?? { column: 0, inRow: 1 };
+        return (width - cell.inRow * (cellWidth + gap) + gap) / 2 + cell.column * (cellWidth + gap);
     }
     function cellY(index) {
-        return (height - rows * (cellHeight + gap) + gap) / 2 + Math.floor(index / columns) * (cellHeight + gap);
+        return (height - rows * (cellHeight + gap) + gap) / 2 + (cells[index]?.row ?? 0) * (cellHeight + gap);
     }
     function indexOf(number) {
         return tags.findIndex(t => t.number === number);
@@ -74,9 +77,9 @@ Item {
     Connections {
         target: root.overview
         function onDropped() {
-            if (root.dropTag > 0 && (root.monitor !== root.drag.from || root.dropTag !== root.drag.entry.tag))
+            if (root.dropTag !== 0 && (root.monitor !== root.drag.from || root.dropTag !== root.drag.entry.tag))
                 Compositor.moveWindow(root.monitor, root.drag.address, root.dropTag);
-            else if (root.dropTag > 0)
+            else if (root.dropTag !== 0)
                 root.overview.drag = null;
         }
     }
@@ -86,13 +89,18 @@ Item {
         window = address;
     }
 
-    function moveBy(columns, rows) {
+    function moveBy(by) {
         const at = indexOf(tag);
-        const to = at + columns + rows * root.columns;
+        choose(tags[at < 0 ? 0 : (at + by + tags.length) % tags.length]?.number ?? 0, "");
+    }
+    function moveRow(by) {
+        const at = indexOf(tag);
         if (at < 0)
-            choose(tags[0]?.number ?? 0, "");
-        else if (rows === 0 || to >= 0 && to < tags.length)
-            choose(tags[(to + tags.length) % tags.length].number, "");
+            return moveBy(0);
+        const row = tags.map((_, i) => i).filter(i => cells[i].row === cells[at].row + by);
+        const far = i => Math.abs(cellX(i) - cellX(at));
+        if (row.length > 0)
+            choose(tags[row.reduce((best, i) => far(i) < far(best) ? i : best)].number, "");
     }
 
     function nextWindow(by) {
@@ -118,13 +126,13 @@ Item {
             overview.open = false;
             return;
         case Qt.Key_Left:
-            return moveBy(-1, 0);
+            return moveBy(-1);
         case Qt.Key_Right:
-            return moveBy(1, 0);
+            return moveBy(1);
         case Qt.Key_Up:
-            return moveBy(0, -1);
+            return moveRow(-1);
         case Qt.Key_Down:
-            return moveBy(0, 1);
+            return moveRow(1);
         case Qt.Key_Tab:
             return nextWindow(1);
         case Qt.Key_Backtab:
@@ -136,7 +144,7 @@ Item {
         case Qt.Key_Return:
         case Qt.Key_Enter:
         case Qt.Key_Space:
-            if (tag > 0 && !event.isAutoRepeat)
+            if (tag !== 0 && !event.isAutoRepeat)
                 overview.go(monitor, tag, window);
             return;
         }
@@ -261,14 +269,15 @@ Item {
                 x: root.cellX(index) + Config.px(10)
                 y: root.cellY(index) + Config.px(10)
                 visible: entry?.occupied ?? false
-                width: Config.px(28)
-                height: width
-                radius: width / 2
+                width: Math.max(height, name.implicitWidth + Config.px(18))
+                height: Config.px(28)
+                radius: height / 2
                 color: entry?.urgent ? Config.theme.error : entry?.selected ? Config.theme.accent
                     : Qt.alpha(Config.theme.background, 0.85)
                 Label {
+                    id: name
                     anchors.centerIn: parent
-                    text: number.entry?.number ?? ""
+                    text: number.entry?.name ?? number.entry?.number ?? ""
                     color: number.entry?.urgent || number.entry?.selected ? Config.theme.background : Config.theme.text
                     font.pixelSize: Config.px(14)
                 }

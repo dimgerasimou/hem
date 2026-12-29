@@ -16,6 +16,17 @@ function columns(count) {
     return best;
 }
 
+// The tags row by row, then the scratchpads in rows of their own.
+function cells(tags, scratchpads, columns) {
+    const rows = Math.ceil(tags / columns);
+    const cell = (i, count, from) => {
+        const row = Math.floor(i / columns);
+        return { row: from + row, column: i % columns, inRow: Math.min(columns, count - row * columns) };
+    };
+    return Array.from({ length: tags }, (_, i) => cell(i, tags, 0))
+        .concat(Array.from({ length: scratchpads }, (_, i) => cell(i, scratchpads, rows)));
+}
+
 function _shared(a, b) {
     const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
     const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);

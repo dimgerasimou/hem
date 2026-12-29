@@ -30,6 +30,7 @@ Singleton {
     function run(command) { _now.run(command); }
     function focusApp(names) { _now.focusApp(names); }
     function windowsOn(monitor) { return _now.windowsOn(monitor); }
+    function scratchpadsOn(monitor) { return _now.scratchpadsOn(monitor); }
     function readWindows() { _now.readWindows(); }
     function showWindow(monitor, tag, address) { _now.showWindow(monitor, tag, address); }
     function moveWindow(monitor, address, tag) { _now.moveWindow(monitor, address, tag); }
