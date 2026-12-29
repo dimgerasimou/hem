@@ -33,8 +33,8 @@ daemon, popups and menus, with one look and one way to set it up.
 
 ## Install
 
-Needs Hyprland 0.55+ (Lua config), Quickshell 0.3+ and PipeWire. The icons come with hem.
-Other compositors work in part; see [Another compositor](#another-compositor).
+Needs Quickshell 0.3+ and PipeWire. The icons come with hem. It is made for Hyprland 0.55+ (Lua
+config); other compositors work in part, see [Another compositor](#another-compositor).
 The password prompt needs polkit; building it also needs a C compiler and `pkg-config`.
 
 The rest is up to you. Without one of these, only what belongs to it is missing:

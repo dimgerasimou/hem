@@ -8,7 +8,6 @@ arch=(x86_64)
 url="https://github.com/dimgerasimou/hem"
 license=(GPL-3.0-or-later BSD-3-Clause Apache-2.0 MIT)
 depends=(
-	'hyprland>=0.55'
 	'quickshell>=0.3'
 	pipewire-audio
 	polkit
@@ -22,6 +21,7 @@ optdepends=(
 	'bluez: Bluetooth'
 	'bluez-utils: turn on Bluetooth that is blocked'
 	'cliphist: clipboard in the launcher'
+	'hyprland>=0.55: tags, layouts, the overview and the rest hem asks of the compositor'
 	'hyprsunset: night light'
 	'kitty: default terminal, for updates, nmtui and terminal programs'
 	'libnotify: show mistakes in the settings'
