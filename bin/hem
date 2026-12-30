@@ -20,35 +20,21 @@ usage: hem start                            start the shell
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups and notifications
        hem bar on|off|toggle|status         show or hide the bar
-       hem panel quick|calendar|layout|timers|sound|media|updates|privacy|notifications|look|assistant
+       hem panel quick|calendar|layout|sound|media|notifications
                                             open or close a panel
-       hem launcher [apps|clipboard|symbols|calculator|windows]
-                                            open or close the launcher
-       hem menu [-p TEXT]                   choose one of the lines from a script
-       hem overview                         all tags with their windows
        hem media play|next|previous         pause, or go to another song
        hem tag next|previous|NUMBER [MONITOR]
                                             go to a tag
        hem layout next|full|NAME [MONITOR]  how the windows are arranged
-       hem timer 10m|1h30m|14:30 [NAME]     start a timer
-       hem timer list|stop|snooze           stop and snooze are for what rings
-       hem timer pause|cancel [NAME]        the next one, if you name none
-       hem assistant [QUESTION]             ask the model on this computer
        hem refresh NAME                     run your own item on the bar again
        hem tray                             list the programs in the tray
-       hem updates check|install|list       what can be updated
        hem notifications clear|close|list   close only takes them off the screen
-       hem screenshot                       choose a window or an area, and draw on it
-       hem screenshot window|monitor|all    take it right away
-       hem screenshot color|text            copy a color, or the text in an area
-       hem power [open|close]               open or close the power menu
-       hem power lock|logout|suspend|hibernate|reboot|shutdown
        hem popup [icon=NAME] [value=PERCENT] [TEXT]
                                             show your own text
-       hem settings [bar|popup|...]         change everything in a window
        hem check                            list mistakes in the settings
        hem options [FILE]                   list every option, such as "popup"
 END
+	cat "$share"/plugins/*/help.txt "$config"/plugins/*/help.txt 2>/dev/null || true
 }
 
 send() {
@@ -86,11 +72,20 @@ start)
 	exec quickshell -p "$share"
 	;;
 options)
-	if [ $# -gt 1 ]; then
-		cat "$share/examples/$2.toml"
-	else
-		cat "$share"/examples/*.toml
-	fi
+	# the plugins of other packages, and your own, have theirs in their folder
+	name=${2-}
+	set -- "$config"/plugins/${2-*}/example.toml "$share"/plugins/${2-*}/example.toml "$share"/examples/${2-*}.toml
+	found=
+	for file; do
+		[ -e "$file" ] || continue
+		found=1
+		cat "$file"
+		[ -z "$name" ] || break
+	done
+	[ -n "$found" ] || {
+		echo "there are no options of that name" >&2
+		exit 1
+	}
 	;;
 menu)
 	prompt=
@@ -131,7 +126,8 @@ complete)
 						print choice[i]
 			}
 			END { command() }'
-		[ "$*" != options ] || ls "$share/examples" | sed 's/\.toml$//'
+		[ "$*" != options ] || printf '%s\n' "$share"/examples/*.toml "$share"/plugins/*/example.toml "$config"/plugins/*/example.toml |
+			sed '/\*/d; s|/example\.toml$||; s|\.toml$||; s|.*/||'
 		names=$(quickshell ipc -p "$share" call hem complete "$*" 2>/dev/null) && printf '%s\n' "$names"
 	} | awk -F '\t' '$1 != "" && !seen[$1]++'
 	;;

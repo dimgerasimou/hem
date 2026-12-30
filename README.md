@@ -13,13 +13,12 @@ daemon, popups and menus, with one look and one way to set it up.
 
 - **Bar**: in five styles, at any edge: separate pills, one piece in the center, an island
   or a notch that changes its shape for the popup and the panels, or from end to end. It has
-  the clock, tags or workspaces, layout, window title, tray, updates, what plays, volume,
-  language, network, Bluetooth, battery and notifications, in any order, what plugins add, and
-  items of your own. It shows when a program listens to the microphone or sees the screen,
+  the clock, tags or workspaces, layout, window title, tray, what plays, volume, language,
+  network, Bluetooth, battery and notifications, in any order, what plugins add, and items of
+  your own. It shows when a program listens to the microphone or sees the screen,
   and it can hide until you need it.
 - **Panels**: open from the bar, or from a key: quick settings, a calendar, the sound with
-  every device and program, what plays, the updates, the notifications, and the look:
-  wallpapers and themes to choose by their pictures and colors.
+  every device and program, what plays, and the notifications.
 - **Timers**: `10m Tea` in the launcher, a command or their panel. The bar counts down, and
   they ring until you stop them, also with do not disturb or the sound off.
 - **Popup**: shows for a moment when something changes: volume, microphone, audio device,
@@ -40,6 +39,8 @@ daemon, popups and menus, with one look and one way to set it up.
   keyboard language and Caps Lock, and says why a password was refused.
 - **Settings window**: every option, in a window that writes the same small files you can edit.
 - **Plugins**: much of the above is one, so you can leave it out, replace it or add your own.
+  [hem-plugins](https://github.com/dimgerasimou/hem-plugins) has more, such as an assistant that
+  runs on your computer, and the updates of Arch Linux.
 
 ## Install
 
@@ -51,19 +52,15 @@ The rest is up to you. Without one of these, only what belongs to it is missing:
 
 | For | Program |
 |---|---|
-| brightness | [shade](https://github.com/dimgerasimou/shade), or [a plugin](#making-one) for another |
-| power profiles | power-profiles-daemon or [powerprofile](https://github.com/dimgerasimou/powerprofile), or a plugin |
+| brightness | a plugin, such as [`shade`](https://github.com/dimgerasimou/hem-plugins), or the short one for `brightnessctl` [below](#making-one) |
+| power profiles | power-profiles-daemon, or a plugin for another |
 | charger and battery | UPower |
 | network, Bluetooth | NetworkManager, BlueZ |
 | clipboard in the launcher | [cliphist](https://github.com/sentriz/cliphist) |
 | calculator in the launcher | `qalc` (libqalculate) |
-| updates | `checkupdates` (pacman-contrib) and `paru`, or the commands you set there |
 | night light | hyprsunset |
-| look panel | [loom](https://github.com/dimgerasimou/loom) |
 | copying, also screenshots | `wl-copy` (wl-clipboard) |
-| the assistant | `ollama`, or one of its variants for your graphics card, and `curl` |
 | copying text from the screen | `tesseract`, and the data of your languages, such as tesseract-data-eng |
-| charge limit of an MSI laptop | [msiecctl](https://github.com/dimgerasimou/msiecctl) |
 | showing mistakes in the settings | `notify-send` (libnotify) |
 
 On Arch Linux it is in the AUR, and the package lists all of these:
@@ -104,13 +101,13 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem volume up`, `down`, `mute` or `40` | volume of the output in use |
 | `hem microphone up`, `down`, `mute` or `40` | the same for the input |
 | `hem output next`, `previous`, `list` or a name | where sound comes out; `hem input` is the same for microphones |
-| `hem brightness up`, `down` or `40`, then a monitor | the active monitor if you name none; `kbd` for the keyboard with shade |
+| `hem brightness up`, `down` or `40`, then a monitor | the active monitor if you name none; `kbd` for the keyboard, if the plugin for it can |
 | `hem locks` | shows the lock key that changed |
 | `hem dnd on`, `off` or `toggle` | keeps notifications in the list; urgent ones still show |
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications`, `look` or `assistant`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `privacy` or `notifications`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols`, `calculator` or `windows` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem language next` | the next language of the keyboard |
@@ -123,10 +120,8 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem timer stop` or `snooze` | for what rings now |
 | `hem timer pause` or `cancel`, then a name | the next one if you name none; `pause` also goes on again |
 | `hem timer list` | prints them |
-| `hem assistant`, then a question | asks the model that runs on this computer; without a question it opens the panel |
 | `hem refresh vpn` | runs the command of your own item on the bar again |
 | `hem tray` | prints the names of the programs in the tray, to leave some out |
-| `hem updates check`, `install` or `list` | looks for updates, installs or prints them |
 | `hem notifications clear`, `close` or `list` | removes them all, only takes them off the screen, or prints them |
 | `hem screenshot` | lets you choose a window or an area, and draw on it |
 | `hem screenshot window`, `monitor` or `all` | takes the window in use, a monitor, which you can name, or all of them right away |
@@ -140,7 +135,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 
 `bar`, `dnd`, `caffeine` and `silence` also take `status`, which prints `on` or `off`.
 
-Tab completes them in zsh, bash and fish, with the names of your devices, monitors, timers and
+`hem help` lists them too, with those of the plugins you added. Tab completes them in zsh, bash and fish, with the names of your devices, monitors, timers and
 items while hem runs.
 
 The icons for `hem popup` are the names on [fonts.google.com/icons](https://fonts.google.com/icons),
@@ -236,9 +231,6 @@ and the order of the lines as they are.
   your own whether it shows on the bar, in the quick settings or both.
 - Where the order of a list matters, such as the buttons of the power menu, drag what is in it,
   or move it with the arrow keys.
-- *Look* has what the look panel has, and below it the values loom gives to every program, such
-  as the opacity in dark and in light mode, and which programs follow it. Each change is a
-  `loom` command, so loom's own files stay as you wrote them.
 - *On and off* has a switch for each plugin. It is `disabled_plugins` in `hem.toml`.
 - It writes only the line of the option you change, which you see at the bottom. The arrow next
   to a name takes that line out again, so the default counts.
@@ -268,7 +260,7 @@ position = "top"        # at "left" or "right" it stands
 [pills]
 left = ["clock", "layout", "tray"]
 center = ["tags"]
-right = ["updates", ["volume", "language", "network", "battery"], "notifications"]
+right = ["privacy", ["volume", "language", "network", "battery"], "notifications"]
 
 [tags]
 look = "dots"
@@ -372,8 +364,7 @@ urgent = "~/Music/alarm.ogg"
 
 ### The panels
 
-Click the clock, the volume, the updates, the bell or what plays on the bar; the
-battery, the network and Bluetooth open the quick settings. Escape, or a click anywhere
+Click the clock, the volume, the bell or what plays on the bar; the battery, the network and Bluetooth open the quick settings. Escape, or a click anywhere
 else, closes the panel. In the sound panel you can drag or scroll a level, click its
 icon to mute it, and click another device to use that one; the arrow keys and Enter work
 too. In the calendar, scrolling goes through the months and a click on the name of the
@@ -397,7 +388,7 @@ settings window:
 style = "round"
 rows = [
     ["wifi", "bluetooth"],
-    ["dnd", "caffeine", "night_light", "theme"],
+    ["dnd", "caffeine", "night_light", "screenshot"],
     ["microphone", "volume"],
     ["battery", "settings", "power"],
 ]
@@ -419,23 +410,8 @@ this computer; name one in `controls.toml` to use that:
 
 ```toml
 [power_profile]
-plugin = "powerprofile"
+plugin = "power-profiles-daemon"
 ```
-
-With `powerprofile`, all of its profiles are there to choose from, or those you name in
-`powerprofile.toml`:
-
-```toml
-profiles = ["battery", "balanced", "gaming"]
-```
-
-The look panel opens with `hem panel look`, or a right click on its sun or moon if the bar
-has it. It shows the wallpapers, the themes and the accents that loom lists, and a click
-uses one right away. It stays open, so you can try several. The switch at the top goes
-between dark and light, each with its own wallpaper and themes, and every variant of a theme
-keeps its own accent. What doesn't fit is at the side: scroll or drag to get there. The
-arrows, Tab and Enter work too. Type to search: only the wallpapers and themes with that in
-their names stay, and Enter takes the first one.
 
 ### Timers
 
@@ -452,47 +428,6 @@ rings on the speakers after 20 seconds.
 
 Timers survive a restart. They don't wake the computer: one that was over while it slept
 rings when it wakes up.
-
-### The assistant
-
-`hem panel assistant` opens a conversation with a model that runs on your computer, through
-[Ollama](https://ollama.com). `hem assistant how do I hide the cursor` asks right away, and so
-does `? how do I hide the cursor` in the launcher. Get a model first, one that can use tools:
-
-```sh
-ollama pull qwen3.5:4b
-```
-
-`hem settings assistant` lists those you have, to choose another. What you ask stays on the
-computer, and hem forgets it when you start a new conversation or hem stops.
-
-A small model makes things up, so it looks them up instead: in the options of hem and
-Hyprland with what they are set to, in the errors of the system log, among the installed
-packages, in which windows are open, and in how the battery, memory, disks and the network are
-doing. The conversation shows each of these. If an answer names an option that Hyprland
-doesn't have, or comes from its memory alone, a line below says so.
-
-It can also run a command, but only after you allow that one: you see all of it, with "Do it"
-and "Don't" below. Ctrl+Enter does it too, and asking something else is a no. Read it first,
-as it can do whatever you can.
-
-Select text with the mouse and Ctrl+C copies it, while you can go on typing. The button below an
-answer copies all of it as Markdown, and the one beside a piece of code copies that.
-
-With [Hex](https://github.com/anomalyco/hex) installed and running, a microphone beside the line
-lets you speak: click, say it, and click again. What you said shows in the line, so you can
-correct it before Enter. `[dictation]` in `assistant.toml` has the commands, for another program.
-
-The brain beside the line lets the model think first, for the rest of the conversation. That can
-help with harder questions, but takes several times as long. A click on "Thought for 12 s" shows
-what it thought. `thinking = true` turns it on from the start.
-
-If `web` has the address of a [SearXNG](https://docs.searxng.org) with `json` among its
-`formats`, a globe beside the line lets the model search the web. It is off in every new
-conversation, and you see what it searched for. With `w3m` installed it can also open one of
-the results and read the parts that are about your question. It can't open any other address,
-nor anything on this computer or the local network. Pages can lie or try to talk the model
-into something, so look at a command twice before you allow it when the globe is on.
 
 ### The launcher
 
@@ -514,7 +449,7 @@ Add entries of your own in `launcher.toml`:
 
 ```toml
 [commands]
-"Pick a wallpaper" = { command = "loom wallpaper", icon = "wallpaper" }
+"Notes" = { command = "kitty nvim notes.md", icon = "edit_note" }
 ```
 
 `hem menu` is the same launcher for a script. What follows a tab in a line shows at its right:
@@ -585,28 +520,26 @@ commands, windows. These come with it:
 | Plugin | Adds | On the bar | In the quick settings |
 |---|---|---|---|
 | `hyprland` | what hem knows about Hyprland | | |
-| `assistant` | questions for a local model, `hem assistant`, `hem panel assistant` | `assistant` | `assistant` |
 | `launcher` | programs, clipboard, symbols, calculator, windows: `hem launcher`, `hem menu` | | |
-| `look` | wallpapers and themes of loom, `hem panel look` | `theme` | `theme`, `look` |
-| `msiecctl` | the charge limit of an MSI laptop, through msiecctl | | `charge_limit` |
 | `overview` | all tags with their windows, `hem overview` | | |
 | `password` | the password prompt, when a program needs more rights | | |
 | `power` | `hem power`, and its buttons in the launcher | | `power` |
 | `power-profiles-daemon` | the power profiles of that daemon, which has to run | | |
-| `powerprofile` | the power profiles of powerprofile | | |
 | `privacy` | who uses the microphone and the screen, `hem panel privacy` | `privacy` | `privacy` |
 | `screenshot` | `hem screenshot`, also for a color or text | | `screenshot` |
 | `settings` | the settings window, `hem settings` | | `settings` |
-| `shade` | the brightness of monitors and the keyboard, through shade | | |
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` | `timer` |
-| `updates` | what can be updated, `hem updates`, `hem panel updates` | `updates` | `updates` |
+
+[hem-plugins](https://github.com/dimgerasimou/hem-plugins) has more, each a package of its own: an
+assistant that runs on your computer, the updates of Arch Linux, the wallpapers and themes of
+loom, and the brightness, the power profiles and the charge limit through other programs.
 
 The bar has their items once you put them there, in `bar.toml`. They can also open from an
 item of hem's:
 
 ```toml
 [notch]
-items = ["tags", ["clock", "timer"], "media", ["privacy", "updates", "volume", "battery", "theme", "notifications"]]
+items = ["tags", ["clock", "timer"], "media", ["privacy", "volume", "battery", "notifications"]]
 
 [clock]
 right_click = "hem panel timers {monitor}"
@@ -623,7 +556,7 @@ hem. If it has a mistake, hem leaves it out, says why and goes on.
 To leave a plugin out, also one that comes with hem, name it in `hem.toml`:
 
 ```toml
-disabled_plugins = ["look"]
+disabled_plugins = ["overview"]
 ```
 
 What it is busy with, such as a timer, goes on until hem restarts.
@@ -696,7 +629,8 @@ lets one drag what is in a list, and `"step": 100` is how far a slider goes at a
 `"choices": "ls ~/beans"` one picks a text from the lines that a command prints, which knows the
 other options as variables, such as `$start`. An item
 on the bar can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
-is shown at the top of that page, as in `src/plugins/look`.
+is shown at the top of that page, as in
+[`look`](https://github.com/dimgerasimou/hem-plugins/tree/main/look).
 
 With `"file": "~/.config/coffee/coffee.toml"` next to the first `"type"`, the settings are in that
 file instead, so a program with a TOML file of its own can get a page too. The name of the file
@@ -817,6 +751,14 @@ plugin needs an update.
 | `api` | What changed |
 |---|---|
 | 1 | the first one |
+
+Two more files in the folder are for the terminal. `help.txt` has its lines for `hem help`, laid
+out like the others there, and Tab knows the words in them. `example.toml` is what
+`hem options coffee` prints, and this makes it, with jq:
+
+```sh
+/usr/share/hem/scripts/example options.json coffee > example.toml
+```
 
 ## Adding to it
 

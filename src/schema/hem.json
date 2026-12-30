@@ -33,7 +33,7 @@
       "type": "array",
       "items": { "type": "string" },
       "default": [],
-      "description": "Plugins to leave out, by the names of their folders, such as [\"look\"]."
+      "description": "Plugins to leave out, by the names of their folders, such as [\"overview\"]."
     },
     "names": {
       "type": "object",

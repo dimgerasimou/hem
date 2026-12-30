@@ -16,7 +16,7 @@
 # Blur what is behind hem. How strong is up to the compositor.
 #blur = true
 
-# Plugins to leave out, by the names of their folders, such as ["look"].
+# Plugins to leave out, by the names of their folders, such as ["overview"].
 #disabled_plugins = []
 
 [names]

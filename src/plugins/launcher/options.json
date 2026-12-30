@@ -78,7 +78,7 @@
       "type": "object",
       "description": "Your own entries, found along with the programs. The icon is any name from fonts.google.com/icons.",
       "default": {},
-      "examples": [{ "Pick a wallpaper": { "command": "loom wallpaper", "icon": "wallpaper" } }],
+      "examples": [{ "Notes": { "command": "kitty nvim notes.md", "icon": "edit_note" } }],
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,

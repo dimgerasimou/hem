@@ -18,8 +18,8 @@ Scope {
     // `there` is false it isn't shown.
     property var quick: ({})
 
-    // panels, with the items they open at: { look: ["theme"] } is LookPanel.qml,
-    // a PanelContent, and `hem panel look` opens it
+    // panels, with the items they open at: { timers: ["timer"] } is TimersPanel.qml,
+    // a PanelContent, and `hem panel timers` opens it
     property var panels: ({})
 
     // { name: words => ... } is `hem name word word`; it returns an error, nothing,

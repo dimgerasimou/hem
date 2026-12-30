@@ -1,8 +1,0 @@
-#:schema /usr/share/hem/plugins/msiecctl/options.json
-
-# ~/.config/hem/msiecctl.toml
-# The charge limit of an MSI laptop, through msiecctl.
-# Everything is optional; these are the defaults. Saving applies it.
-
-# Percent at which it stops charging, while the limit is on. To have the button, add "charge_limit" to rows in quick.toml.
-#charge_limit = 80

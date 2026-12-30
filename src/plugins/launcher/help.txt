@@ -1,0 +1,3 @@
+       hem launcher [apps|clipboard|symbols|calculator|windows]
+                                            open or close the launcher
+       hem menu [-p TEXT]                   choose one of the lines from a script

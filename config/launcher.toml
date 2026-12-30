@@ -42,4 +42,4 @@
 
 [commands]
 # Your own entries, found along with the programs. The icon is any name from fonts.google.com/icons.
-#"Pick a wallpaper" = { command = "loom wallpaper", icon = "wallpaper" }
+#"Notes" = { command = "kitty nvim notes.md", icon = "edit_note" }

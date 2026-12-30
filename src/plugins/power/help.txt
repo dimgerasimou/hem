@@ -1,0 +1,2 @@
+       hem power [open|close]               open or close the power menu
+       hem power lock|logout|suspend|hibernate|reboot|shutdown

@@ -1,0 +1,3 @@
+       hem screenshot                       choose a window or an area, and draw on it
+       hem screenshot window|monitor|all    take it right away
+       hem screenshot color|text            copy a color, or the text in an area

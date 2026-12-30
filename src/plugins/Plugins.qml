@@ -26,7 +26,7 @@ Singleton {
     readonly property string alone: (Quickshell.env("HEM_PROGRAM") || "").split("/").slice(-2, -1)[0] ?? ""
     readonly property var disabled: Array.from(Config.hem.disabled_plugins)
 
-    // the settings of each, from its own file: options.look.theme_rows
+    // the settings of each, from its own file: options.timers.volume
     property var options: ({})
 
     readonly property var running: loader.instances.filter(p => p.plugin)

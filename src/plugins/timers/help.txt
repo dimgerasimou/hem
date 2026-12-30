@@ -1,0 +1,4 @@
+       hem timer 10m|1h30m|14:30 [NAME]     start a timer
+       hem timer list|stop|snooze           stop and snooze are for what rings
+       hem timer pause|cancel [NAME]        the next one, if you name none
+       hem panel timers                     open or close the timers

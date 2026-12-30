@@ -10,7 +10,7 @@
       "type": "string",
       "anyOf": [
         { "type": "string", "enum": ["clock", "layout", "tags", "window", "media", "tray", "volume", "language", "network", "bluetooth", "battery", "notifications"] },
-        { "type": "string", "pattern": "^[a-z_]+$", "description": "An item of a plugin, such as updates." },
+        { "type": "string", "pattern": "^[a-z_]+$", "description": "An item of a plugin, such as timer." },
         { "type": "string", "pattern": "^custom\\..+$", "examples": ["custom.vpn"] }
       ]
     },
