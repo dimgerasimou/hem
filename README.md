@@ -61,6 +61,7 @@ The rest is up to you. Without one of these, only what belongs to it is missing:
 | night light | hyprsunset |
 | look panel | [loom](https://github.com/dimgerasimou/loom) |
 | copying, also screenshots | `wl-copy` (wl-clipboard) |
+| the assistant | `ollama`, or one of its variants for your graphics card, and `curl` |
 | copying text from the screen | `tesseract`, and the data of your languages, such as tesseract-data-eng |
 | charge limit of an MSI laptop | [msiecctl](https://github.com/dimgerasimou/msiecctl) |
 | showing mistakes in the settings | `notify-send` (libnotify) |
@@ -109,7 +110,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem caffeine on`, `off` or `toggle` | keeps the computer from dimming, locking or sleeping while idle |
 | `hem silence on`, `off` or `toggle` | stops all popups and notifications until you turn it off or hem restarts |
 | `hem bar on`, `off` or `toggle` | shows or hides the bar |
-| `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications` or `look`, then a monitor | opens or closes that panel |
+| `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `updates`, `privacy`, `notifications`, `look` or `assistant`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols`, `calculator` or `windows` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
 | `hem language next` | the next language of the keyboard |
@@ -122,6 +123,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem timer stop` or `snooze` | for what rings now |
 | `hem timer pause` or `cancel`, then a name | the next one if you name none; `pause` also goes on again |
 | `hem timer list` | prints them |
+| `hem assistant`, then a question | asks the model that runs on this computer; without a question it opens the panel |
 | `hem refresh vpn` | runs the command of your own item on the bar again |
 | `hem tray` | prints the names of the programs in the tray, to leave some out |
 | `hem updates check`, `install` or `list` | looks for updates, installs or prints them |
@@ -451,6 +453,44 @@ rings on the speakers after 20 seconds.
 Timers survive a restart. They don't wake the computer: one that was over while it slept
 rings when it wakes up.
 
+### The assistant
+
+`hem panel assistant` opens a conversation with a model that runs on your computer, through
+[Ollama](https://ollama.com). `hem assistant how do I hide the cursor` asks right away, and so
+does `? how do I hide the cursor` in the launcher. Get a model first, one that can use tools:
+
+```sh
+ollama pull qwen3.5:4b
+```
+
+`hem settings assistant` lists those you have, to choose another. What you ask stays on the
+computer, and hem forgets it when you start a new conversation or hem stops.
+
+A small model makes things up, so it looks them up instead: in the options of hem and
+Hyprland with what they are set to, in the errors of the system log, among the installed
+packages, in which windows are open, and in how the battery, memory, disks and the network are
+doing. The conversation shows each of these. If an answer names an option that Hyprland
+doesn't have, or comes from its memory alone, a line below says so.
+
+It can also run a command, but only after you allow that one: you see all of it, with "Do it"
+and "Don't" below. Ctrl+Enter does it too, and asking something else is a no. Read it first,
+as it can do whatever you can.
+
+With [Hex](https://github.com/anomalyco/hex) installed and running, a microphone beside the line
+lets you speak: click, say it, and click again. What you said shows in the line, so you can
+correct it before Enter. `[dictation]` in `assistant.toml` has the commands, for another program.
+
+The brain beside the line lets the model think first, for the rest of the conversation. That can
+help with harder questions, but takes several times as long. A click on "Thought for 12 s" shows
+what it thought. `thinking = true` turns it on from the start.
+
+If `web` has the address of a [SearXNG](https://docs.searxng.org) with `json` among its
+`formats`, a globe beside the line lets the model search the web. It is off in every new
+conversation, and you see what it searched for. With `w3m` installed it can also open one of
+the results and read the parts that are about your question. It can't open any other address,
+nor anything on this computer or the local network. Pages can lie or try to talk the model
+into something, so look at a command twice before you allow it when the globe is on.
+
 ### The launcher
 
 Type to find something; the letters may be apart, so `ffx` finds Firefox. The arrows,
@@ -459,8 +499,8 @@ programs, clipboard, symbols, calculator, windows. What you often choose comes f
 
 Among the programs you also find what they can do, such as a new private window, open windows
 by their title or program, on any tag or scratchpad, and the buttons of the power menu; the
-ones that end the session ask first. `windows = false` leaves the windows to their section. A sum such as `12*12` or
-`20 usd to eur` shows its result there too, and Enter copies it.
+ones that end the session ask first. `windows = false` leaves the windows to their section. A
+sum such as `12*12` or `20 usd to eur` shows its result there too, and Enter copies it.
 
 In the clipboard, Shift with Delete removes an entry, and Alt with P pins it, or the button at
 its right: it stays at the top, also after a restart, until you do the same again. The button
@@ -542,6 +582,7 @@ commands, windows. These come with it:
 | Plugin | Adds | On the bar | In the quick settings |
 |---|---|---|---|
 | `hyprland` | what hem knows about Hyprland | | |
+| `assistant` | questions for a local model, `hem assistant`, `hem panel assistant` | `assistant` | `assistant` |
 | `launcher` | programs, clipboard, symbols, calculator, windows: `hem launcher`, `hem menu` | | |
 | `look` | wallpapers and themes of loom, `hem panel look` | `theme` | `theme`, `look` |
 | `msiecctl` | the charge limit of an MSI laptop, through msiecctl | | `charge_limit` |
@@ -648,7 +689,9 @@ section with the name of an item is for that item: what a click does, and so on.
 
 They get a page in the settings window by themselves. `description` explains an option there,
 and `"name"` and `"icon"` next to the first `"type"` are for the page itself. `"ordered": true`
-lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. An item
+lets one drag what is in a list, and `"step": 100` is how far a slider goes at a time. With
+`"choices": "ls ~/beans"` one picks a text from the lines that a command prints, which knows the
+other options as variables, such as `$start`. An item
 on the bar can have an `"icon"` of its own in its section. For more than options, a `CoffeeSettings.qml`
 is shown at the top of that page, as in `src/plugins/look`.
 

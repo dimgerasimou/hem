@@ -10,7 +10,7 @@ BarPanel {
 
     required property string modelData  // its name
     wanted: contents.wanted
-    longest: Config.px(700)
+    longest: Math.max(Config.px(700), contents.wanted.width + 2 * gap)
 
     onOpenChanged: {
         if (open)

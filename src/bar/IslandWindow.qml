@@ -91,9 +91,17 @@ BarBase {
     // It keeps one size, because the compositor can't resize it smoothly: there
     // is room for the panels, and for the items as far as they have ever gone.
     property int span: 0
+    property int panelSpan: 0           // the same for the panels
+    property int panelReach: 0
+    readonly property size panelNeeds: contents(panel)?.wanted ?? Qt.size(0, 0)
+    onPanelNeedsChanged: {
+        const room = length => Math.ceil((length + Config.px(60)) / 400) * 400;
+        panelSpan = Math.max(panelSpan, room(vertical ? panelNeeds.height : panelNeeds.width));
+        panelReach = Math.max(panelReach, distance + room(vertical ? panelNeeds.width : panelNeeds.height));
+    }
     readonly property int needed: middle.length + 2 * (Math.max(before.length, after.length) + (look.gap ?? 0) + corners)
     onNeededChanged: span = Math.max(span, Math.ceil(needed / 400) * 400)
-    readonly property int along: Math.min(Math.max(span, Config.px(860)), vertical ? screen.height : screen.width)
+    readonly property int along: Math.min(Math.max(span, panelSpan, Config.px(860)), vertical ? screen.height : screen.width)
     offset: ((vertical ? screen.height : screen.width) - length) / 2
 
     visible: Commands.bar.on || panels.open
@@ -103,8 +111,8 @@ BarBase {
         left: position === "left"
         right: position === "right"
     }
-    implicitWidth: vertical ? distance + Config.px(680) : along
-    implicitHeight: vertical ? along : Math.min(distance + Config.px(800), screen.height)
+    implicitWidth: vertical ? Math.max(distance + Config.px(680), panelReach) : along
+    implicitHeight: vertical ? along : Math.min(Math.max(distance + Config.px(800), panelReach), screen.height)
     exclusiveZone: reserves ? room : 0
     wide: false
     // above what closes the panels, and a key can open one over a fullscreen window

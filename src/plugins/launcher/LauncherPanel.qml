@@ -90,8 +90,8 @@ FocusScope {
         }
         if (entry.key !== "")
             Launch.learn(entry.key);
+        done();             // first, as it may open a panel
         entry.run();
-        done();
     }
 
     function press(event) {

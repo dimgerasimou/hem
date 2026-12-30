@@ -334,7 +334,13 @@ PluginCompositor {
         }
     }
 
+    // programs that type for you, like wtype, bring a keyboard of their own
+    function _isVirtual(keyboard) {
+        return keyboard.startsWith("hl-virtual-keyboard");
+    }
     function _layout(keyboard, layout) {
+        if (_isVirtual(keyboard))
+            return;
         const before = _keyboards[keyboard];
         _keyboards[keyboard] = layout;
         if (before === undefined || before === layout)
@@ -361,7 +367,7 @@ PluginCompositor {
                 } catch (e) {
                     console.warn(`can't read the keyboards from hyprctl: ${e}`);
                 }
-                for (const k of keyboards) {
+                for (const k of keyboards.filter(k => !root._isVirtual(k.name))) {
                     root._keyboards[k.name] = root._keyboards[k.name] ?? k.active_keymap;
                     if (k.main)
                         root.language = root._keyboards[k.name];

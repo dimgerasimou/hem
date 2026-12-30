@@ -15,6 +15,16 @@ Rectangle {
 
     function take() {
         field.text = "";
+        type();
+    }
+    // adds words where you are typing
+    function insert(words) {
+        const before = field.text.slice(0, field.selectionStart);
+        field.remove(field.selectionStart, field.selectionEnd);
+        field.insert(field.cursorPosition, (/\S$/.test(before) ? " " : "") + words);
+        type();
+    }
+    function type() {
         field.forceActiveFocus();
     }
 

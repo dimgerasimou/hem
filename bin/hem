@@ -20,7 +20,7 @@ usage: hem start                            start the shell
        hem caffeine on|off|toggle|status    don't dim, lock or sleep when idle
        hem silence on|off|toggle|status     stop all popups and notifications
        hem bar on|off|toggle|status         show or hide the bar
-       hem panel quick|calendar|layout|timers|sound|media|updates|privacy|notifications|look
+       hem panel quick|calendar|layout|timers|sound|media|updates|privacy|notifications|look|assistant
                                             open or close a panel
        hem launcher [apps|clipboard|symbols|calculator|windows]
                                             open or close the launcher
@@ -33,6 +33,7 @@ usage: hem start                            start the shell
        hem timer 10m|1h30m|14:30 [NAME]     start a timer
        hem timer list|stop|snooze           stop and snooze are for what rings
        hem timer pause|cancel [NAME]        the next one, if you name none
+       hem assistant [QUESTION]             ask the model on this computer
        hem refresh NAME                     run your own item on the bar again
        hem tray                             list the programs in the tray
        hem updates check|install|list       what can be updated

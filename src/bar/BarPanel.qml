@@ -55,7 +55,7 @@ PanelWindow {
         bottom: beside
     }
     implicitWidth: longest
-    implicitHeight: Math.min(Config.px(800), bar.screen.height - (bar.vertical ? 0 : bar.room))
+    implicitHeight: Math.min(Math.max(Config.px(800), Math.ceil((wanted.height + 2 * gap) / 400) * 400), bar.screen.height - (bar.vertical ? 0 : bar.room))
     color: "transparent"
     mask: Region { item: card }
     WlrLayershell.namespace: "hem-panel"

@@ -23,13 +23,15 @@ Item {
             return "Switch";
         if (s.enum)
             return "Choice";
+        if (s.choices)
+            return "Listed";
         if (s.type === "number" || s.type === "integer")
             return (s.maximum - s.minimum) / (s.step ?? 1) <= 1000 ? "Slider" : "Steps";
         if (s.type === "array")
             return s.items.enum ? "Picks" : ["string", "integer", "number"].includes(s.items.type) && !s.items.anyOf ? "Words" : "Raw";
         return "Text";
     }
-    readonly property bool wide: width < Config.px(520) && kind !== "Switch" || ["Map", "Picks", "Words", "Raw"].includes(kind)
+    readonly property bool wide: width < Config.px(520) && kind !== "Switch" || ["Map", "Picks", "Words", "Raw", "Listed"].includes(kind)
         || kind === "Choice" && choices > width * 0.55
     // about as wide as all choices next to each other
     readonly property real choices: kind !== "Choice" ? 0
