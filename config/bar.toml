@@ -96,6 +96,9 @@
 # It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back.
 #notifications = true
 
+# It shows every panel. Otherwise those of items in a pill open next to them, as in the other styles.
+#all_panels = false
+
 # Pixels from its edge inwards; what is in it grows along.
 #height = 44
 
@@ -132,6 +135,9 @@
 
 # It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back.
 #notifications = true
+
+# It shows every panel. Otherwise those of items in a pill open next to them, as in the other styles.
+#all_panels = false
 
 # Pixels from its edge inwards; what is in it grows along.
 #height = 42

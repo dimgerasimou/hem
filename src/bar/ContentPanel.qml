@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A panel in a window of its own, opened by `hem panel`.
+// A panel in a window of its own, for BarPanels.
 
 import QtQuick
 import qs.config
@@ -19,18 +19,13 @@ BarPanel {
             Commands.openPanel = "";
     }
 
-    Connections {
-        target: Commands
-        function onPanel(name, monitor) {
-            if (name !== panel.modelData || monitor !== panel.bar.screen.name)
-                return;
-            if (panel.open) {
-                panel.open = false;
-                return;
-            }
-            contents.prepare();
-            panel.toggle(panel.bar.itemFor(name));
+    function turn(at) {
+        if (open) {
+            open = false;
+            return;
         }
+        contents.prepare();
+        toggle(at);
     }
 
     PanelContents {

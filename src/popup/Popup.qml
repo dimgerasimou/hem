@@ -53,7 +53,7 @@ Scope {
 
     // true if the bar there shows it, but not under something else or a fullscreen window
     function insideBar(screen) {
-        return bar.showsPopup(screen) && bar.noticesOn(screen).length === 0 && Commands.openPanel === ""
+        return bar.showsPopup(screen) && bar.noticesOn(screen).length === 0 && !Commands.inIsland
             && !Compositor.isFullscreen(screen.name) && showOn(screen);
     }
 

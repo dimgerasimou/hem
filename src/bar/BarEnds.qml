@@ -11,7 +11,9 @@ BarBase {
     id: window
 
     required property var island
-    readonly property bool used: touched || opening !== null
+    readonly property alias panels: panels
+    keeper: island
+    opening: island.opening
 
     screen: island.screen
     visible: island.visible
@@ -19,6 +21,11 @@ BarBase {
     distance: style === "notch" ? Math.round(Config.px(look.height) * 0.1) : look.distance
     thickness: Config.px(look.height) - (style === "notch" ? distance : 0)
     busy: opening !== null || island.touched
+
+    BarPanels {
+        id: panels
+        bar: window
+    }
 
     anchors {
         top: position !== "bottom"

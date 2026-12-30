@@ -73,7 +73,7 @@ BarBase {
 
     // ---- hiding
 
-    busy: opening !== null || shown !== "rest" || ends.item?.used === true
+    busy: opening !== null || shown !== "rest" || ends.item?.touched === true
     // it leaves as the popup, and has its items again when it is gone
     property bool leaving: false
     onShownChanged: leaving = shown === "rest" && settled && hides && !touched && opening === null && away.value < room
@@ -191,7 +191,29 @@ BarBase {
     BarOpening {
         id: panels
         bar: window
-        onOpenChanged: Commands.openPanel = open ? window.panel : ""
+        onOpenChanged: {
+            Commands.inIsland = open;
+            if (open)
+                Commands.openPanel = window.panel;
+            else if (Commands.openPanel === window.panel)
+                Commands.openPanel = "";
+        }
+    }
+    BarPanels {
+        id: panelsBeside
+        bar: window
+    }
+
+    // the item in a pill that a panel opens at, or null if it opens in the island
+    function pillFor(name) {
+        if (look.all_panels || !Commands.bar.on || Commands.panels[name].length === 0)
+            return null;
+        const item = itemFor(name, [items, ends.item?.items ?? {}]);
+        for (let i = item; i; i = i.parent) {
+            if (i === middle)
+                return null;
+        }
+        return item;
     }
     Connections {
         target: Commands
@@ -200,6 +222,12 @@ BarBase {
                 return;
             if (panels.open && window.panel === name) {
                 panels.open = false;
+                return;
+            }
+            const pill = window.pillFor(name);
+            if (pill) {
+                const far = ends.item && pill.QsWindow.window === ends.item;
+                (far ? ends.item.panels : panelsBeside).toggle(name, pill);
                 return;
             }
             window.contents(name).prepare();

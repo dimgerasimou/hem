@@ -276,7 +276,7 @@ now.
 
 The island and the notch grow to show the popup and the panels, and shrink back
 afterwards. Scrolling on the popup goes on changing what it shows, and a click puts it
-away. Over a fullscreen window, or next to an open panel, the popup is where
+away. Over a fullscreen window, or while they show a panel, the popup is where
 `popup.toml` says; `popup = false` in their section keeps it there always.
 
 They also have places at the ends of the screen, for items that stay apart from them:
@@ -289,6 +289,10 @@ far_right = ["tray", ["language", "battery"]]
 
 They hide along with the island or the notch, and `margin` is how far they are from the
 corners of the screen.
+
+The panel of an item opens where the item is: in the island or the notch for its own, and next to
+the pill for the others. A panel without an item on the bar opens inside too. `all_panels = true`
+shows all of them inside.
 
 The tags are Hyprland's workspaces. If your Lua config has its own tags, let
 [`docs/desk.lua`](docs/desk.lua) tell hem about them; it also provides the layout.
@@ -531,8 +535,9 @@ commands, windows. These come with it:
 | `timers` | `hem timer 10m`, `hem panel timers`, and `10m Tea` in the launcher | `timer` | `timer` |
 
 [hem-plugins](https://github.com/dimgerasimou/hem-plugins) has more, each a package of its own: an
-assistant that runs on your computer, the updates of Arch Linux, the wallpapers and themes of
-loom, and the brightness, the power profiles and the charge limit through other programs.
+assistant that runs on your computer, the models Ollama has loaded, the memory in use, the
+updates of Arch Linux, the wallpapers and themes of loom, and the brightness, the power profiles
+and the charge limit through other programs.
 
 The bar has their items once you put them there, in `bar.toml`. They can also open from an
 item of hem's:

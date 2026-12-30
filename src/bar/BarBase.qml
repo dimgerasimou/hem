@@ -39,11 +39,12 @@ PanelWindow {
 
     property var items: ({})        // what is on it, by name
     property var opening: null      // what is open, a BarOpening
+    property var keeper: base       // the bar that has it, for one in several windows
 
     // The item a panel belongs to: the one under the mouse, if there are several.
     // Without one it opens where the last panel is.
-    function itemFor(panel) {
-        const there = Commands.panels[panel].map(name => items[name]).filter(i => i?.present);
+    function itemFor(panel, all = [items]) {
+        const there = [].concat(...Commands.panels[panel].map(name => all.map(i => i[name]))).filter(i => i?.present);
         return there.find(i => i.hovered) ?? there[0] ?? opening?.button ?? null;
     }
 

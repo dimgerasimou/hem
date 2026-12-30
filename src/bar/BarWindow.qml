@@ -33,9 +33,16 @@ BarBase {
         regions: [...start.regions, ...middle.regions, ...end.regions]
     }
 
-    Variants {
-        model: Object.keys(Commands.panels)
-        ContentPanel { bar: window }
+    BarPanels {
+        id: panels
+        bar: window
+    }
+    Connections {
+        target: Commands
+        function onPanel(name, monitor) {
+            if (monitor === window.screen.name)
+                panels.toggle(name, window.itemFor(name));
+        }
     }
 
     Item {

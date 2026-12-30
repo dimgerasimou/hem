@@ -23,11 +23,11 @@ Scope {
 
     onOpenChanged: {
         if (open) {
-            if (bar.opening)
-                bar.opening.open = false;
-            bar.opening = opening;
-        } else if (bar.opening === opening) {
-            bar.opening = null;
+            if (bar.keeper.opening)
+                bar.keeper.opening.open = false;
+            bar.keeper.opening = opening;
+        } else if (bar.keeper.opening === opening) {
+            bar.keeper.opening = null;
         }
     }
     Connections {

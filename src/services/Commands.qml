@@ -16,6 +16,7 @@ Singleton {
     signal popup(content: var)
     signal panel(name: string, monitor: string)
     property string openPanel: ""
+    property bool inIsland: false           // that is where it is
     // each with the items of the bar that it belongs to
     readonly property var panels: Object.assign({
         calendar: ["clock"],

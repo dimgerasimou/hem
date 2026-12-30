@@ -28,7 +28,7 @@ Scope {
     // then waits in the corner.
     function noticesOn(screen) {
         return island && Config.bar[Config.bar.style].notifications && Commands.bar.on && screens.includes(screen)
-            && Commands.openPanel === "" && !Compositor.isFullscreen(screen.name) && showsNotice(screen)
+            && !Commands.inIsland && !Compositor.isFullscreen(screen.name) && showsNotice(screen)
             ? Notifications.showing.filter(e => e.fresh) : [];
     }
 

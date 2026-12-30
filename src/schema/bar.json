@@ -186,6 +186,11 @@
           "default": true,
           "description": "It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back."
         },
+        "all_panels": {
+          "type": "boolean",
+          "default": false,
+          "description": "It shows every panel. Otherwise those of items in a pill open next to them, as in the other styles."
+        },
         "height": { "$ref": "#/definitions/height", "default": 44 },
         "gap": {
           "$ref": "#/definitions/gap",
@@ -236,6 +241,11 @@
           "type": "boolean",
           "default": true,
           "description": "It shows new notifications, instead of the corner in notifications.toml. An urgent one moves there after a while, so the bar comes back."
+        },
+        "all_panels": {
+          "type": "boolean",
+          "default": false,
+          "description": "It shows every panel. Otherwise those of items in a pill open next to them, as in the other styles."
         },
         "height": { "$ref": "#/definitions/height", "default": 42 },
         "corners": {
