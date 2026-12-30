@@ -12,6 +12,7 @@ Rectangle {
     property bool secret: false
     signal accepted(text: string)
     signal cancelled()
+    signal copied()                 // while nothing is selected here
 
     function take() {
         field.text = "";
@@ -46,5 +47,11 @@ Rectangle {
         Component.onCompleted: forceActiveFocus()
         onAccepted: if (text !== "") root.accepted(text)
         Keys.onEscapePressed: root.cancelled()
+        Keys.onPressed: event => {
+            if (selectedText === "" && event.key === Qt.Key_C && (event.modifiers & ~Qt.ShiftModifier) === Qt.ControlModifier) {
+                root.copied();
+                event.accepted = true;
+            }
+        }
     }
 }

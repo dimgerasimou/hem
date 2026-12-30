@@ -102,6 +102,7 @@ PanelContent {
                     take();
             }
             onCancelled: panel.done()
+            onCopied: Assistant.copySelected()
         }
         PanelButton {
             visible: Dictation.installed

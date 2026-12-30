@@ -476,6 +476,9 @@ It can also run a command, but only after you allow that one: you see all of it,
 and "Don't" below. Ctrl+Enter does it too, and asking something else is a no. Read it first,
 as it can do whatever you can.
 
+Select text with the mouse and Ctrl+C copies it, while you can go on typing. The button below an
+answer copies all of it as Markdown, and the one beside a piece of code copies that.
+
 With [Hex](https://github.com/anomalyco/hex) installed and running, a microphone beside the line
 lets you speak: click, say it, and click again. What you said shows in the line, so you can
 correct it before Enter. `[dictation]` in `assistant.toml` has the commands, for another program.

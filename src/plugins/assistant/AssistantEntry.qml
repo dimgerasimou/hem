@@ -20,27 +20,50 @@ Column {
 
     spacing: Config.px(8)
 
-    component Said: Text {
+    // the line below keeps the keyboard, and copies what is selected here
+    component Said: TextEdit {
+        readOnly: true
+        activeFocusOnPress: false
+        selectByMouse: true
         color: Config.theme.text
+        selectionColor: Config.theme.accent
+        selectedTextColor: Config.theme.background
         wrapMode: Text.Wrap
-        lineHeight: 1.15
         textFormat: Text.PlainText
         font.family: Config.hem.font
         font.pixelSize: Config.px(15)
         font.weight: Font.Medium
+        onSelectedTextChanged: if (selectedText !== "") Assistant.select(this)
+        HoverHandler { cursorShape: Qt.IBeamCursor }
+    }
+    component CopyButton: PanelButton {
+        id: copy
+        property string what
+        property bool done: false
+        icon: done ? "check" : "content_copy"
+        onClicked: {
+            Assistant.copy(what);
+            done = true;
+            back.restart();
+        }
+        Timer {
+            id: back
+            interval: 1500
+            onTriggered: copy.done = false
+        }
     }
 
     // Pictures and HTML could load something from the web, so they stay text, and links
     // become buttons below, which show where they really go.
     function safe(text) {
         return text.replace(/\[([^\]\n]*)\]\(https?:[^)\s]*[^)\n]*\)/g, "$1").replace(/(https?:|www|@)/g, "$1\u200b").replace(/<(?=[a-z\/!?])/gi, "<\u200b").replace(/!\[/g, "!\u200b[")
-            .replace(/^#+\s+(.*?)\s*$/gm, (_, title) => `**${title.replace(/\*\*/g, "")}**\n`);
+            .replace(/^#+\s+(.*?)\s*$/gm, (_, title) => `**${title.replace(/\*\*/g, "")}**\n`)
+            .replace(/\n\s*\n(?=\S)(?!([-*+>|]|\d+[.)])\s)/g, "\n\n&nbsp;\n\n");       // Qt leaves no room between paragraphs
     }
 
-    // { code, text } for every paragraph and piece of code
+    // { code, text } for every piece of code and what is between them
     function parts(text) {
-        return [].concat(...text.split(/^[ \t]*```.*$\n?/m).map((part, i) => (i % 2 === 1 ? [part] : part.split(/\n\s*\n/))
-            .map(t => ({ code: i % 2 === 1, text: t.replace(/^\n+|\s+$/g, "") }))));
+        return text.split(/^[ \t]*```.*$\n?/m).map((part, i) => ({ code: i % 2 === 1, text: part.replace(/^\n+|\s+$/g, "") }));
     }
 
     Loader {
@@ -58,6 +81,8 @@ Column {
                 width: Math.min(implicitWidth, root.width * 0.85 - Config.px(32))
                 text: root.modelData.text
                 color: Config.theme.background
+                selectionColor: Config.theme.background
+                selectedTextColor: Config.theme.accent
                 font.pixelSize: Config.px(14)
                 font.weight: Font.DemiBold
             }
@@ -78,6 +103,7 @@ Column {
                 font.pixelSize: Config.px(18)
             }
             Said {
+                topPadding: Config.px(2)
                 width: Math.min(implicitWidth, root.width - sign.width - parent.spacing - 2 * root.edge)
                 text: root.kind === "note" ? root.safe(root.modelData.text) : root.modelData.text
                 textFormat: root.kind === "note" ? Text.MarkdownText : Text.PlainText
@@ -109,7 +135,8 @@ Column {
                         name: "neurology"
                         font.pixelSize: Config.px(18)
                     }
-                    Said {
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
                         text: thought.goesOn ? `Thinking… ${root.modelData.seconds} s` : `Thought for ${root.modelData.seconds} s`
                         font.pixelSize: Config.px(13)
                     }
@@ -159,26 +186,15 @@ Column {
                         font.family: part.code ? "monospace" : Config.hem.font
                         font.pixelSize: Config.px(part.code ? 14 : 15)
                     }
-                    PanelButton {
+                    CopyButton {
                         id: copy
-                        property bool copied: false
                         visible: part.code
+                        what: part.text
                         anchors {
                             right: parent.right
                             rightMargin: Config.px(3)
                             top: parent.top
                             topMargin: Config.px(2)
-                        }
-                        icon: copied ? "check" : "content_copy"
-                        onClicked: {
-                            Quickshell.execDetached(["wl-copy", "--", part.text]);
-                            copied = true;
-                            back.restart();
-                        }
-                        Timer {
-                            id: back
-                            interval: 1500
-                            onTriggered: copy.copied = false
                         }
                     }
                 }
@@ -187,10 +203,18 @@ Column {
     }
 
     Flow {
-        visible: root.links.length > 0
+        visible: root.links.length > 0 || whole.wanted
         x: root.edge
         width: parent.width - 2 * x
         spacing: Config.px(6)
+        CopyButton {
+            id: whole
+            readonly property bool wanted: root.kind === "answer" && !(root.isLast && Assistant.writing)
+            visible: wanted
+            implicitHeight: Config.px(30)
+            opacity: 0.6
+            what: root.modelData.text
+        }
         Repeater {
             model: root.links
             PanelButton {

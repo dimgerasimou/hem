@@ -17,6 +17,19 @@ TextInput {
     font.pixelSize: Config.px(14)
     font.weight: Font.DemiBold
 
+    // as in a terminal
+    Keys.onPressed: event => {
+        if (event.modifiers !== (Qt.ControlModifier | Qt.ShiftModifier))
+            return;
+        if (event.key === Qt.Key_V)
+            paste();
+        else if (event.key === Qt.Key_C)
+            copy();
+        else
+            return;
+        event.accepted = true;
+    }
+
     Label {
         id: hint
         visible: input.text === ""
