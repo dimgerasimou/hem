@@ -146,6 +146,9 @@ Scope {
             root._profile = Date.now();
             root.power();
         }
+        function onProfileAsked() {
+            root.show("profile", { icon: Icons.profile(Power.wanted), text: Power.profileName(Power.wanted) });
+        }
         function onBatteryLow() {
             root.show("battery", { icon: "battery-low", text: "Battery low", value: Power.percent });
         }

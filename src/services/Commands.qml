@@ -48,6 +48,7 @@ Singleton {
         output: words => root._device(Audio.outputs, Audio.output.node, words),
         input: words => root._device(Audio.inputs, Audio.input.node, words),
         brightness: words => root._brightness(words),
+        profile: words => root._profile(words),
         language: words => words[0] === "next" ? Compositor.nextLanguage() : "use next",
         locks: () => Locks.refresh(),
         dnd: words => root._switch(DoNotDisturb, words),
@@ -72,6 +73,7 @@ Singleton {
         output: words => root._deviceNames(Audio.outputs, words),
         input: words => root._deviceNames(Audio.inputs, words),
         brightness: words => words.length === 1 ? root._monitorNames() : [],
+        profile: words => words.length === 0 ? Power.profiles : [],
         panel: words => [Object.keys(panels), root._monitorNames()][words.length] ?? [],
         tag: words => [(Compositor.desks[Monitors.active]?.tags ?? []).map(t => String(t.number)),
             root._monitorNames()][words.length] ?? [],
@@ -162,6 +164,22 @@ Singleton {
             Brightness.set(monitor, Math.min(100, _percent(what)));
         else
             return "use up, down or a percent, then a monitor if it isn't the active one";
+    }
+
+    function _profile(words) {
+        const what = words.join(" ");
+        const all = Power.profiles;
+        const at = all.indexOf(Power.wanted || Power.profile);
+        if (all.length === 0)
+            return "no power profiles";
+        if (what === "list")
+            return { answer: all.map(name => `${name === Power.profile ? "*" : " "} ${name}`).join("\n") };
+        const to = what === "next" ? all[(at + 1) % all.length]
+            : what === "previous" ? all[(Math.max(at, 0) - 1 + all.length) % all.length]
+            : all.find(name => [name, Power.profileName(name)].some(n => n.toLowerCase() === what.toLowerCase()));
+        if (!to)
+            return "use next, previous, list or a name from the list";
+        Power.askProfile(to);
     }
 
     function _panel(words) {

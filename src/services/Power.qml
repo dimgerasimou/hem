@@ -24,6 +24,7 @@ Singleton {
     signal chargerChanged()
     signal batteryLow()
     signal profileSwitched()
+    signal profileAsked()       // by a command, before it is in use
 
     // the one just chosen, until it is in use or didn't work
     property string wanted: ""
@@ -36,6 +37,11 @@ Singleton {
     function setProfile(name) {
         wanted = name;
         calm.restart();
+    }
+
+    function askProfile(name) {
+        setProfile(name);
+        profileAsked();
     }
 
     // Changing it can hold up the whole computer for a moment, so the panel

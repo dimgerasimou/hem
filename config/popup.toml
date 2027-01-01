@@ -19,6 +19,9 @@
 # Pixels from end to end of a popup with a bar: its height when it is vertical. 0 is what suits the style.
 #width = 0
 
+# The line around it. Inside an island or a notch it has the border of that.
+#border = true
+
 # Where on the screen.
 #position = "bottom"    # or: center, top, left, right, top-left, top-right, bottom-left, bottom-right
 

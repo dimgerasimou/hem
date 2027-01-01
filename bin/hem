@@ -14,6 +14,7 @@ usage: hem start                            start the shell
        hem input next|previous|list|NAME    choose the microphone
        hem brightness up|down|PERCENT [MONITOR]
                                             change it, of the active monitor if you name none
+       hem profile next|previous|list|NAME  choose the power profile
        hem language next                    the next language of the keyboard
        hem locks                            show a lock key that changed
        hem dnd on|off|toggle|status         keep notifications in the list

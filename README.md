@@ -110,6 +110,7 @@ Stop the installed one first: `systemctl --user stop hem`.
 | `hem panel quick`, `calendar`, `layout`, `timers`, `sound`, `media`, `privacy` or `notifications`, then a monitor | opens or closes that panel |
 | `hem launcher`, or with `apps`, `clipboard`, `symbols`, `calculator` or `windows` | opens or closes the launcher |
 | `hem menu -p "Pick one"` | lets you choose one of the lines it is given, and prints that |
+| `hem profile next`, `previous`, `list` or a name | the power profile |
 | `hem language next` | the next language of the keyboard |
 | `hem overview` | opens or closes the overview of all tags and windows |
 | `hem tag next`, `previous` or `3`, then a monitor | goes to a tag, or a workspace |

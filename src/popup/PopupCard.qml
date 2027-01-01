@@ -83,6 +83,7 @@ PanelWindow {
         width: cardWidth.value
         height: cardHeight.value
         radius: inside.style === "square" ? Config.px(28) : Math.min(width, height) / 2
+        border.width: Config.popup.border ? Config.theme.border_width : 0
         clip: true
 
         PopupContent {
