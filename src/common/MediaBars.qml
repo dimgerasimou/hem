@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Four bars that stand while something plays. They can move too, but then the
-// screen is drawn again and again.
+// Four bars that stand while something plays. They can move too, which draws the
+// bar again each time, so they take fewer steps than the screen could show.
 
 import QtQuick
 import qs.config
@@ -12,6 +12,16 @@ Row {
     required property bool playing
     required property bool moving
 
+    readonly property bool dancing: playing && moving && visible
+    property real beat: 0
+
+    Timer {
+        interval: 50
+        running: bars.dancing
+        repeat: true
+        onTriggered: bars.beat += interval / 1000
+    }
+
     spacing: Math.round(size / 6)
     height: size
 
@@ -21,9 +31,10 @@ Row {
             id: bar
             required property real modelData
             required property int index
-            property real level: bars.playing ? modelData : 0.2
+            property real level: !bars.playing ? 0.2 : !bars.dancing ? modelData
+                : 0.62 + 0.38 * Math.sin(bars.beat * 2 * Math.PI / [0.84, 1.13, 0.71, 0.97][index] + 1.7 * index)
             Behavior on level {
-                enabled: !dance.running
+                enabled: !bars.dancing
                 NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
             }
 
@@ -32,15 +43,6 @@ Row {
             height: Math.max(width, bars.size * level)
             radius: width / 2
             color: Config.theme.accent
-
-            SequentialAnimation {
-                id: dance
-                running: bars.playing && bars.moving && bars.visible
-                loops: Animation.Infinite
-                NumberAnimation { target: bar; property: "level"; to: 0.25; duration: 380 + 90 * bar.index; easing.type: Easing.InOutSine }
-                NumberAnimation { target: bar; property: "level"; to: 1; duration: 460 - 50 * bar.index; easing.type: Easing.InOutSine }
-                onRunningChanged: if (!running) bar.level = Qt.binding(() => bars.playing ? bar.modelData : 0.2)
-            }
         }
     }
 }

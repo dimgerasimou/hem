@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Measures what hem and the rest of the desktop cost. Takes about two minutes.
+
+usage: measure [quiet [SECONDS]|panels [NAME...]]
+
+quiet   everything of yours that runs, while nobody touches the computer
+panels  opens and closes the panels of hem a few times
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+import time
+
+TICKS = os.sysconf("SC_CLK_TCK")
+MB = 1024
+
+
+def read(path):
+    try:
+        with open(path) as file:
+            return file.read()
+    except OSError:
+        return ""
+
+
+def processes():
+    found = {}
+    for folder in glob.glob("/proc/[0-9]*"):
+        try:
+            if os.stat(folder).st_uid == os.getuid():
+                found[int(folder[6:])] = folder
+        except OSError:
+            pass
+    return found
+
+
+def group(folder):
+    unit = read(folder + "/cgroup").strip().rsplit("/", 1)[-1]
+    if unit.endswith(".service") and not unit.startswith("user@"):
+        return unit.removesuffix(".service")
+    if unit.startswith("app-"):
+        return re.sub(r"^app-(\w+-)?|[-@][0-9a-f]+(\.scope)?$|\.scope$", "", unit)
+    return read(folder + "/comm").strip()
+
+
+def memory(folder):
+    """What it has for itself, with its share of what it has in common; and that in graphics memory."""
+    text = read(folder + "/smaps_rollup") or read(folder + "/status")
+    own = re.search(r"^(?:Pss|VmRSS): +(\d+)", text, re.M)
+    return int(own[1]) if own else 0
+
+
+def graphics(folder):
+    """Nanoseconds of the graphics processor, and its memory in KB."""
+    clients = {}
+    for link in glob.glob(folder + "/fd/*"):
+        try:
+            if not os.readlink(link).startswith("/dev/dri/"):
+                continue
+        except OSError:
+            continue
+        text = read(link.replace("/fd/", "/fdinfo/"))
+        client = re.search(r"^drm-client-id:\s*(\d+)", text, re.M)
+        if client:
+            busy = sum(int(n) for n in re.findall(r"^drm-engine-(?!capacity)\S+:\s*(\d+) ns", text, re.M))
+            kept = sum(int(n) * (MB if unit == "MiB" else 1)
+                       for n, unit in re.findall(r"^drm-total-\S+:\s*(\d+) (KiB|MiB)", text, re.M))
+            clients[client[1]] = (busy, kept)
+    return sum(c[0] for c in clients.values()), sum(c[1] for c in clients.values())
+
+
+def usage(folder):
+    """Seconds of the processor and how often it woke up."""
+    text = read(folder + "/stat")
+    if not text:
+        return None
+    fields = text.rsplit(")", 1)[1].split()
+    wakes = sum(int(n) for task in glob.glob(folder + "/task/*/status")
+                for n in re.findall(r"^voluntary_ctxt_switches:\s*(\d+)", read(task), re.M))
+    return (int(fields[11]) + int(fields[12])) / TICKS, wakes, graphics(folder)[0]
+
+
+def naps(folders):
+    """How often each thread woke up."""
+    found = {}
+    for folder in folders:
+        for task in glob.glob(folder + "/task/*"):
+            count = re.search(r"^voluntary_ctxt_switches:\s*(\d+)", read(task + "/status"), re.M)
+            if count:
+                found[task] = read(task + "/comm").strip(), int(count[1])
+    return found
+
+
+def cards():
+    for card in glob.glob("/sys/class/drm/card[0-9]"):
+        if read(card + "/device/vendor").strip() == "0x10de":
+            print("NVIDIA card: " + read(card + "/device/power/runtime_status").strip())
+
+
+def battery():
+    for folder in glob.glob("/sys/class/power_supply/BAT*"):
+        if read(folder + "/status").strip() != "Discharging":
+            return None
+        if power := read(folder + "/power_now"):
+            return int(power) / 1e6
+        return int(read(folder + "/current_now") or 0) * int(read(folder + "/voltage_now") or 0) / 1e12
+    return None
+
+
+def quiet(seconds):
+    print(f"Leave the computer alone for {seconds} seconds.", flush=True)
+    time.sleep(3)
+    before = {pid: usage(folder) for pid, folder in processes().items()}
+    hem = [folder for folder in processes().values() if group(folder) == "hem"]
+    asleep = naps(hem)
+    start = time.monotonic()
+    watts = []
+    while time.monotonic() - start < seconds:
+        time.sleep(5)
+        watts.append(battery())
+    after = {pid: (folder, usage(folder)) for pid, folder in processes().items()}
+    took = time.monotonic() - start
+    awake = {}
+    for task, (name, count) in naps(hem).items():
+        awake[name] = awake.get(name, 0) + (count - asleep.get(task, (name, count))[1]) / took
+
+    groups = {}
+    for pid, (folder, now) in after.items():
+        if pid == os.getpid() or not now:
+            continue
+        then = before.get(pid) or (0, 0, 0)
+        entry = groups.setdefault(group(folder), [0, 0, 0, 0, 0])
+        values = (memory(folder), graphics(folder)[1], now[0] - then[0], now[1] - then[1], now[2] - then[2])
+        for index, value in enumerate(values):
+            entry[index] += value
+
+    print(f"\n{'':28}{'memory':>9}{'graphics':>10}{'CPU':>8}{'wakeups':>10}{'GPU':>8}")
+    rows = sorted(groups.items(), key=lambda row: -row[1][0])
+    shown = [row for row in rows if row[1][0] > 15 * MB or row[1][2] / took > 0.001 or row[1][3] / took > 2]
+    for name, (own, card, cpu, wakes, gpu) in shown:
+        print(f"{name[:27]:28}{own / MB:6.0f} MB{card / MB:7.0f} MB{100 * cpu / took:7.2f}%"
+              f"{wakes / took:8.1f}/s{gpu / took / 1e7:7.2f}%")
+    total = [sum(values) for values in zip(*groups.values())]
+    print(f"{'all of yours':28}{total[0] / MB:6.0f} MB{total[1] / MB:7.0f} MB{100 * total[2] / took:7.2f}%"
+          f"{total[3] / took:8.1f}/s{total[4] / took / 1e7:7.2f}%")
+    busy = sorted(awake.items(), key=lambda thread: -thread[1])[:6]
+    if hem:
+        print("wakeups of hem: " + ", ".join(f"{name} {often:.1f}/s" for name, often in busy))
+    cards()
+    if all(watts):
+        print(f"battery: {sum(watts) / len(watts):.1f} W")
+
+
+def shell():
+    for pid, folder in processes().items():
+        command = read(folder + "/cmdline").split("\0")
+        if os.path.basename(command[0]) in ("quickshell", "qs") and any("hem" in word for word in command):
+            return folder
+    sys.exit("hem isn't running")
+
+
+def running(folder):
+    since = int(read(folder + "/stat").rsplit(")", 1)[1].split()[19]) / TICKS
+    return (time.clock_gettime(time.CLOCK_BOOTTIME) - since) / 3600
+
+
+def threads(folder):
+    busy = []
+    for task in glob.glob(folder + "/task/*"):
+        fields = read(task + "/stat").rsplit(")", 1)[-1].split()
+        if len(fields) > 12:
+            busy.append(((int(fields[11]) + int(fields[12])) / TICKS, read(task + "/comm").strip()))
+    return ", ".join(f"{name} {spent:.1f} s" for spent, name in sorted(busy, reverse=True)[:4])
+
+
+def panels(rounds, names):
+    folder = shell()
+    hem = lambda *words: subprocess.run(["hem", *words], capture_output=True, text=True).stdout
+    names = names or [name for name in hem("complete", "panel", "").split() if name != "privacy"]
+    print(f"hem opens and closes {len(names)} panels {rounds} times. Leave the mouse alone.", flush=True)
+
+    def one(name):
+        cpu, _, gpu = usage(folder)
+        start = time.monotonic()
+        hem("panel", name)
+        answered = time.monotonic() - start
+        time.sleep(0.8)
+        hem("panel", name)
+        time.sleep(0.7)
+        now = usage(folder)
+        return answered * 1000, (now[0] - cpu) * 1000, (now[2] - gpu) / 1e6
+
+    sizes = [memory(folder)]
+    times = {name: [] for name in names}
+    for _ in range(rounds):
+        for name in names:
+            times[name].append(one(name))
+        sizes.append(memory(folder))
+
+    print(f"\n{'':20}{'first answer':>14}{'answer':>10}{'CPU first':>12}{'CPU later':>12}{'GPU later':>12}")
+    for name, runs in times.items():
+        later = [sum(values) / len(values) for values in zip(*runs[1:])] or runs[0]
+        print(f"{name:20}{runs[0][0]:11.0f} ms{later[0]:7.0f} ms{runs[0][1]:9.0f} ms{later[1]:9.0f} ms{later[2]:9.0f} ms")
+    print("memory before and after each round: " + ", ".join(f"{size / MB:.0f}" for size in sizes) + " MB")
+    print(f"processor in the {running(folder):.1f} hours it runs: {threads(folder)}")
+
+
+def main():
+    words = sys.argv[1:]
+    if words and words[0] not in ("quiet", "panels"):
+        print(__doc__.strip())
+        return
+    if words[:1] != ["panels"]:
+        quiet(int(words[1]) if len(words) > 1 else 40)
+        print()
+    if words[:1] != ["quiet"]:
+        panels(4, words[1:])
+
+
+main()
